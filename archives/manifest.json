@@ -1,0 +1,18 @@
+{
+  "runs": [
+    {
+      "filename": "2026-04-04T20-58-02.json",
+      "scraped_at": "2026-04-04T20:58:02",
+      "coffee_count": 193,
+      "roaster_count": 43,
+      "provider": "ollama"
+    },
+    {
+      "filename": "2026-03-22T08-42-17.json",
+      "scraped_at": "2026-03-22T08:42:17",
+      "coffee_count": 828,
+      "roaster_count": 43,
+      "provider": "anthropic"
+    }
+  ]
+}

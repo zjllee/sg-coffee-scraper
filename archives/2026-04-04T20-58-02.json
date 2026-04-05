@@ -1,0 +1,2252 @@
+{
+  "scraped_at": "2026-04-04T20:58:02",
+  "provider": "ollama",
+  "roasters": [
+    {
+      "name": "20grams Coffee Roastery",
+      "url": "https://20gramscoffeeroastery.com/collections/all",
+      "coffees": [],
+      "summary": null,
+      "error": "Ollama HTTP error: 500 Server Error: Internal Server Error for url: http://localhost:11434/api/generate"
+    },
+    {
+      "name": "Alchemist",
+      "url": "https://alchemist.global/collections/all",
+      "coffees": [],
+      "summary": null,
+      "error": "Ollama HTTP error: 500 Server Error: Internal Server Error for url: http://localhost:11434/api/generate"
+    },
+    {
+      "name": "Autumn Brews",
+      "url": "https://autumnbrews.coffee/shop-all/",
+      "coffees": [],
+      "summary": null,
+      "error": "Ollama request timed out (model: gemma4:e4b). Try a smaller model or increase timeout."
+    },
+    {
+      "name": "Cata Coffee",
+      "url": "https://catacoffee.com/collections/coffee-beans",
+      "coffees": [],
+      "summary": null,
+      "error": "Ollama HTTP error: 500 Server Error: Internal Server Error for url: http://localhost:11434/api/generate"
+    },
+    {
+      "name": "Compound Coffee Co.",
+      "url": "https://www.compoundcoffee.com/shop-3?Category=ESPRESSO",
+      "coffees": [],
+      "summary": null,
+      "error": "Ollama request timed out (model: gemma4:e4b). Try a smaller model or increase timeout."
+    },
+    {
+      "name": "Dutch Colony Coffee Co.",
+      "url": "https://www.dutchcolony.sg/collections/coffee-2",
+      "coffees": [],
+      "summary": null,
+      "error": "Ollama request timed out (model: gemma4:e4b). Try a smaller model or increase timeout."
+    },
+    {
+      "name": "Five Oars Coffee Roasters",
+      "url": "https://www.focr.sg/shop/coffeebeans",
+      "coffees": [
+        {
+          "name": "Sitio da Torre",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$22.94",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "El Morito",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$23.85",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "La Esmeralda",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$25.69",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Guara Verde",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$20.18",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Amederaro Konga",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$21.11",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Urabeast",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$20.18",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Gargari Gutity SN",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$23.85",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Sirinya Mae Suai",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$23.85",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Doi Pangkhon",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$22.02",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "El Tambor from",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$18.35",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Mt. Elgon",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$22.02",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Mahogany",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$16.51",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Cypress",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$19.27",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Birch",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$21.10",
+          "weight": null,
+          "price_per_100g": null
+        }
+      ],
+      "summary": "All orders for coffee beans are roasted to order, ensuring freshness on Tuesdays and Thursdays.",
+      "error": null
+    },
+    {
+      "name": "Flip Coffee Roasters",
+      "url": "https://flipcoffeeroasters.com/collections/beans",
+      "coffees": [],
+      "summary": null,
+      "error": "Ollama request timed out (model: gemma4:e4b). Try a smaller model or increase timeout."
+    },
+    {
+      "name": "Fluid",
+      "url": "https://fluidcollective.co/collections/all",
+      "coffees": [
+        {
+          "name": "Ngurueri AA, Kenya",
+          "origin": "Kenya",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$26.00",
+          "weight": "200g",
+          "price_per_100g": "$13.00"
+        },
+        {
+          "name": "Ngurueri AA, Kenya",
+          "origin": "Kenya",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$58.00",
+          "weight": "500g",
+          "price_per_100g": "$11.60"
+        },
+        {
+          "name": "Ngurueri AA, Kenya",
+          "origin": "Kenya",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$26.00",
+          "weight": "200g",
+          "price_per_100g": "$13.00"
+        },
+        {
+          "name": "Ngurueri AA, Kenya",
+          "origin": "Kenya",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$58.00",
+          "weight": "500g",
+          "price_per_100g": "$11.60"
+        },
+        {
+          "name": "Ngurueri AA, Kenya",
+          "origin": "Kenya",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$58.00",
+          "weight": "500g",
+          "price_per_100g": "$11.60"
+        },
+        {
+          "name": "Mukurweini, Kenya",
+          "origin": "Kenya",
+          "process": "Natural",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$27.00",
+          "weight": "200g",
+          "price_per_100g": "$13.50"
+        },
+        {
+          "name": "ALO Coffee, Ethiopia",
+          "origin": "Ethiopia",
+          "process": "Washed",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$26.00",
+          "weight": "200g",
+          "price_per_100g": "$13.00"
+        },
+        {
+          "name": "ALO Coffee, Ethiopia",
+          "origin": "Ethiopia",
+          "process": "Washed",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$58.00",
+          "weight": "500g",
+          "price_per_100g": "$11.60"
+        },
+        {
+          "name": "Banko Gotiti, Ethiopia",
+          "origin": "Ethiopia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$26.00",
+          "weight": "200g",
+          "price_per_100g": "$13.00"
+        },
+        {
+          "name": "Banko Gotiti, Ethiopia",
+          "origin": "Ethiopia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$26.00",
+          "weight": "200g",
+          "price_per_100g": "$13.00"
+        },
+        {
+          "name": "Banko Gotiti, Ethiopia",
+          "origin": "Ethiopia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$58.00",
+          "weight": "500g",
+          "price_per_100g": "$11.60"
+        },
+        {
+          "name": "Banko Gotiti, Ethiopia",
+          "origin": "Ethiopia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$58.00",
+          "weight": "500g",
+          "price_per_100g": "$11.60"
+        },
+        {
+          "name": "Yaye, Ethiopia",
+          "origin": "Ethiopia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$26.00",
+          "weight": "200g",
+          "price_per_100g": "$13.00"
+        },
+        {
+          "name": "Yaye, Ethiopia",
+          "origin": "Ethiopia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$58.00",
+          "weight": "500g",
+          "price_per_100g": "$11.60"
+        }
+      ],
+      "summary": "Fluid roasters offers high-quality, single-origin coffees from diverse regions such as Kenya and Ethiopia.",
+      "error": null
+    },
+    {
+      "name": "Generation Coffee",
+      "url": "https://www.generationcoffee.sg/collections/coffee-beans",
+      "coffees": [],
+      "summary": null,
+      "error": "Ollama request timed out (model: gemma4:e4b). Try a smaller model or increase timeout."
+    },
+    {
+      "name": "Glyph Supply Co",
+      "url": "https://www.glyphsupply.co/coffee",
+      "coffees": [
+        {
+          "name": "Janson X GN03 Panama",
+          "origin": "Panama",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$40.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Mount Totumas Panama",
+          "origin": "Panama",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$34.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Abu TN5140 Panama",
+          "origin": "Panama",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$30.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "La Bretana Colombia",
+          "origin": "Colombia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$30.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "San Pedro Tolima Auction Colombia",
+          "origin": "Colombia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$38.25",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Janson X 519 Panama",
+          "origin": "Panama",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$40.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Lost Origin - Las Margaritas 125_197 Panama",
+          "origin": "Panama",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$22.95",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Santamaria Centroamericano Panama",
+          "origin": "Panama",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$21.25",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Janson 810 Panama",
+          "origin": "Panama",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$38.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Alo Coffee Special Washed Ethiopia",
+          "origin": "Ethiopia",
+          "process": "Washed",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$18.70",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Chilaka 240hr Ethiopia",
+          "origin": "Ethiopia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$18.70",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Abu GW2610 Panama",
+          "origin": "Panama",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$32.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Mewa Yusef Ethiopia",
+          "origin": "Ethiopia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$18.70",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Cerrado Brazil",
+          "origin": "Brazil",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$15.30",
+          "weight": null,
+          "price_per_100g": null
+        }
+      ],
+      "summary": "Glyph Supply Co offers a curated selection of single-origin coffees from diverse regions including Panama, Ethiopia, and Colombia.",
+      "error": null
+    },
+    {
+      "name": "Homeground",
+      "url": "https://homegroundcoffeeroasters.com/collections/coffees",
+      "coffees": [],
+      "summary": null,
+      "error": "Ollama request timed out (model: gemma4:e4b). Try a smaller model or increase timeout."
+    },
+    {
+      "name": "Kyuukei Coffee",
+      "url": "https://kyuukeicoffee.com/collections/all",
+      "coffees": [
+        {
+          "name": "Bona Zuria",
+          "origin": "Ethiopia",
+          "process": "Natural",
+          "tasting_notes": "Nectarine, Wild Honey, Redcurrant",
+          "roast_level": null,
+          "price": "$31.00",
+          "weight": "200g",
+          "price_per_100g": "$15.50"
+        },
+        {
+          "name": "Bona Zuria",
+          "origin": "Ethiopia",
+          "process": "Natural",
+          "tasting_notes": "Nectarine, Wild Honey, Redcurrant",
+          "roast_level": null,
+          "price": "$62.00",
+          "weight": "500g",
+          "price_per_100g": "$12.40"
+        },
+        {
+          "name": "Bona Zuria",
+          "origin": "Ethiopia",
+          "process": "Natural",
+          "tasting_notes": "Nectarine, Wild Honey, Redcurrant",
+          "roast_level": null,
+          "price": "$93.00",
+          "weight": "1000g",
+          "price_per_100g": "$9.30"
+        },
+        {
+          "name": "Alo Agana",
+          "origin": "Ethiopia",
+          "process": "Natural",
+          "tasting_notes": "Nectarine, Wild Honey, Redcurrant",
+          "roast_level": null,
+          "price": "$36.00",
+          "weight": "200g",
+          "price_per_100g": "$18.00"
+        },
+        {
+          "name": "Alo Agana",
+          "origin": "Ethiopia",
+          "process": "Natural",
+          "tasting_notes": "Nectarine, Wild Honey, Redcurrant",
+          "roast_level": null,
+          "price": "$72.00",
+          "weight": "500g",
+          "price_per_100g": "$14.40"
+        },
+        {
+          "name": "Alo Agana",
+          "origin": "Ethiopia",
+          "process": "Natural",
+          "tasting_notes": "Nectarine, Wild Honey, Redcurrant",
+          "roast_level": null,
+          "price": "$108.00",
+          "weight": "1000g",
+          "price_per_100g": "$10.80"
+        },
+        {
+          "name": "Hacienda Barbara Pacamara",
+          "origin": "Panama",
+          "process": "Natural",
+          "tasting_notes": "Chocolate Truffle, Dark Plum, Cherry",
+          "roast_level": null,
+          "price": "$33.00",
+          "weight": "200g",
+          "price_per_100g": "$16.50"
+        },
+        {
+          "name": "Hacienda Barbara Pacamara",
+          "origin": "Panama",
+          "process": "Natural",
+          "tasting_notes": "Chocolate Truffle, Dark Plum, Cherry",
+          "roast_level": null,
+          "price": "$59.00",
+          "weight": "200g",
+          "price_per_100g": "$29.50"
+        },
+        {
+          "name": "Hacienda Barbara Pacamara",
+          "origin": "Panama",
+          "process": "Natural",
+          "tasting_notes": "Chocolate Truffle, Dark Plum, Cherry",
+          "roast_level": null,
+          "price": "$118.00",
+          "weight": "500g",
+          "price_per_100g": "$23.60"
+        },
+        {
+          "name": "Specialty Freeze Dried Instant Espresso",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$20.00",
+          "weight": "200g",
+          "price_per_100g": "$10.00"
+        },
+        {
+          "name": "Single Origin Nespresso Capsules",
+          "origin": "Ethiopia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$16.00",
+          "weight": "200g",
+          "price_per_100g": "$8.00"
+        },
+        {
+          "name": "Single Origin Nespresso Capsules",
+          "origin": "Kenya",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$16.00",
+          "weight": "200g",
+          "price_per_100g": "$8.00"
+        },
+        {
+          "name": "Single Origin Nespresso Capsules",
+          "origin": "Uganda",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$16.00",
+          "weight": "200g",
+          "price_per_100g": "$8.00"
+        },
+        {
+          "name": "Quebraditas Sidra",
+          "origin": "Colombia",
+          "process": "Anaerobic Thermal Shock Washed",
+          "tasting_notes": "Sencha, Ispahan, Cara Cara, Stewed Peach",
+          "roast_level": null,
+          "price": "$35.00",
+          "weight": "200g",
+          "price_per_100g": "$17.50"
+        },
+        {
+          "name": "Quebraditas Sidra",
+          "origin": "Colombia",
+          "process": "Anaerobic Thermal Shock Washed",
+          "tasting_notes": "Sencha, Ispahan, Cara Cara, Stewed Peach",
+          "roast_level": null,
+          "price": "$63.00",
+          "weight": "200g",
+          "price_per_100g": "$31.50"
+        },
+        {
+          "name": "Quebraditas Sidra",
+          "origin": "Colombia",
+          "process": "Anaerobic Thermal Shock Washed",
+          "tasting_notes": "Sencha, Ispahan, Cara Cara, Stewed Peach",
+          "roast_level": null,
+          "price": "$126.00",
+          "weight": "500g",
+          "price_per_100g": "$25.20"
+        }
+      ],
+      "summary": "Kyukei Coffee offers a curated selection of single-origin beans from global regions like Ethiopia, Panama, and Colombia, accommodating various brewing preferences.",
+      "error": null
+    },
+    {
+      "name": "LazyBean",
+      "url": "https://lazybean.sg/collections/frontpage",
+      "coffees": [
+        {
+          "name": "Kenya Handege AA Washed",
+          "origin": "Kenya",
+          "process": "Washed",
+          "tasting_notes": "Grapefruit, Waxberry, Blackcurrant, Apple",
+          "roast_level": null,
+          "price": "$13.00",
+          "weight": "100g",
+          "price_per_100g": "$13.00"
+        },
+        {
+          "name": "Kenya Handege AA Washed",
+          "origin": "Kenya",
+          "process": "Washed",
+          "tasting_notes": "Grapefruit, Waxberry, Blackcurrant, Apple",
+          "roast_level": null,
+          "price": "$24.00",
+          "weight": "200g",
+          "price_per_100g": "$12.00"
+        },
+        {
+          "name": "Ethiopia Bona Washed",
+          "origin": "Ethiopia",
+          "process": "Washed",
+          "tasting_notes": "Apricot, Earl Grey, Mixed Berries, Lime",
+          "roast_level": null,
+          "price": "$12.00",
+          "weight": "100g",
+          "price_per_100g": "$12.00"
+        },
+        {
+          "name": "Ethiopia Bona Washed",
+          "origin": "Ethiopia",
+          "process": "Washed",
+          "tasting_notes": "Apricot, Earl Grey, Mixed Berries, Lime",
+          "roast_level": null,
+          "price": "$22.00",
+          "weight": "200g",
+          "price_per_100g": "$11.00"
+        },
+        {
+          "name": "PNG Arufa Natural",
+          "origin": null,
+          "process": "Natural",
+          "tasting_notes": "Black Cherry, Cacao Nibs, Tropical Fruit, Dark Brown Sugar",
+          "roast_level": null,
+          "price": "$24.00",
+          "weight": "500g",
+          "price_per_100g": "$4.80"
+        },
+        {
+          "name": "PNG Arufa Natural",
+          "origin": null,
+          "process": "Natural",
+          "tasting_notes": "Black Cherry, Cacao Nibs, Tropical Fruit, Dark Brown Sugar",
+          "roast_level": null,
+          "price": "$37.00",
+          "weight": "1kg",
+          "price_per_100g": "$3.70"
+        },
+        {
+          "name": "PNG Arufa Natural",
+          "origin": null,
+          "process": "Natural",
+          "tasting_notes": "Black Cherry, Cacao Nibs, Tropical Fruit, Dark Brown Sugar",
+          "roast_level": null,
+          "price": "$177.00",
+          "weight": "5kg",
+          "price_per_100g": "$3.54"
+        },
+        {
+          "name": "Panama Franceschi Washed Geisha",
+          "origin": "Panama",
+          "process": "Washed",
+          "tasting_notes": "Jasmine, Peach, Pineapple, Mandarin",
+          "roast_level": null,
+          "price": "$25.00",
+          "weight": "100g",
+          "price_per_100g": "$25.00"
+        },
+        {
+          "name": "Panama Franceschi Washed Geisha",
+          "origin": "Panama",
+          "process": "Washed",
+          "tasting_notes": "Jasmine, Peach, Pineapple, Mandarin",
+          "roast_level": null,
+          "price": "$48.00",
+          "weight": "200g",
+          "price_per_100g": "$24.00"
+        },
+        {
+          "name": "Guatemala Finca El Platanillo Natural Geisha",
+          "origin": "Guatemala",
+          "process": "Natural",
+          "tasting_notes": "Floral Tea, Tropical Fruits, Yellow Stonefruit",
+          "roast_level": null,
+          "price": "$13.00",
+          "weight": "100g",
+          "price_per_100g": "$13.00"
+        },
+        {
+          "name": "Guatemala Finca El Platanillo Natural Geisha",
+          "origin": "Guatemala",
+          "process": "Natural",
+          "tasting_notes": "Floral Tea, Tropical Fruits, Yellow Stonefruit",
+          "roast_level": null,
+          "price": "$24.00",
+          "weight": "200g",
+          "price_per_100g": "$12.00"
+        },
+        {
+          "name": "Brazil Santa Ines",
+          "origin": "Brazil",
+          "process": "Natural",
+          "tasting_notes": "Milk Chocolate, Pecans, Raisins",
+          "roast_level": null,
+          "price": "$19.00",
+          "weight": "250g",
+          "price_per_100g": "$7.60"
+        },
+        {
+          "name": "Brazil Santa Ines",
+          "origin": "Brazil",
+          "process": "Natural",
+          "tasting_notes": "Milk Chocolate, Pecans, Raisins",
+          "roast_level": null,
+          "price": "$36.00",
+          "weight": "500g",
+          "price_per_100g": "$7.20"
+        },
+        {
+          "name": "Brazil Santa Ines",
+          "origin": "Brazil",
+          "process": "Natural",
+          "tasting_notes": "Milk Chocolate, Pecans, Raisins",
+          "roast_level": null,
+          "price": "$64.00",
+          "weight": "1kg",
+          "price_per_100g": "$6.40"
+        }
+      ],
+      "summary": "The roaster offers a diverse selection of single-origin and specialty coffee beans from global locations like Kenya, Ethiopia, and Panama.",
+      "error": null
+    },
+    {
+      "name": "Little Big Coffee Roasters",
+      "url": "https://littlebigcoffee.com/collections/bundle",
+      "coffees": [],
+      "summary": null,
+      "error": "Ollama request timed out (model: gemma4:e4b). Try a smaller model or increase timeout."
+    },
+    {
+      "name": "luli roasts.",
+      "url": "https://luliroasts.com/collections/coffee",
+      "coffees": [],
+      "summary": null,
+      "error": "Ollama request timed out (model: gemma4:e4b). Try a smaller model or increase timeout."
+    },
+    {
+      "name": "Maxi Coffee Bar",
+      "url": "https://maxicoffeebar.com/shop",
+      "coffees": [
+        {
+          "name": "Rwanda - Gitesi",
+          "origin": "Rwanda",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$27.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Brazil - Celso Minussi",
+          "origin": "Brazil",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$26.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Brazil - Fazenda Santuario Sul",
+          "origin": "Brazil",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$27.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Costa Rica - Don Eli Tomodachi Honey",
+          "origin": "Costa Rica",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$34.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Peru - Juan Herrera",
+          "origin": "Peru",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$32.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Brazil - Sitio Santa Marta",
+          "origin": "Brazil",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$27.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Colombia - Santa Elena #1",
+          "origin": "Colombia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$27.00",
+          "weight": null,
+          "price_per_100g": null
+        }
+      ],
+      "summary": "Maxi Coffee Bar offers a selection of single-origin coffees sourced from various international locations.",
+      "error": null
+    },
+    {
+      "name": "Narrative Coffee Stand",
+      "url": "https://narrativecoffeestand.com/collections/coffee-beans",
+      "coffees": [],
+      "summary": null,
+      "error": "Ollama request timed out (model: gemma4:e4b). Try a smaller model or increase timeout."
+    },
+    {
+      "name": "Nylon Coffee Roasters",
+      "url": "https://nylon.coffee/collections/coffee",
+      "coffees": [],
+      "summary": null,
+      "error": "Ollama request timed out (model: gemma4:e4b). Try a smaller model or increase timeout."
+    },
+    {
+      "name": "Bearded Bella",
+      "url": "https://beardedbella.com/collections/coffee-store",
+      "coffees": [],
+      "summary": null,
+      "error": "Ollama request timed out (model: gemma4:e4b). Try a smaller model or increase timeout."
+    },
+    {
+      "name": "Paradise Coffee Roasters",
+      "url": "https://paradisecoffeeroasters.sg/collections/all",
+      "coffees": [
+        {
+          "name": "Mr. Brownstone Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": "Smooth, creamy, chocolatey and nutty with a hint of cherry.",
+          "roast_level": null,
+          "price": "$20.00",
+          "weight": "250g",
+          "price_per_100g": "$8.00"
+        },
+        {
+          "name": "Mr. Brownstone Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": "Smooth, creamy, chocolatey and nutty with a hint of cherry.",
+          "roast_level": null,
+          "price": "$20.00",
+          "weight": "250g",
+          "price_per_100g": "$8.00"
+        },
+        {
+          "name": "Mr. Brownstone Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": "Smooth, creamy, chocolatey and nutty with a hint of cherry.",
+          "roast_level": null,
+          "price": "$20.00",
+          "weight": "250g",
+          "price_per_100g": "$8.00"
+        },
+        {
+          "name": "Mr. Brownstone Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": "Smooth, creamy, chocolatey and nutty with a hint of cherry.",
+          "roast_level": null,
+          "price": "$20.00",
+          "weight": "250g",
+          "price_per_100g": "$8.00"
+        },
+        {
+          "name": "Mr. Brownstone Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": "Smooth, creamy, chocolatey and nutty with a hint of cherry.",
+          "roast_level": null,
+          "price": "$60.00",
+          "weight": "1000g",
+          "price_per_100g": "$6.00"
+        },
+        {
+          "name": "Mr. Brownstone Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": "Smooth, creamy, chocolatey and nutty with a hint of cherry.",
+          "roast_level": null,
+          "price": "$60.00",
+          "weight": "1000g",
+          "price_per_100g": "$6.00"
+        },
+        {
+          "name": "Mr. Brownstone Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": "Smooth, creamy, chocolatey and nutty with a hint of cherry.",
+          "roast_level": null,
+          "price": "$60.00",
+          "weight": "1000g",
+          "price_per_100g": "$6.00"
+        },
+        {
+          "name": "Mr. Brownstone Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": "Smooth, creamy, chocolatey and nutty with a hint of cherry.",
+          "roast_level": null,
+          "price": "$60.00",
+          "weight": "1000g",
+          "price_per_100g": "$6.00"
+        }
+      ],
+      "summary": "Paradise Coffee Roasters specializes in versatile coffee blends suitable for multiple brewing methods.",
+      "error": null
+    },
+    {
+      "name": "Parchmen & Co",
+      "url": "https://www.parchmen.co/collections/roasted-coffee-beans",
+      "coffees": [],
+      "summary": null,
+      "error": "Ollama request timed out (model: gemma4:e4b). Try a smaller model or increase timeout."
+    },
+    {
+      "name": "Percolate Coffee & Goods",
+      "url": "https://www.percolate.sg/shop",
+      "coffees": [
+        {
+          "name": "Percolate Seasonal Coffee Beans - Espresso",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$26.50",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Dak Coffee",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$32.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Swerl Coffee Roasters",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$33.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Captain George Coffee",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$33.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Youmeca Cold Brew Coffee Bags (6s)",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$15.50",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Youmeca Amami no Otomo Drip Coffee Bags (5pcs)",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$19.50",
+          "weight": null,
+          "price_per_100g": null
+        }
+      ],
+      "summary": "This roaster offers a wide range of brewing equipment and consumable coffee beans from various brands.",
+      "error": null
+    },
+    {
+      "name": "PPP Coffee",
+      "url": "https://pppcoffee.com/collections/beans",
+      "coffees": [],
+      "summary": null,
+      "error": "Ollama request timed out (model: gemma4:e4b). Try a smaller model or increase timeout."
+    },
+    {
+      "name": "Prodigal Roasters",
+      "url": "https://prodigalroasters.com/collections/all",
+      "coffees": [],
+      "summary": null,
+      "error": "Ollama request timed out (model: gemma4:e4b). Try a smaller model or increase timeout."
+    },
+    {
+      "name": "Roundboy",
+      "url": "https://roundboyroasters.com/collections/coffee-beans",
+      "coffees": [],
+      "summary": null,
+      "error": "Ollama request timed out (model: gemma4:e4b). Try a smaller model or increase timeout."
+    },
+    {
+      "name": "Small Waves Coffee Roasters",
+      "url": "https://smallwaves.coffee/collections/coffee",
+      "coffees": [],
+      "summary": null,
+      "error": "Ollama request timed out (model: gemma4:e4b). Try a smaller model or increase timeout."
+    },
+    {
+      "name": "Smitten Coffee Roasters",
+      "url": "https://www.smittencoffee.com/shop/coffee",
+      "coffees": [
+        {
+          "name": "Ethiopia Sidamo Guji Harsu Washed",
+          "origin": "Ethiopia",
+          "process": "Washed",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$10.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Brazil Cerrado Natural",
+          "origin": "Brazil",
+          "process": "Natural",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$18.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Thumper Espresso Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$17.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "BBX Espresso Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$17.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Ethiopia Burtukaana Goro Bedesa #1 Natural",
+          "origin": "Ethiopia",
+          "process": "Natural",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$10.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Colombia Rio Negro Pink Bourbon Washed Anaerobic Fermentation",
+          "origin": "Colombia",
+          "process": "Washed/Anaerobic Fermentation",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$11.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Indonesia Adena Sumatra Gayo Serinen",
+          "origin": "Indonesia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$8.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "El Salvador Finca Santa Juana Bernardina Natural",
+          "origin": "El Salvador",
+          "process": "Natural",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$22.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Panama Kamala Janson #008 Lot 222",
+          "origin": "Panama",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$60.00",
+          "weight": "150g",
+          "price_per_100g": "$40.00"
+        },
+        {
+          "name": "Indonesia Gayo Atu Lintang Black Honey",
+          "origin": "Indonesia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$20.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Colombia Cauca Natural Sugarcane Decaf",
+          "origin": "Colombia",
+          "process": "Natural",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$22.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Indonesia Sumatra Mandheling G1 Triple Picked",
+          "origin": "Indonesia",
+          "process": "Semi Washed",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$20.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Colombia Granja El Paraiso 92 Papayo",
+          "origin": "Colombia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$17.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Guatemala Santa Felisa Yellow Catuai Black Honey",
+          "origin": "Guatemala",
+          "process": "Black Honey",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$9.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Colombia Finca Milan April Culturing Fermentation",
+          "origin": "Colombia",
+          "process": "Fermentation",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$12.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "El Salvador Las Ranas #1",
+          "origin": "El Salvador",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$22.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Colombia La Virgen #1 by Jaime Ariza",
+          "origin": "Colombia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$22.00",
+          "weight": null,
+          "price_per_100g": null
+        }
+      ],
+      "summary": "Smitten Coffee Roasters offers a curated selection of beans from around the world, roasted with attention and passion.",
+      "error": null
+    },
+    {
+      "name": "State Of Affairs",
+      "url": "https://www.stateofaffairs.sg/coffee/",
+      "coffees": [],
+      "summary": "State Of Affairs offers a range of coffee products with pricing between $20.00 and $60.00.",
+      "error": "No coffees found on page."
+    },
+    {
+      "name": "Tad Coffee",
+      "url": "https://tadcoffee.com/shop/",
+      "coffees": [],
+      "summary": null,
+      "error": "No content could be fetched from the site."
+    },
+    {
+      "name": "The Community Coffee",
+      "url": "https://thecommunitycoffee.com/collections/coffee-beans",
+      "coffees": [
+        {
+          "name": "BUKU ABEL - ETHIOPIA",
+          "origin": "Guji, Ethiopia",
+          "process": "Slow Dried on Raised Beds",
+          "tasting_notes": "Ripe Mango, Acacia Honey, Elderflower Cordial",
+          "roast_level": null,
+          "price": "$22.00",
+          "weight": "200g",
+          "price_per_100g": "$11.00"
+        },
+        {
+          "name": "GAKUNDU AA - KENYA",
+          "origin": "Embu, Kenya",
+          "process": "Pulped, Dry Fermented & Washed, Dried on Raised Beds",
+          "tasting_notes": "Red Dates, Hawthorn, Rhubarb Jam",
+          "roast_level": null,
+          "price": "$23.00",
+          "weight": "200g",
+          "price_per_100g": "$11.50"
+        },
+        {
+          "name": "KAROGOTO AB - KENYA",
+          "origin": "Nyeri, Kenya",
+          "process": "Pulped, Dry Fermented Overnight, Rinsed & Dried on Raised Beds",
+          "tasting_notes": "Cranberry Sauce, Dark Plums, Purple Florals",
+          "roast_level": null,
+          "price": "$22.00",
+          "weight": "200g",
+          "price_per_100g": "$11.00"
+        },
+        {
+          "name": "HALO #2 ORGANIC - ETHIOPIA",
+          "origin": "Gedeb, Ethiopia",
+          "process": "Slow Dried on Raised Beds",
+          "tasting_notes": "Fruit Cocktail, Manuka Honey, Deep Violets",
+          "roast_level": null,
+          "price": "$22.00",
+          "weight": "200g",
+          "price_per_100g": "$11.00"
+        },
+        {
+          "name": "LAS MARGARITAS - COLOMBIA",
+          "origin": "Cauca, Colombia",
+          "process": "18Hrs Whole Cherry Fermentation, Pulped, 24Hrs Aerobic Fermentation, Rinsed & Dried in Mechanical Drye...",
+          "tasting_notes": "Dark Plums, Apple Pie, Dark Florals",
+          "roast_level": null,
+          "price": "$35.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "JUAN HERRERA - PERU",
+          "origin": "Amazonas, Peru",
+          "process": "Pulped, Dry Fermented & Dried on Raised Beds",
+          "tasting_notes": "Snow Pear, Red Delicious, Yellow Florals",
+          "roast_level": null,
+          "price": "$24.00",
+          "weight": "200g",
+          "price_per_100g": "$12.00"
+        },
+        {
+          "name": "AYEL GOBENA NATURAL - ETHIOPIA (ESPRESSO)",
+          "origin": "Uraga, Ethiopia",
+          "process": "Dried on Raised Beds",
+          "tasting_notes": "Pink Grapefruit, Cherries, Dark Chocolate",
+          "roast_level": null,
+          "price": "$18.00",
+          "weight": "550g",
+          "price_per_100g": "$3.27"
+        },
+        {
+          "name": "AYEL GOBENA NATURAL - ETHIOPIA (ESPRESSO)",
+          "origin": "Uraga, Ethiopia",
+          "process": "Dried on Raised Beds",
+          "tasting_notes": "Pink Grapefruit, Cherries, Dark Chocolate",
+          "roast_level": null,
+          "price": "$35.00",
+          "weight": "550g",
+          "price_per_100g": "$6.36"
+        },
+        {
+          "name": "AYEL GOBENA NATURAL - ETHIOPIA (ESPRESSO)",
+          "origin": "Uraga, Ethiopia",
+          "process": "Dried on Raised Beds",
+          "tasting_notes": "Pink Grapefruit, Cherries, Dark Chocolate",
+          "roast_level": null,
+          "price": "$62.00",
+          "weight": "550g",
+          "price_per_100g": "$11.27"
+        }
+      ],
+      "summary": "The Community Coffee offers a diverse selection of single-origin, high-quality coffee beans from Ethiopia, Kenya, Colombia, and Peru.",
+      "error": null
+    },
+    {
+      "name": "Tiong Hoe",
+      "url": "https://tionghoe.com/collections/roasted-beans",
+      "coffees": [],
+      "summary": null,
+      "error": "Ollama request timed out (model: gemma4:e4b). Try a smaller model or increase timeout."
+    },
+    {
+      "name": "Zerah Coffee Roasters",
+      "url": "https://zerahcoffeeroasters.com/",
+      "coffees": [
+        {
+          "name": "El Obraje",
+          "origin": "Colombia",
+          "process": "Washed",
+          "tasting_notes": "Apple, Lemongrass, Golden Sugar",
+          "roast_level": "Filter",
+          "price": "$26.00",
+          "weight": "200g",
+          "price_per_100g": "$10.40"
+        },
+        {
+          "name": "Luz Helena",
+          "origin": "Colombia",
+          "process": "Natural",
+          "tasting_notes": "Blackberry Jam, Peach, Brown Sugar",
+          "roast_level": "Omni",
+          "price": "$24.00",
+          "weight": "200g",
+          "price_per_100g": "$9.60"
+        },
+        {
+          "name": "Luz Helena",
+          "origin": "Colombia",
+          "process": "Natural",
+          "tasting_notes": "Blackberry Jam, Peach, Brown Sugar",
+          "roast_level": "Omni",
+          "price": "$52.00",
+          "weight": "500g",
+          "price_per_100g": "$10.40"
+        },
+        {
+          "name": "Luz Helena",
+          "origin": "Colombia",
+          "process": "Natural",
+          "tasting_notes": "Blackberry Jam, Peach, Brown Sugar",
+          "roast_level": "Omni",
+          "price": "$77.00",
+          "weight": "1kg",
+          "price_per_100g": "$7.70"
+        },
+        {
+          "name": "Ruli",
+          "origin": "Rwanda",
+          "process": "Natural",
+          "tasting_notes": "Raspberry, Red Grape, Maple Syrup",
+          "roast_level": "Omni",
+          "price": "$23.00",
+          "weight": "200g",
+          "price_per_100g": "$9.20"
+        },
+        {
+          "name": "Ruli",
+          "origin": "Rwanda",
+          "process": "Natural",
+          "tasting_notes": "Raspberry, Red Grape, Maple Syrup",
+          "roast_level": "Omni",
+          "price": "$50.00",
+          "weight": "500g",
+          "price_per_100g": "$10.00"
+        },
+        {
+          "name": "Ruli",
+          "origin": "Rwanda",
+          "process": "Natural",
+          "tasting_notes": "Raspberry, Red Grape, Maple Syrup",
+          "roast_level": "Omni",
+          "price": "$72.00",
+          "weight": "1kg",
+          "price_per_100g": "$7.20"
+        },
+        {
+          "name": "Gargari Gutity",
+          "origin": "Ethiopia",
+          "process": "Supernatural",
+          "tasting_notes": "Blackberry, Mango, Hard Candy",
+          "roast_level": "Filter",
+          "price": "$15.00",
+          "weight": "100g",
+          "price_per_100g": "$6.00"
+        },
+        {
+          "name": "El Origen",
+          "origin": "Colombia",
+          "process": "Washed",
+          "tasting_notes": "Lemon Candy, Pink Ginger, White Tea",
+          "roast_level": "Filter",
+          "price": "$20.00",
+          "weight": "100g",
+          "price_per_100g": "$8.00"
+        },
+        {
+          "name": "El Diamante",
+          "origin": "Peru",
+          "process": "Natural",
+          "tasting_notes": "Blackberry, Golden Raisin, Hibiscus",
+          "roast_level": "Filter",
+          "price": "$15.00",
+          "weight": "100g",
+          "price_per_100g": "$6.00"
+        },
+        {
+          "name": "Lintang Pegas",
+          "origin": "Indonesia",
+          "process": "Hypoxia Natural 240h",
+          "tasting_notes": "Passionfruit, Blood Orange, Hard Candy",
+          "roast_level": "Filter",
+          "price": "$24.00",
+          "weight": "200g",
+          "price_per_100g": "$9.60"
+        },
+        {
+          "name": "Juan Herrera",
+          "origin": "Peru",
+          "process": "Washed",
+          "tasting_notes": "Blackberry, Red Grape, Maple Syrup, Yellow Florals",
+          "roast_level": "Filter",
+          "price": "$26.00",
+          "weight": "200g",
+          "price_per_100g": "$10.40"
+        }
+      ],
+      "summary": "This roaster offers a diverse range of single-origin beans from around the world, highlighting specialized processing methods like Hypoxia Natural and Supernatural.",
+      "error": null
+    },
+    {
+      "name": "Cumulo Coffee",
+      "url": "https://www.cumulocoffee.com/",
+      "coffees": [
+        {
+          "name": "Valle del Cauca Colombia",
+          "origin": "Valle del Cauca, Colombia",
+          "process": null,
+          "tasting_notes": "Caramel, Milk Chocolate, Tropical Fruits",
+          "roast_level": "Medium Roast",
+          "price": "$18.00",
+          "weight": "250g",
+          "price_per_100g": "$7.20"
+        },
+        {
+          "name": "Valle del Cauca Colombia",
+          "origin": "Valle del Cauca, Colombia",
+          "process": null,
+          "tasting_notes": "Caramel, Milk Chocolate, Tropical Fruits",
+          "roast_level": "Medium Roast",
+          "price": "$35.00",
+          "weight": "250g",
+          "price_per_100g": "$14.00"
+        },
+        {
+          "name": "Valle del Cauca Colombia",
+          "origin": "Valle del Cauca, Colombia",
+          "process": null,
+          "tasting_notes": "Caramel, Milk Chocolate, Tropical Fruits",
+          "roast_level": "Medium Roast",
+          "price": "$65.00",
+          "weight": "250g",
+          "price_per_100g": "$26.00"
+        },
+        {
+          "name": "Indonesia Sumatra Mandheling TP Grade 1",
+          "origin": "Sumatra, Indonesia",
+          "process": null,
+          "tasting_notes": "Dark Chocolate, Poached Citrus, Roasted Nuts, Warm Spices",
+          "roast_level": "Medium Roast",
+          "price": "$18.00",
+          "weight": "250g",
+          "price_per_100g": "$7.20"
+        },
+        {
+          "name": "Indonesia Sumatra Mandheling TP Grade 1",
+          "origin": "Sumatra, Indonesia",
+          "process": null,
+          "tasting_notes": "Dark Chocolate, Poached Citrus, Roasted Nuts, Warm Spices",
+          "roast_level": "Medium Roast",
+          "price": "$35.00",
+          "weight": "250g",
+          "price_per_100g": "$14.00"
+        },
+        {
+          "name": "Finca Las Flores - Thermal Shock Yeast Anaerobic Natural",
+          "origin": "Pitalito, Huila, Colombia",
+          "process": "Anaerobic Natural",
+          "tasting_notes": null,
+          "roast_level": "Nordic Roast",
+          "price": "$35.00",
+          "weight": "250g",
+          "price_per_100g": "$14.00"
+        },
+        {
+          "name": "Ethiopia Aroresa Natural",
+          "origin": "Sidama Bensa",
+          "process": "Natural",
+          "tasting_notes": "Cherry, Mandarin, Black",
+          "roast_level": "Medium ~ Light",
+          "price": "$22.00",
+          "weight": "250g",
+          "price_per_100g": "$8.80"
+        },
+        {
+          "name": "Ethiopia Aroresa Natural",
+          "origin": "Sidama Bensa",
+          "process": "Natural",
+          "tasting_notes": "Cherry, Mandarin, Black",
+          "roast_level": "Medium ~ Light",
+          "price": "$40.00",
+          "weight": "580g",
+          "price_per_100g": "$6.90"
+        },
+        {
+          "name": "Ethiopia Aroresa Natural",
+          "origin": "Sidama Bensa",
+          "process": "Natural",
+          "tasting_notes": "Cherry, Mandarin, Black",
+          "roast_level": "Medium ~ Light",
+          "price": "$78.00",
+          "weight": "1080g",
+          "price_per_100g": "$7.22"
+        },
+        {
+          "name": "Brazil Fazenda Sertão Natural - Yellow Bourbon",
+          "origin": null,
+          "process": "Natural",
+          "tasting_notes": "Milk chocolate, Brazil Nut, Golden Raisin, Creamy",
+          "roast_level": "Medium",
+          "price": "$17.00",
+          "weight": "250g",
+          "price_per_100g": "$6.80"
+        },
+        {
+          "name": "Brazil Fazenda Sertão Natural - Yellow Bourbon",
+          "origin": null,
+          "process": "Natural",
+          "tasting_notes": "Milk chocolate, Brazil Nut, Golden Raisin, Creamy",
+          "roast_level": "Medium",
+          "price": "$35.00",
+          "weight": "580g",
+          "price_per_100g": "$6.03"
+        },
+        {
+          "name": "Brazil Fazenda Sertão Natural - Yellow Bourbon",
+          "origin": null,
+          "process": "Natural",
+          "tasting_notes": "Milk chocolate, Brazil Nut, Golden Raisin, Creamy",
+          "roast_level": "Medium",
+          "price": "$65.00",
+          "weight": "1080g",
+          "price_per_100g": "$6.02"
+        },
+        {
+          "name": "World of Ninety Plus - 20g x 6 Exclusive packs: Drop 2",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$50.00",
+          "weight": "250g",
+          "price_per_100g": "$20.00"
+        },
+        {
+          "name": "World of Ninety Plus - 20g x 6 Exclusive packs: Drop 1",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$50.00",
+          "weight": "250g",
+          "price_per_100g": "$20.00"
+        },
+        {
+          "name": "Guatemala Huehuetenago Washed",
+          "origin": "Guatemala",
+          "process": "Washed",
+          "tasting_notes": "Milk Chocolate, Nutty, Black Cherry, Citrus",
+          "roast_level": "Medium",
+          "price": "$18.00",
+          "weight": "250g",
+          "price_per_100g": "$7.20"
+        },
+        {
+          "name": "Guatemala Huehuetenago Washed",
+          "origin": "Guatemala",
+          "process": "Washed",
+          "tasting_notes": "Milk Chocolate, Nutty, Black Cherry, Citrus",
+          "roast_level": "Medium",
+          "price": "$35.00",
+          "weight": "580g",
+          "price_per_100g": "$6.03"
+        },
+        {
+          "name": "Guatemala Huehuetenago Washed",
+          "origin": "Guatemala",
+          "process": "Washed",
+          "tasting_notes": "Milk Chocolate, Nutty, Black Cherry, Citrus",
+          "roast_level": "Medium",
+          "price": "$65.00",
+          "weight": "1080g",
+          "price_per_100g": "$6.02"
+        },
+        {
+          "name": "Nimbus Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": "Graham crackers, Black Forest Cake, Caramel",
+          "roast_level": "Medium",
+          "price": "$16.00",
+          "weight": "250g",
+          "price_per_100g": "$6.40"
+        },
+        {
+          "name": "Nimbus Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": "Graham crackers, Black Forest Cake, Caramel",
+          "roast_level": "Medium",
+          "price": "$34.00",
+          "weight": "580g",
+          "price_per_100g": "$5.86"
+        },
+        {
+          "name": "Nimbus Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": "Graham crackers, Black Forest Cake, Caramel",
+          "roast_level": "Medium",
+          "price": "$62.00",
+          "weight": "1050g",
+          "price_per_100g": "$5.90"
+        },
+        {
+          "name": "Iridescent Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": "Wild Berries, Peach, Bergamot, Tea-like, Milk Chocolate",
+          "roast_level": "Light",
+          "price": "$18.00",
+          "weight": "250g",
+          "price_per_100g": "$7.20"
+        },
+        {
+          "name": "Iridescent Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": "Wild Berries, Peach, Bergamot, Tea-like, Milk Chocolate",
+          "roast_level": "Light",
+          "price": "$35.00",
+          "weight": "550g",
+          "price_per_100g": "$6.36"
+        },
+        {
+          "name": "Cumulo Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": "Dark Chocolate, Brazil Nuts, Smooth and Creamy Body",
+          "roast_level": null,
+          "price": "$16.00",
+          "weight": "250g",
+          "price_per_100g": "$6.40"
+        },
+        {
+          "name": "Cumulo Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": "Dark Chocolate, Brazil Nuts, Smooth and Creamy Body",
+          "roast_level": null,
+          "price": "$34.00",
+          "weight": "580g",
+          "price_per_100g": "$5.86"
+        },
+        {
+          "name": "Cumulo Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": "Dark Chocolate, Brazil Nuts, Smooth and Creamy Body",
+          "roast_level": null,
+          "price": "$62.00",
+          "weight": "250g",
+          "price_per_100g": "$24.80"
+        }
+      ],
+      "summary": "Cumulo Coffee offers a diverse selection of Single Origin and Blend coffees, ranging from Colombian classics to specialized Mandheling and Yemeni roasts.",
+      "error": null
+    },
+    {
+      "name": "Common Man Coffee Roasters",
+      "url": "https://commonmancoffeeroasters.com/collections/all-coffee-blends",
+      "coffees": [],
+      "summary": null,
+      "error": "Ollama request timed out (model: gemma4:e4b). Try a smaller model or increase timeout."
+    },
+    {
+      "name": "Bettr Coffee",
+      "url": "https://bettr.coffee/collections/coffee-beans",
+      "coffees": [],
+      "summary": null,
+      "error": "Ollama request timed out (model: gemma4:e4b). Try a smaller model or increase timeout."
+    },
+    {
+      "name": "Tanamera Coffee & Roastery",
+      "url": "https://www.tanameracoffee.com.sg/collections/beans-single-origin",
+      "coffees": [],
+      "summary": null,
+      "error": "Ollama request timed out (model: gemma4:e4b). Try a smaller model or increase timeout."
+    },
+    {
+      "name": "Foreword Coffee",
+      "url": "https://forewordcoffee.com/product-category/coffee-beans/",
+      "coffees": [
+        {
+          "name": "Brazil Eagle Monte Carmelo",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": null,
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Colombia Tolima Decaf",
+          "origin": null,
+          "process": "Decaf",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": null,
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Ethiopia Limu Kossa",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": null,
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Hello Neighbour Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": null,
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Hug in a Mug Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": null,
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Uplift Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": null,
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Zambia Isanya Estate",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": null,
+          "weight": null,
+          "price_per_100g": null
+        }
+      ],
+      "summary": "Foreword Coffee offers a selection of premium, freshly roasted beans suitable for home brewing or corporate events.",
+      "error": null
+    },
+    {
+      "name": "Fortune Coffee Club",
+      "url": "https://fortunecoffee.club/collections/coffee-1",
+      "coffees": [],
+      "summary": null,
+      "error": "No content could be fetched from the site."
+    },
+    {
+      "name": "Quarter Life Coffee",
+      "url": "https://quarterlifecoffee.com/collections/all",
+      "coffees": [
+        {
+          "name": "Ethiopia Gargari Gutity Washed",
+          "origin": "Ethiopia",
+          "process": "Washed",
+          "tasting_notes": "Lavender, Key Lime Pie, Blackcurrant",
+          "roast_level": null,
+          "price": "$26.00",
+          "weight": "200g",
+          "price_per_100g": "$13.00"
+        },
+        {
+          "name": "Costa Rica Finca Aquiares Esperanza Honey",
+          "origin": "Costa Rica",
+          "process": "Red Honey",
+          "tasting_notes": "Apple Juice, Lemon Candy",
+          "roast_level": "Next Saturday Roast",
+          "price": "$26.00",
+          "weight": "200g",
+          "price_per_100g": "$13.00"
+        },
+        {
+          "name": "Kenya Gakuyuini AA",
+          "origin": "Kenya",
+          "process": "Washed",
+          "tasting_notes": "Iced Lemon Tea, Roselle, Gooseberry",
+          "roast_level": "Next Saturday Roast",
+          "price": "$27.00",
+          "weight": "200g",
+          "price_per_100g": "$13.50"
+        },
+        {
+          "name": "Peru Israel Carranza (Natural)",
+          "origin": "Peru",
+          "process": "Natural",
+          "tasting_notes": "Strawberry, Melon",
+          "roast_level": "Next Saturday Roast",
+          "price": "$24.00",
+          "weight": "200g",
+          "price_per_100g": "$12.00"
+        },
+        {
+          "name": "Peru Israel Carranza (Natural)",
+          "origin": "Peru",
+          "process": "Natural",
+          "tasting_notes": "Strawberry, Melon",
+          "roast_level": "Next Saturday Roast",
+          "price": "$65.00",
+          "weight": "1kg",
+          "price_per_100g": "$6.50"
+        }
+      ],
+      "summary": "This roaster offers a selection of diverse single-origin coffees from around the world, featuring various processing methods and tasting profiles.",
+      "error": null
+    },
+    {
+      "name": "Agora Coffee",
+      "url": "https://agoracoffeecs.com/shop",
+      "coffees": [],
+      "summary": null,
+      "error": "No content could be fetched from the site."
+    },
+    {
+      "name": "Fables Specialty Coffee",
+      "url": "https://fablescoffee.com/collections/coffee",
+      "coffees": [
+        {
+          "name": "Aladdin Espresso Blend",
+          "origin": "Papua New Guinea, Central and South America",
+          "process": null,
+          "tasting_notes": "cacao, cinnamon spice, raisins",
+          "roast_level": "Medium",
+          "price": "$19.00",
+          "weight": "250g",
+          "price_per_100g": "$7.60"
+        },
+        {
+          "name": "Aladdin Espresso Blend",
+          "origin": "Papua New Guinea, Central and South America",
+          "process": null,
+          "tasting_notes": "cacao, cinnamon spice, raisins",
+          "roast_level": "Medium",
+          "price": "$19.00",
+          "weight": "250g",
+          "price_per_100g": "$7.60"
+        },
+        {
+          "name": "Aladdin Espresso Blend",
+          "origin": "Papua New Guinea, Central and South America",
+          "process": null,
+          "tasting_notes": "cacao, cinnamon spice, raisins",
+          "roast_level": "Medium",
+          "price": "$19.00",
+          "weight": "250g",
+          "price_per_100g": "$7.60"
+        },
+        {
+          "name": "Aladdin Espresso Blend",
+          "origin": "Papua New Guinea, Central and South America",
+          "process": null,
+          "tasting_notes": "cacao, cinnamon spice, raisins",
+          "roast_level": "Medium",
+          "price": "$19.00",
+          "weight": "250g",
+          "price_per_100g": "$7.60"
+        },
+        {
+          "name": "Aladdin Espresso Blend",
+          "origin": "Papua New Guinea, Central and South America",
+          "process": null,
+          "tasting_notes": "cacao, cinnamon spice, raisins",
+          "roast_level": "Medium",
+          "price": "$19.00",
+          "weight": "250g",
+          "price_per_100g": "$7.60"
+        },
+        {
+          "name": "Aladdin Espresso Blend",
+          "origin": "Papua New Guinea, Central and South America",
+          "process": null,
+          "tasting_notes": "cacao, cinnamon spice, raisins",
+          "roast_level": "Medium",
+          "price": "$19.00",
+          "weight": "250g",
+          "price_per_100g": "$7.60"
+        },
+        {
+          "name": "Aladdin Espresso Blend",
+          "origin": "Papua New Guinea, Central and South America",
+          "process": null,
+          "tasting_notes": "cacao, cinnamon spice, raisins",
+          "roast_level": "Medium",
+          "price": "$70.00",
+          "weight": "1kg",
+          "price_per_100g": "$7.00"
+        },
+        {
+          "name": "Aladdin Espresso Blend",
+          "origin": "Papua New Guinea, Central and South America",
+          "process": null,
+          "tasting_notes": "cacao, cinnamon spice, raisins",
+          "roast_level": "Medium",
+          "price": "$70.00",
+          "weight": "1kg",
+          "price_per_100g": "$7.00"
+        },
+        {
+          "name": "Alice Espresso Blend",
+          "origin": "Central and South America",
+          "process": null,
+          "tasting_notes": "smooth milk chocolate, caramel, candied berries",
+          "roast_level": "Medium",
+          "price": "$19.00",
+          "weight": "250g",
+          "price_per_100g": "$7.60"
+        },
+        {
+          "name": "Alice Espresso Blend",
+          "origin": "Central and South America",
+          "process": null,
+          "tasting_notes": "smooth milk chocolate, caramel, candied berries",
+          "roast_level": "Medium",
+          "price": "$19.00",
+          "weight": "250g",
+          "price_per_100g": "$7.60"
+        },
+        {
+          "name": "Alice Espresso Blend",
+          "origin": "Central and South America",
+          "process": null,
+          "tasting_notes": "smooth milk chocolate, caramel, candied berries",
+          "roast_level": "Medium",
+          "price": "$19.00",
+          "weight": "250g",
+          "price_per_100g": "$7.60"
+        },
+        {
+          "name": "Alice Espresso Blend",
+          "origin": "Central and South America",
+          "process": null,
+          "tasting_notes": "smooth milk chocolate, caramel, candied berries",
+          "roast_level": "Medium",
+          "price": "$19.00",
+          "weight": "250g",
+          "price_per_100g": "$7.60"
+        },
+        {
+          "name": "Alice Espresso Blend",
+          "origin": "Central and South America",
+          "process": null,
+          "tasting_notes": "smooth milk chocolate, caramel, candied berries",
+          "roast_level": "Medium",
+          "price": "$19.00",
+          "weight": "250g",
+          "price_per_100g": "$7.60"
+        },
+        {
+          "name": "Alice Espresso Blend",
+          "origin": "Central and South America",
+          "process": null,
+          "tasting_notes": "smooth milk chocolate, caramel, candied berries",
+          "roast_level": "Medium",
+          "price": "$19.00",
+          "weight": "250g",
+          "price_per_100g": "$7.60"
+        },
+        {
+          "name": "Alice Espresso Blend",
+          "origin": "Central and South America",
+          "process": null,
+          "tasting_notes": "smooth milk chocolate, caramel, candied berries",
+          "roast_level": "Medium",
+          "price": "$70.00",
+          "weight": "1kg",
+          "price_per_100g": "$7.00"
+        },
+        {
+          "name": "Alice Espresso Blend",
+          "origin": "Central and South America",
+          "process": null,
+          "tasting_notes": "smooth milk chocolate, caramel, candied berries",
+          "roast_level": "Medium",
+          "price": "$70.00",
+          "weight": "1kg",
+          "price_per_100g": "$7.00"
+        },
+        {
+          "name": "Belle Espresso Blend",
+          "origin": "Central and South America",
+          "process": null,
+          "tasting_notes": "honeycomb, berry sweetness, milk chocolate finish",
+          "roast_level": "Medium light",
+          "price": "$19.00",
+          "weight": "250g",
+          "price_per_100g": "$7.60"
+        },
+        {
+          "name": "Belle Espresso Blend",
+          "origin": "Central and South America",
+          "process": null,
+          "tasting_notes": "honeycomb, berry sweetness, milk chocolate finish",
+          "roast_level": "Medium light",
+          "price": "$19.00",
+          "weight": "250g",
+          "price_per_100g": "$7.60"
+        },
+        {
+          "name": "Belle Espresso Blend",
+          "origin": "Central and South America",
+          "process": null,
+          "tasting_notes": "honeycomb, berry sweetness, milk chocolate finish",
+          "roast_level": "Medium light",
+          "price": "$19.00",
+          "weight": "250g",
+          "price_per_100g": "$7.60"
+        },
+        {
+          "name": "Belle Espresso Blend",
+          "origin": "Central and South America",
+          "process": null,
+          "tasting_notes": "honeycomb, berry sweetness, milk chocolate finish",
+          "roast_level": "Medium light",
+          "price": "$70.00",
+          "weight": "1kg",
+          "price_per_100g": "$7.00"
+        },
+        {
+          "name": "Belle Espresso Blend",
+          "origin": "Central and South America",
+          "process": null,
+          "tasting_notes": "honeycomb, berry sweetness, milk chocolate finish",
+          "roast_level": "Medium light",
+          "price": "$70.00",
+          "weight": "1kg",
+          "price_per_100g": "$7.00"
+        },
+        {
+          "name": "Red Riding Hood Espresso Blend",
+          "origin": "Ethiopia, Central and South America",
+          "process": null,
+          "tasting_notes": "floral, fruity, sweet stone fruit, dark chocolate, caramel",
+          "roast_level": "Medium light",
+          "price": "$19.00",
+          "weight": "250g",
+          "price_per_100g": "$7.60"
+        },
+        {
+          "name": "Red Riding Hood Espresso Blend",
+          "origin": "Ethiopia, Central and South America",
+          "process": null,
+          "tasting_notes": "floral, fruity, sweet stone fruit, dark chocolate, caramel",
+          "roast_level": "Medium light",
+          "price": "$70.00",
+          "weight": "1kg",
+          "price_per_100g": "$7.00"
+        },
+        {
+          "name": "Red Riding Hood Espresso Blend",
+          "origin": "Ethiopia, Central and South America",
+          "process": null,
+          "tasting_notes": "floral, fruity, sweet stone fruit, dark chocolate, caramel",
+          "roast_level": "Medium light",
+          "price": "$19.00",
+          "weight": "250g",
+          "price_per_100g": "$7.60"
+        },
+        {
+          "name": "Red Riding Hood Espresso Blend",
+          "origin": "Ethiopia, Central and South America",
+          "process": null,
+          "tasting_notes": "floral, fruity, sweet stone fruit, dark chocolate, caramel",
+          "roast_level": "Medium light",
+          "price": "$70.00",
+          "weight": "1kg",
+          "price_per_100g": "$7.00"
+        }
+      ],
+      "summary": "Fables Specialty Coffee offers a diverse range of espresso blends, suitable for various brewing methods.",
+      "error": null
+    },
+    {
+      "name": "Brawn & Brains Coffee",
+      "url": "https://www.brawnandbrains.sg/pages/collections-coffee",
+      "coffees": [],
+      "summary": null,
+      "error": "Ollama request timed out (model: gemma4:e4b). Try a smaller model or increase timeout."
+    }
+  ]
+}
