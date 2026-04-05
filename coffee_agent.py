@@ -82,7 +82,7 @@ HEADERS = {
 
 TIMEOUT = 20
 PAGE_CHAR_LIMIT = 15_000  # per-page text cap sent to Claude
-TOTAL_CHAR_LIMIT = 50_000  # total text cap per roaster sent to Claude
+TOTAL_CHAR_LIMIT = int(os.environ.get("TOTAL_CHAR_LIMIT", 50_000))  # total text cap per roaster
 
 EXTRACTION_PROMPT = """You are extracting coffee bean product listings from a roaster's website content.
 
@@ -308,15 +308,35 @@ def extract_coffees(
     try:
         raw = provider.generate(prompt)
 
-        # Strip thinking tags (qwen3, deepseek-r1, etc.)
+        # Strip thinking tags (qwen3, deepseek-r1, gemma4, etc.)
         raw = re.sub(r'<think>.*?</think>\s*', '', raw, flags=re.DOTALL)
 
         # Strip markdown fences if LLM added them despite instructions
-        if raw.startswith("```"):
-            raw = re.sub(r'^```(?:json)?\s*', '', raw)
-            raw = re.sub(r'\s*```$', '', raw)
+        raw = re.sub(r'^```(?:json)?\s*', '', raw.strip())
+        raw = re.sub(r'\s*```$', '', raw)
+
+        # Extract first JSON object from response (models may add preamble text)
+        match = re.search(r'\{', raw)
+        if match:
+            raw = raw[match.start():]
+        # Find matching closing brace
+        depth = 0
+        end = 0
+        for i, ch in enumerate(raw):
+            if ch == '{':
+                depth += 1
+            elif ch == '}':
+                depth -= 1
+                if depth == 0:
+                    end = i + 1
+                    break
+        if end:
+            raw = raw[:end]
 
         data = json.loads(raw)
+        # Handle model returning a list instead of an object
+        if isinstance(data, list):
+            data = {"coffees": data}
         coffees = data.get("coffees", [])
         summary = data.get("summary")
         return coffees, summary, None

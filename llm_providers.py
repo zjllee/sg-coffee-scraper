@@ -115,9 +115,12 @@ class OllamaProvider(LLMProvider):
                     "model": self.model,
                     "prompt": prompt,
                     "stream": False,
-                    "options": {"num_predict": max_tokens},
+                    "options": {
+                        "num_predict": max_tokens,
+                        "num_ctx": int(os.environ.get("OLLAMA_NUM_CTX", 8192)),
+                    },
                 },
-                timeout=600,
+                timeout=int(os.environ.get("OLLAMA_TIMEOUT", 1200)),
             )
             resp.raise_for_status()
             data = resp.json()
