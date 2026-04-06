@@ -230,7 +230,8 @@ function parseGrams(weightStr) {
 
 function parsePricePer100g(str) {
   if (!str || str === '-') return Infinity;
-  const m = str.match(/\$?([\d.]+)/);
+  const s = String(str);
+  const m = s.match(/\$?([\d.]+)/);
   return m ? parseFloat(m[1]) : Infinity;
 }
 
@@ -296,7 +297,8 @@ function renderAll() {
   roasters.forEach(r => {
     (r.coffees || []).forEach(c => {
       if (c.price_per_100g) {
-        const m = c.price_per_100g.match(/[\d.]+/);
+        const p100str = String(c.price_per_100g);
+        const m = p100str.match(/[\d.]+/);
         if (m) {
           const val = parseFloat(m[0]);
           if (val > 0 && val < bestPrice) {
