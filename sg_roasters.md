@@ -1,3 +1,6 @@
+<!-- NOTE: this file is human-readable documentation only.
+     The canonical roaster list consumed by both scrapers is roasters.json. -->
+
 BOOKMARKS = [
     {"name": "20grams Coffee Roastery", "url": "https://20gramscoffeeroastery.com/collections/all"},
     {"name": "Alchemist", "url": "https://alchemist.global/collections/all"},

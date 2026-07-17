@@ -1,0 +1,3027 @@
+{
+  "scraped_at": "2026-04-05T16:42:35",
+  "provider": "ollama",
+  "roasters": [
+    {
+      "name": "20grams Coffee Roastery",
+      "url": "https://20gramscoffeeroastery.com/collections/all",
+      "coffees": [
+        {
+          "name": "Roaster's Choice Filter - April 2026",
+          "origin": "Panama and Colombia (José Luis Chevas, David Bedoya)",
+          "process": "Washed",
+          "price_per_100g": "$0.08"
+        },
+        {
+          "name": "Finca Rosma Pacamara Natural - Filter & Espresso",
+          "origin": "Guatemala",
+          "tasting_notes": "Cherry, Red Berry, Tropical Fruit Roast Profile: 119,0(GR)",
+          "price_per_100g": "$0.07"
+        },
+        {
+          "name": "Shyira Washing Station - Red Bourbon Washed & Espresso",
+          "origin": "Colombia and Rwanda (David Bedoya, Josue Dusengiyumva)",
+          "tasting_notes": "Tangerine, Berga; Citrus, Floral, Tropical Roast Profile: 119,0(GR) or Roa...",
+          "price_per_100g": "$0.03"
+        },
+        {
+          "name": "Test Roast - El Salvador & Colombia",
+          "origin": "El Salvador and Columbia",
+          "tasting_notes": "Taste profile may vary; test roast did not meet quality standard.",
+          "price_per_100g": "$0.02"
+        }
+      ],
+      "summary": "The roaster offers a selection of washed coffee beans with various tasting notes, including the unique Finca Rosma Pacamara Natural and Roaster's Choice from Panama & Colombia.",
+      "error": null
+    },
+    {
+      "name": "Alchemist",
+      "url": "https://alchemist.global/collections/all",
+      "coffees": [],
+      "summary": null,
+      "error": "JSON parse error: Expecting value: line 61 column 25 (char 1499)"
+    },
+    {
+      "name": "Autumn Brews",
+      "url": "https://autumnbrews.coffee/shop-all/",
+      "coffees": [],
+      "summary": null,
+      "error": "JSON parse error: Expecting value: line 73 column 15 (char 2108)"
+    },
+    {
+      "name": "Cata Coffee",
+      "url": "https://catacoffee.com/collections/coffee-beans",
+      "coffees": [
+        {
+          "name": "Ethiopia Yirgacheffe",
+          "origin": "Ethiopia",
+          "process": "Washed",
+          "tasting_notes": "Blueberry, jasmine, lemon",
+          "roast_level": "Light",
+          "price": "$28.00",
+          "weight": "200g",
+          "price_per_100g": "$14.00"
+        },
+        {
+          "name": "Ethiopia Jigesa Washed",
+          "origin": "",
+          "process": "Washed",
+          "tasting_notes": "",
+          "roast_level": "",
+          "price": [
+            "$30.00",
+            "$56.00",
+            "$94.00"
+          ],
+          "weight": [
+            "250g",
+            "500g",
+            "1kg"
+          ]
+        },
+        {
+          "name": "Peru Puente Solaya",
+          "origin": "",
+          "process": "Washed",
+          "tasting_notes": "Caturra, Pache sugar sweetness provides a comforting backdrop to this coffee.",
+          "roast_level": "",
+          "price": [
+            "$30.00",
+            "$56.00",
+            "$94.00"
+          ],
+          "weight": [
+            "250g",
+            "500g",
+            "1kg"
+          ]
+        },
+        {
+          "name": "Peru Santacruz",
+          "origin": "",
+          "process": "Washed",
+          "tasting_notes": "A captivating range of flavours in a well-structured coffee.",
+          "roast_level": "",
+          "price": [
+            "$30.00",
+            "$56.00",
+            "$94.00"
+          ],
+          "weight": [
+            "250g",
+            "500g",
+            "1kg"
+          ]
+        },
+        {
+          "name": "Rwanda Ruli Women's Coffee",
+          "origin": "",
+          "process": "Washed",
+          "tasting_notes": "Sweet and balanced, with ripe apple notes.",
+          "roast_level": "",
+          "price": [
+            "$30.00",
+            "$56.00",
+            "$94.00"
+          ],
+          "weight": [
+            "250g",
+            "500g",
+            "1kg"
+          ]
+        },
+        {
+          "name": "Rwanda Mbilima Women's Coffee",
+          "origin": "",
+          "process": "Washed",
+          "tasting_notes": "Showcasing the depth of flavours and character.",
+          "roast_level": "",
+          "price": [
+            "$30.00",
+            "$56.00",
+            "$94.00"
+          ],
+          "weight": [
+            "250g",
+            "500g",
+            "1kg"
+          ]
+        },
+        {
+          "name": "Colombia San Antonio DECAF",
+          "origin": "",
+          "process": "Washed",
+          "tasting_notes": "Familiar and comforting, our seasonal decaffeinated offering is drinkable all day and night.",
+          "roast_level": "",
+          "price": [
+            "$28.00",
+            "$56.00",
+            "$94.00"
+          ],
+          "weight": [
+            "200g",
+            "500g",
+            "1kg"
+          ]
+        },
+        {
+          "name": "Seasonal Espresso Blend",
+          "origin": "[Ethiopia, Guatemala]",
+          "process": "",
+          "tasting_notes": "Sweet and clean with familiar notes that pair well with milk or on it...",
+          "roast_level": "",
+          "price": [
+            "$27.00",
+            "$48.00",
+            "$70.00"
+          ],
+          "weight": [
+            "250g",
+            "500g",
+            "1kg"
+          ]
+        }
+      ],
+      "summary": "Cata Coffee offers a variety of washed coffee beans from diverse origins, each with unique tasting notes and recommended brewing methods.",
+      "error": null
+    },
+    {
+      "name": "Compound Coffee Co.",
+      "url": "https://www.compoundcoffee.com/shop-3?Category=ESPRESSO",
+      "coffees": [
+        {
+          "name": "Indonesia Gayo Anoa",
+          "origin": "Indonesia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$29.90",
+          "weight": "150g",
+          "price_per_100g": "$19.93"
+        },
+        {
+          "name": "Karo Peppermint",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$25.90",
+          "weight": "150g",
+          "price_per_100g": "$16.99"
+        },
+        {
+          "name": "Green Coffee El Huedo Peru Gesha",
+          "origin": "Peru",
+          "process": "Washed",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$80.00",
+          "weight": "150g",
+          "price_per_100g": "$53.33"
+        },
+        {
+          "name": "Green Coffee Semendo Honey Indonesia",
+          "origin": "Indonesia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$25.90",
+          "weight": "150g",
+          "price_per_100g": "$16.99"
+        },
+        {
+          "name": "Green Coffee China Yun-Nan Yunnan Estate (OMNI)",
+          "origin": "China, Yunnan Province",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$24.90",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Espresso Coffee Subscription Indonesia",
+          "origin": "Indonesia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$21.90",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Lighttells CM-200 Roast Degree Analyzer (W/Particle Sizer)",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$2,750.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Lighttells MD-500 Moisture/Density Meter",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$1,800.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Compound Coffee Tote Bag",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$29.90",
+          "weight": null,
+          "price_per_100g": null
+        }
+      ],
+      "summary": "Compound Coffee Co offers a variety of roasted coffee beans and equipment for home roasting enthusiasts.",
+      "error": null
+    },
+    {
+      "name": "Dutch Colony Coffee Co.",
+      "url": "https://www.dutchcolony.sg/collections/coffee-2",
+      "coffees": [
+        {
+          "name": "RealCoffee",
+          "origin": "Oromia, Guji - Ethiopia",
+          "process": "Freeze-Dried Natural",
+          "roast_level": null,
+          "price_per_100g": "$14.00"
+        },
+        {
+          "name": "Anniversary Costa Rica & Peru Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": "Espresso Red Apple, Jasmine, Chocolate Milk, Lemon",
+          "roast_level": null,
+          "price_per_100g": "$7.33"
+        },
+        {
+          "name": "Marco Antonio Peru Single Origin",
+          "origin": "Huabal & Cajamarca - Colombia",
+          "process": "Natural 1540 Metres Altitude",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$44.00"
+        },
+        {
+          "name": "Triple Festive Flavors Bottled Chilled Beverages - Dutch Colony Coffee Co.",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$0.36"
+        },
+        {
+          "name": "Midnight Run Colombia Sugarcane Decaffeinated",
+          "origin": "Colombia Atunkaa & Castillo, Caturra Variety Fully Washed Altitude 1700 - 2100 Metres",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$22.00"
+        },
+        {
+          "name": "Ndiaini AA Kenya Single Origin",
+          "origin": "Nyeri County, Mukurweini - Ethiopia",
+          "process": "Fully Washed 1850 Metres Altitude",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$25.00"
+        },
+        {
+          "name": "Familia Gomez Inza Cauca Colombia Single Origin",
+          "origin": "Finca Argentina - Colombia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$22.00"
+        },
+        {
+          "name": "Julio Soscue Villada Colombia Single Origin",
+          "origin": "Finca La Providencia - Tolima, Colombia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$22.00"
+        },
+        {
+          "name": "Muje Mesina Guji SN Ethiopia Single Origin",
+          "origin": "Oromia, Guji - Ethiopia",
+          "process": "Omni Sun-Dried Natural 1850 - 2000 Metres Altitude",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$22.00"
+        },
+        {
+          "name": "Guji Uraga Raro Nansebo AN Ethiopia Single Origin",
+          "origin": "Oromia, Guji - Ethiopia",
+          "process": "Omni Anaerobic Natural 2100 - 2350 Metres Altitude",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$25.00"
+        },
+        {
+          "name": "Haru Suke Ethiopia Single Origin",
+          "origin": "SNNPR, Gediyo, Yirgacheffe - Ethiopia",
+          "process": "Natural & Sun-Dried on Raised Beds 2000 - 2300 Metres Altitude",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$22.00"
+        },
+        {
+          "name": "Finca Santa Clara V.S Guatemala Single Origin",
+          "origin": "Sacatepequez : Villa Sarchi - Guatemala",
+          "process": "Fully Washed & Dried on Patios 1550-1890 Metres Altitude",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$99.00 / $88.00"
+        },
+        {
+          "name": "Gargari Gutity Yirgacheffe Ethiopia Single Origin",
+          "origin": "SNNPR, Gediyo, Banko Gutity - Ethiopia",
+          "process": "Natural & Sun-Dried on Raised Beds 1983 Metres Altitude",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$22.00"
+        },
+        {
+          "name": "The Morning Dream Coffee Machine - Dutch Colony Coffee Co.",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": null
+        }
+      ],
+      "summary": "Dutch Colony Coffee Co. offers a diverse range of single-origin coffee beans, special blends from various regions and countries such as Ethiopia, Colombia, Kenya, Peru, Guatemala with different roast levels.",
+      "error": null
+    },
+    {
+      "name": "Five Oars Coffee Roasters",
+      "url": "https://www.focr.sg/shop/coffeebeans",
+      "coffees": [
+        {
+          "name": "El Morito",
+          "origin": "Sri Lanka",
+          "price_per_100g": "$1.32"
+        },
+        {
+          "name": "La Esmeralda",
+          "origin": "Costa Rica",
+          "price_per_100g": "$2.15"
+        },
+        {
+          "name": "Guara Verde",
+          "origin": "Ecuador",
+          "price_per_100g": "$1.01"
+        },
+        {
+          "name": "Amederaro Konga",
+          "origin": "Madagascar",
+          "price_per_100g": "$0.20"
+        },
+        {
+          "name": "Urabeast",
+          "origin": "Ecuador",
+          "price_per_100g": "$1.01"
+        },
+        {
+          "name": "Gargi Gutity",
+          "origin": "Vietnam",
+          "price_per_100g": "$0.11"
+        },
+        {
+          "name": "Sirinya Mae Suai",
+          "origin": "Philippines, Sabah (East Malaysia)",
+          "price_per_100g": "$1.16"
+        },
+        {
+          "name": "Doi Pangkhon",
+          "origin": "Thailand",
+          "price_per_100g": "$0.22"
+        },
+        {
+          "name": "El Tambor from Mount Elgon, Kenya",
+          "origin": "Mount Elgon, Kenya",
+          "price_per_100g": "$2.20"
+        },
+        {
+          "name": "Mahogany",
+          "origin": "Brazil",
+          "price_per_100g": "$0.16"
+        },
+        {
+          "name": "Cypress",
+          "origin": "Vietnam, Laos, Myanmar and Thailand",
+          "price_per_100g": "$1.03"
+        },
+        {
+          "name": "Birch",
+          "origin": "Brazil (Amazon region)",
+          "price_per_100g": "$0.21"
+        }
+      ],
+      "summary": "Five Oars Coffee Roasters offers a variety of coffee beans from around the world, roasted to order.",
+      "error": null
+    },
+    {
+      "name": "Flip Coffee Roasters",
+      "url": "https://flipcoffeeroasters.com/collections/beans",
+      "coffees": [
+        {
+          "name": "Ethiopia Yaye",
+          "origin": "Ethiopia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$30.00",
+          "weight": "200g",
+          "price_per_100g": "$15.00"
+        },
+        {
+          "name": "Ethiopia Chebega",
+          "origin": "Ethiopia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$29.00",
+          "weight": "200g",
+          "price_per_100g": "$14.50"
+        },
+        {
+          "name": "Ethiopia Gara Agena",
+          "origin": "Ethiopia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$29.00",
+          "weight": "200g",
+          "price_per_100g": "$14.50"
+        },
+        {
+          "name": "Ethiopia Urabeast Guji",
+          "origin": "Ethiopia",
+          "process": "Mosto Processed",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$30.00",
+          "weight": "200g",
+          "price_per_100g": "$15.00"
+        },
+        {
+          "name": "Brazil Fazenda Rio Brilhante - 500g (Whole Beans)",
+          "origin": "Brazil",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$48.00",
+          "weight": "525g",
+          "price_per_100g": "$9.14"
+        },
+        {
+          "name": "Rwanda Bugoyi - 200g (Whole Beans)",
+          "origin": "Rwanda",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$29.00",
+          "weight": "200g",
+          "price_per_100g": "$14.50"
+        },
+        {
+          "name": "Brazil Fazenda Rio Brilhante - 1kg (Whole Beans)",
+          "origin": "Brazil",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$64.00",
+          "weight": "1030g",
+          "price_per_100g": "$6.21"
+        }
+      ],
+      "summary": "Flip Coffee Roasters offers a variety of high-quality coffee beans and subscription options for both instant freeze-dried coffees as well as whole roasted single-origin varieties.",
+      "error": null
+    },
+    {
+      "name": "Fluid",
+      "url": "https://fluidcollective.co/collections/all",
+      "coffees": [
+        {
+          "name": "Ngurueri AA, Kenya",
+          "origin": "Kenya",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$26.00",
+          "weight": "200g",
+          "price_per_100g": "$13.00"
+        },
+        {
+          "name": "Mukuruweini, Kenya",
+          "origin": "Kenya",
+          "process": "Natural-processed",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$27.00",
+          "weight": "200g",
+          "price_per_100g": "$13.50"
+        },
+        {
+          "name": "ALO Coffee, Ethiopia",
+          "origin": "Ethiopia",
+          "process": "Washed",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$26.00",
+          "weight": "200g",
+          "price_per_100g": "$13.00"
+        },
+        {
+          "name": "Banko Gotiti, Ethiopia",
+          "origin": "Ethiopia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$26.00",
+          "weight": "200g",
+          "price_per_100g": "$13.00"
+        },
+        {
+          "name": "Yaye, Ethiopia",
+          "origin": "Ethiopia",
+          "process": "Washed",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$26.00",
+          "weight": "200g",
+          "price_per_100g": "$13.00"
+        }
+      ],
+      "summary": "Fluid roasters offers a variety of whole bean coffee subscriptions and single-origin Kenyan espresso beans.",
+      "error": null
+    },
+    {
+      "name": "Generation Coffee",
+      "url": "https://www.generationcoffee.sg/collections/coffee-beans",
+      "coffees": [
+        {
+          "name": "Colombia Las Margaritas Sidra [Premium Series]",
+          "origin": "Colombia",
+          "process": "Anexotic Washed Process",
+          "tasting_notes": "Sweet citrus and berry notes, gentle floral aftertaste, lingering undertone of pepper and lemongrass.",
+          "roast_level": null,
+          "price": "$92.00",
+          "weight": "1kg",
+          "price_per_100g": "$9.20"
+        },
+        {
+          "name": "Indonesia Kamala Kintamani",
+          "origin": "Indonesia",
+          "process": "Anaerobic Natural Kartika 1200 - 1500m",
+          "tasting_notes": "Fruity, dried tropical fruits, orange and prunes.",
+          "roast_level": null,
+          "price": "$73.00",
+          "weight": "1kg",
+          "price_per_100g": "$7.30"
+        },
+        {
+          "name": "Ethiopia West Arsi",
+          "origin": "Ethiopia",
+          "process": null,
+          "tasting_notes": "Clean and bright, sparkling acidity resembling tangerines and peach.",
+          "roast_level": null,
+          "price": "$72.00",
+          "weight": "1kg",
+          "price_per_100g": "$7.20"
+        },
+        {
+          "name": "Ethiopia Tibe Haro Uraga [Premium Series]",
+          "origin": "Ethiopia",
+          "process": null,
+          "tasting_notes": "Clean and bright, sparkling acidity resembling tangerines and peach.",
+          "roast_level": null,
+          "price": "$89.00",
+          "weight": "1kg",
+          "price_per_100g": "$8.90"
+        },
+        {
+          "name": "Colombia Luz Helena Salazar",
+          "origin": "Colombia",
+          "process": null,
+          "tasting_notes": "Clean, comforting and refined sweetness.",
+          "roast_level": null,
+          "price": "$81.00",
+          "weight": "1kg",
+          "price_per_100g": "$8.10"
+        },
+        {
+          "name": "Indonesia Kamala Uwu",
+          "origin": "Indonesia",
+          "process": null,
+          "tasting_notes": "Complex and fruity, mellow flavours of black tea and cacao nibs.",
+          "roast_level": null,
+          "price": "$73.00",
+          "weight": "1kg",
+          "price_per_100g": "$7.30"
+        },
+        {
+          "name": "Brazil Santos Maritaca",
+          "origin": "Brazil",
+          "process": null,
+          "tasting_notes": "Creamy with notes of toasted nuts, milk chocolate and a hint of berry.",
+          "roast_level": null,
+          "price": "$54.00",
+          "weight": "1kg",
+          "price_per_100g": "$5.40"
+        },
+        {
+          "name": "Unity Blend",
+          "origin": "Mixed - Colombia & Brazil Beans",
+          "process": null,
+          "tasting_notes": "Perfect union of crisp acidity from Colombia beans and chocolate, nutty flavour from Brazil beans.",
+          "roast_level": null,
+          "price": "$54.00",
+          "weight": "1kg",
+          "price_per_100g": "$5.40"
+        },
+        {
+          "name": "Nicaragua La Vitalidad",
+          "origin": "Nicaragua Matagalpa Red Catuai, Hybrid H3 Washed 950 - 1100 M.A.S.L",
+          "process": null,
+          "tasting_notes": "Malty notes wrapped around in velvety milk chocolate.",
+          "roast_level": null,
+          "price": "$54.00",
+          "weight": "1kg",
+          "price_per_100g": "$5.40"
+        },
+        {
+          "name": "Pioneer Blend (Nanyang Kopi)",
+          "origin": "Brazil Arabica & Vietnam Robusta",
+          "process": null,
+          "tasting_notes": "Dark chocolate and cacao nibs.",
+          "roast_level": null,
+          "price": "$48.00",
+          "weight": "1kg",
+          "price_per_100g": "$4.80"
+        }
+      ],
+      "summary": "Generation Coffee offers a variety of premium coffee beans sourced from around the world, each with its own unique flavor profile and roast level.",
+      "error": null
+    },
+    {
+      "name": "Glyph Supply Co",
+      "url": "https://www.glyphsupply.co/coffee",
+      "coffees": [
+        {
+          "name": "Abu GW2610 Panama",
+          "origin": "Panama",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$32.00",
+          "weight": "200g",
+          "price_per_100g": "$16.00"
+        }
+      ],
+      "summary": "Glyph Supply Co offers a selection of whole bean coffee grinds from various origins, some in sale.",
+      "error": null
+    },
+    {
+      "name": "Homeground",
+      "url": "https://homegroundcoffeeroasters.com/collections/coffees",
+      "coffees": [
+        {
+          "name": "Alo Coffee - Bensa Murago Tuke",
+          "origin": "Sidama, Ethiopia",
+          "process": "Natural",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$21.60"
+        },
+        {
+          "name": "Los Santos, Gesha, Black Honey, Peru",
+          "origin": "Amazonas, Peru",
+          "process": "Black honey processed",
+          "tasting_notes": "poached apple, peach, orange, darjeeling tea",
+          "roast_level": null,
+          "price_per_100g": "$19.20"
+        },
+        {
+          "name": "Banko Chelchele, Dega, Wolisho, Kurume & 74110",
+          "origin": "Gedeb, Ethiopia",
+          "process": "Washed processed",
+          "tasting_notes": "jasmine, bergamot, peach, white chrysanthemum tea",
+          "roast_level": null,
+          "price_per_100g": "$16.80"
+        },
+        {
+          "name": "Gargi Gutity 74110",
+          "origin": "Yirgacheffe, Ethiopia",
+          "process": "Natural processed",
+          "tasting_notes": "lavender, yellow peach, lemon, earl grey tea",
+          "roast_level": null,
+          "price_per_100g": "$23.20"
+        },
+        {
+          "name": "Las Margaritas, Sidra Natural Colombia",
+          "origin": "Valle del Cauca, Columbia",
+          "process": "Natural processed",
+          "tasting_notes": "moon drop grape, apple candy, poached pear, yellow peach, honey",
+          "roast_level": null,
+          "price_per_100g": "$32.00"
+        },
+        {
+          "name": "Sumava de Lourdes Villa Sarchi Anaerobic Natural Costa Rica",
+          "origin": "Naranjo, Costa Rica",
+          "process": "Anaerobic natural processed",
+          "tasting_notes": "poached apple, apricot, maple syrup",
+          "roast_level": null,
+          "price_per_100g": "$22.80"
+        },
+        {
+          "name": "El Carmen Orange Bourbon Anaerobic Natural El Salvador",
+          "origin": "Apaneca-Ilamatepec, El Salvador",
+          "process": "Anaerobic natural processed",
+          "tasting_notes": "grape, passion fruit, honey, dried apricot",
+          "roast_level": null,
+          "price_per_100g": "$21.60"
+        },
+        {
+          "name": "Brumas del Zurqui Caturra Natural Costa Rica (Drip Bag)",
+          "origin": "Heredia, Costa Rica",
+          "process": "Natural processed",
+          "tasting_notes": "black grape, black cherry, passionfruit, milk chocolate, cacao nib Mix and match the drip bags Check out other drip bag selections here...",
+          "roast_level": null,
+          "price_per_100g": "$null"
+        },
+        {
+          "name": "Ndiaini SL28 & SL34 & Batian & Ruiru11 Natural Kenya",
+          "origin": "Nyeri, Kenya",
+          "process": "Natural processed",
+          "tasting_notes": "black - dried cranberry, red currant, red apple; white - apple pie, dried cranberry",
+          "roast_level": null,
+          "price_per_100g": "$null"
+        },
+        {
+          "name": "Pantan Sinaku Ateng Super & Tim-Tim & Bourbon Anaerobic Natural Indonesia (Drip Bag)",
+          "origin": "Aceh, Indonesia",
+          "process": "Anaerobic natural processed",
+          "tasting_notes": "pink grapefruit, poached apple, key lime, longan; Black- longan, raisin, lime zest, syrupy White- longan, lime, Yogurt Mix and match the drip bags Check out other drip bag select...",
+          "roast_level": null,
+          "price_per_100g": "$null"
+        },
+        {
+          "name": "Vanta (Drip Bag)",
+          "origin": "(Not specified)",
+          "process": "Blended processed",
+          "tasting_notes": "(Not specified)",
+          "roast_level": null,
+          "price_per_100g": "$3.60"
+        },
+        {
+          "name": "Glow In The Dark (Drip Bag in-store) ",
+          "origin": "(Not specified)",
+          "process": "(Not specified)",
+          "tasting_notes": "(Not specified)",
+          "roast_level": null,
+          "price_per_100g": "$3.20"
+        },
+        {
+          "name": "Vanta (Drip Bag in-store) ",
+          "origin": "(Not specified)",
+          "process": "(Not specified)",
+          "tasting_notes": "(Not specified)",
+          "roast_level": null,
+          "price_per_100g": "$3.60"
+        },
+        {
+          "name": "Lollipop v8 (Drip Bag) ",
+          "origin": "(Not specified)",
+          "process": "(Not specified)",
+          "tasting_notes": "(Not specified)",
+          "roast_level": null,
+          "price_per_100g": "$4.80"
+        }
+      ],
+      "summary": "Homeground roaster offers a variety of high-quality Ethiopian and Peruvian coffee beans in different weights.",
+      "error": null
+    },
+    {
+      "name": "Kyuukei Coffee",
+      "url": "https://kyuukeicoffee.com/collections/all",
+      "coffees": [
+        {
+          "name": "Bona Zuria",
+          "origin": "Sidama, Ethiopia",
+          "process": "Natural",
+          "tasting_notes": "Nectarine, Wild Honey, Redcurrant",
+          "roast_level": null,
+          "price_per_100g": "$15.50"
+        },
+        {
+          "name": "Alo Agana",
+          "origin": "Sidama, Ethiopia",
+          "process": "Natural",
+          "tasting_notes": "Nectarine, Wild Honey, Redcurrant",
+          "roast_level": null,
+          "price_per_100g": "$14.40"
+        },
+        {
+          "name": "Hacienda Barbara Pacamara",
+          "origin": "Boquete, Panama",
+          "process": "Natural",
+          "tasting_notes": "Chocolate Truffle, Dark Plum, Cherry",
+          "roast_level": null,
+          "price_per_100g": "$29.50"
+        },
+        {
+          "name": "Worka Chelchele (Washed Ethiopia)",
+          "origin": null,
+          "process": "Natural/Washed",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$10.00"
+        }
+      ],
+      "summary": "Kyuukei Coffee offers a diverse range of single-origin beans and subscription options for coffee enthusiasts.",
+      "error": null
+    },
+    {
+      "name": "LazyBean",
+      "url": "https://lazybean.sg/collections/frontpage",
+      "coffees": [
+        {
+          "name": "Kenya Handege AA Washed",
+          "origin": "Kiambu Varietal: SL28 and SL34, Kiambu",
+          "process": "Washed",
+          "tasting_notes": "Grapefruit, Waxberry, Blackcurrant, Apple",
+          "price_per_100g": "$6.50"
+        },
+        {
+          "name": "Ethiopia Bona Washed",
+          "origin": "Sidama Varietal: 74110, Sidama",
+          "process": "Washed",
+          "tasting_notes": "Apricot, Earl Grey, Mixed Berries, Lime",
+          "price_per_100g": "$6.00"
+        },
+        {
+          "name": "PNG Arufa Natural",
+          "origin": "Jiwaka Province Varietal: Typica and Bourbon processing / Fermentation: Natural Altitude: 1653masl Moisture: 11.8% Density: 0.796 Tasting Notes: Black Cherry, Cacao Nibs, Tropical Fruit, Dark Brown Sugar Crop Year: 2024",
+          "price_per_100g": "$9.60"
+        },
+        {
+          "name": "Panama Franceschi Washed Geisha",
+          "origin": "Volcan, Chiriqui, Panama Varietal: Geisha Processing / Fermentation: Washed Altitude: 1600m - 1800 above sea level Tasting Notes: Jasmine, Peach, Pineapple, Mandarin",
+          "price_per_100g": "$12.50"
+        },
+        {
+          "name": "Guatemala Finca El Platanillo Natural Geisha",
+          "origin": "San Marcos, Finca El Platanillo Varietal: Geisha Processing / Fermentation: Natural Altitude: 1450m above sea level Tasting Notes: Floral Tea, Tropical Fruits, Yellow Stonefruit",
+          "price_per_100g": "$13.00"
+        },
+        {
+          "name": "Brazil Santa Ines",
+          "origin": "Carmo de Minas Varietal: Yellow Bourbon Processing / Fermentation: Natural Altitude: 900m - 1050m above sea level Tasting Notes: Milk Chocolate, Pecans, Raisins",
+          "price_per_100g": "$12.80"
+        }
+      ],
+      "summary": "LazyBean offers a diverse range of high-quality washed coffee beans from around the world.",
+      "error": null
+    },
+    {
+      "name": "Little Big Coffee Roasters",
+      "url": "https://littlebigcoffee.com/collections/bundle",
+      "coffees": [
+        {
+          "name": "Tanzania Yirgacheffe",
+          "origin": "Ethiopia",
+          "process": "Washed",
+          "tasting_notes": "Blueberry, jasmine, lemon tea",
+          "roast_level": "Light",
+          "price": "$28.00",
+          "weight": "200g",
+          "price_per_100g": "$14.00"
+        },
+        {
+          "name": "Tanzania Igale AA Espresso",
+          "origin": "",
+          "process": "",
+          "tasting_notes": "Not provided",
+          "roast_level": "",
+          "price": "$19.50",
+          "weight": "250g",
+          "price_per_100g": null
+        },
+        {
+          "name": "Tanzania Igale AA Filter",
+          "origin": "",
+          "process": "",
+          "tasting_notes": "Not provided",
+          "roast_level": "",
+          "price": "$19.50",
+          "weight": "250g",
+          "price_per_100g": null
+        },
+        {
+          "name": "Tanzania Igale AA 1kg Espresso Filter",
+          "origin": "",
+          "process": "",
+          "tasting_notes": "Not provided",
+          "roast_level": "",
+          "price": "$63.00",
+          "weight": "1000g",
+          "price_per_100g": "$6.30"
+        },
+        {
+          "name": "Gitesi Rwanda Espresso, Wholesale",
+          "origin": "Rwanda",
+          "process": "",
+          "tasting_notes": "raspberry, black tea, brown sugar (2nd year buying from Gitesi Washing Station sourced via Latanier)",
+          "roast_level": "",
+          "price": "$0.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Gitesi Rwanda Espresso 250g, Filter",
+          "origin": "Rwanda",
+          "process": "",
+          "tasting_notes": "raspberry, black tea, brown sugar (2nd year buying from Gitesi Washing Station sourced via Latanier)",
+          "roast_level": "",
+          "price": "$19.50",
+          "weight": "250g",
+          "price_per_100g": null
+        },
+        {
+          "name": "Gitesi Rwanda Espresso 1kg, Filter",
+          "origin": "Rwanda",
+          "process": "",
+          "tasting_notes": "raspberry, black tea, brown sugar (2nd year buying from Gitesi Washing Station sourced via Latanier)",
+          "roast_level": "",
+          "price": "$78.00",
+          "weight": "1000g",
+          "price_per_100g": null
+        },
+        {
+          "name": "Brazil Rio Brilhante Filter, 1kg Espresso",
+          "origin": "Brazil",
+          "process": "",
+          "tasting_notes": "milk chocolate, prunes, dried fruits (founded in Minas Gerais and aimed to produce high-quality coffee)",
+          "roast_level": "",
+          "price": "$61.00",
+          "weight": "1000g",
+          "price_per_100g": null
+        },
+        {
+          "name": "Brazil Rio Brilhante Espresso, 250g Filter",
+          "origin": "Brazil",
+          "process": "",
+          "tasting_notes": "milk chocolate, prunes, dried fruits (founded in Minas Gerais and aimed to produce high-quality coffee)",
+          "roast_level": "",
+          "price": "$19.00",
+          "weight": "250g",
+          "price_per_100g": null
+        },
+        {
+          "name": "Guatemala Santa Clara Filter, 1kg Espresso",
+          "origin": "Guatemala",
+          "process": "",
+          "tasting_notes": "dried orange , hazelnuts, slight florals (4th generation Zelaya family growing coffee since 1908)",
+          "roast_level": "",
+          "price": "$65.00",
+          "weight": "1000g",
+          "price_per_100g": null
+        },
+        {
+          "name": "Guatemala Santa Clara Espresso, 250g Filter",
+          "origin": "Guatemala",
+          "process": "",
+          "tasting_notes": "dried orange , hazelnuts, slight florals (4th generation Zelaya family growing coffee since 1908)",
+          "roast_level": "",
+          "price": "$20.00",
+          "weight": "250g",
+          "price_per_100g": null
+        },
+        {
+          "name": "Brazil Fazenda Chapadao Espresso, Wholesale (2024 Crop Year) Filter",
+          "origin": "Brazil",
+          "process": "",
+          "tasting_notes": "low acidity, a medium creamy body and Lychee sweetness. We taste apples, Lychee, chocolate and has a honey finish",
+          "roast_level": "",
+          "price": "$0.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Comsa Honduras Caturra Pacas Ilcafe90 Espresso (2023 Crop Year) Filter",
+          "origin": "Honduras",
+          "process": "",
+          "tasting_notes": "high sweetness, with a medium acidity and a syrupy body. We taste baked pears, milk chocolate and red apples.",
+          "roast_level": "",
+          "price": "$19.50",
+          "weight": "250g",
+          "price_per_100g": null
+        },
+        {
+          "name": "Sakicha Ethiopia 74110 / 74112 W/O Filter (2023 Crop Year) Espresso",
+          "origin": "Ethiopia",
+          "process": "",
+          "tasting_notes": "high sweetness, with a medium acidity and a light tea like body. We taste stonefruits like peaches, dark chocolate, strawberries and florals in the aroma.",
+          "roast_level": "",
+          "price": "$20.00",
+          "weight": "250g",
+          "price_per_100g": null
+        },
+        {
+          "name": "Brazil Rio Verde VARIETAL 100% Yellow Bourbon Espresso, CROP YEAR: 2023 Filter (Ipanema Premier Cru Colina D'Oro B68 Apricot Black) Ipanema Agricola Sul De Minas FARM",
+          "origin": "Brazil",
+          "process": "",
+          "tasting_notes": "not provided",
+          "roast_level": "",
+          "price": "$19.00",
+          "weight": "250g",
+          "price_per_100g": null
+        },
+        {
+          "name": "Kenya Gatugi AA Selection Espresso, 1kg (2023 Crop Year) Filter Ipanema Agricola Sul De Minas FARM",
+          "origin": "Ecuador/Kenya",
+          "process": "",
+          "tasting_notes": "not provided",
+          "roast_level": "",
+          "price": "$8.00",
+          "weight": "1000g",
+          "price_per_100g": null
+        },
+        {
+          "name": "Colombia La Roca Pink Bourbon Espresso, 1kg Filter Ipanema Agricola Sul De Minas FARM (2023 Crop Year)",
+          "origin": "Colombia",
+          "process": "",
+          "tasting_notes": "not provided",
+          "roast_level": "",
+          "price": "$8.00",
+          "weight": "1000g",
+          "price_per_100g": null
+        },
+        {
+          "name": "Uganda Mzungu Project 20/21 Crop Espresso, Filter (2023) Ipanema Agricola Sul De Minas FARM",
+          "origin": "Uganda",
+          "process": "",
+          "tasting_notes": "not provided",
+          "roast_level": "",
+          "price": "$10.00",
+          "weight": "1000g",
+          "price_per_100g": null
+        },
+        {
+          "name": "Rwanda KiramboLot 17 Espresso, Filter (2023) Ipanema Agricola Sul De Minas FARM",
+          "origin": "Rwanda",
+          "process": "",
+          "tasting_notes": "not provided",
+          "roast_level": "",
+          "price": "$8.50",
+          "weight": "1000g",
+          "price_per_100g": null
+        }
+      ],
+      "summary": "Little Big Coffee Roasters offers a diverse range of specialty coffee beans from various origins, each with unique tasting notes and roasting profiles.",
+      "error": null
+    },
+    {
+      "name": "luli roasts.",
+      "url": "https://luliroasts.com/collections/coffee",
+      "coffees": [
+        {
+          "name": "Market Muse Blend (anniversary special)",
+          "origin": null,
+          "process": null,
+          "tasting_notes": "*blend *seasonal Introducing our very 1st anniversary blend, Market Muse . It has been a magical year we have spent at this TPY market. Nestling inside a local neighbourhood is what we dream of. Coffee is a gorgeously ordinary constant in our lifestyle. What is a better way to share than supplying t...",
+          "roast_level": null,
+          "price": "$20.00",
+          "weight": "400g",
+          "price_per_100g": "$5.00"
+        },
+        {
+          "name": "Ethiopia Citrus Gemilang Washed",
+          "origin": "Ethiopia",
+          "process": "Washed",
+          "tasting_notes": "*single origin We cannot get over a straight forward and delicious washed Ethiopian and are so glad 2nd Mile Specialty Coffee came to rescue. This has got to be your daily pantry necessity. Consistently gentle like a warm hug from grandmum. White floral throughout, sweet, heartwarming like a chrysan...",
+          "roast_level": null,
+          "price": "$24.00",
+          "weight": "200g",
+          "price_per_100g": "$12.00"
+        },
+        {
+          "name": "Guatemala Huehue Sunrise Washed",
+          "origin": "Guatemala",
+          "process": "Washed",
+          "tasting_notes": "*single origin Pantry’s must have. Just like the middle child. Reliable, comforting, always helps. Dad feels great downing a double shot before work. Mum just can't be more grateful for such an easy-to-drink latte to tackle those chores. Let's call this the family joe. In black, find an iced lemon...",
+          "roast_level": null,
+          "price": "$22.00",
+          "weight": "200g",
+          "price_per_100g": "$11.00"
+        },
+        {
+          "name": "Ethiopia Seri Biru Chelchele Washed",
+          "origin": "Ethiopia",
+          "process": "Washed",
+          "tasting_notes": "*single origin *filter Everyday coffee at its best. So lively, so comforting. Balanced and burst with layers of fruits. Classic washed like this is gold. Have this first thing in the morning and we won’t need that breakfast juice. Berries, apricot, jasmine, peach...",
+          "roast_level": null,
+          "price": "$24.00",
+          "weight": "200g",
+          "price_per_100g": "$12.00"
+        },
+        {
+          "name": "Indonesia-Trio-Bundle (3x100g)",
+          "origin": "Asia - Indonesia",
+          "process": null,
+          "tasting_notes": "*single origin We figure it's time to shine more light on Asian coffees. It is pure amazement when we cupped these origins for the first time. The clarity, the layers of flavours and the brightness of acidity. Very good processing work. In this bundle of three, we put together a feast...",
+          "roast_level": null,
+          "price": "$35.00",
+          "weight": "400g",
+          "price_per_100g": "$8.75"
+        },
+        {
+          "name": "Ethiopia Hambela Bella Lulo Koji Anaerobic",
+          "origin": "Ethiopia",
+          "process": null,
+          "tasting_notes": "*single origin A stash for a friend who needs a pick-me-up. Without being much...",
+          "roast_level": null,
+          "price": "$38.00",
+          "weight": "200g",
+          "price_per_100g": "$19.00"
+        },
+        {
+          "name": "Kenya Muranga Tropical Yellow Honey",
+          "origin": "Kenya",
+          "process": "*not a washed kenyan. an origin made up of SL28, SL34, ruiru II and baitian.",
+          "tasting_notes": "*single origin Not a washed kenyan. an origin made up...",
+          "roast_level": null,
+          "price": "$28.00",
+          "weight": "200g",
+          "price_per_100g": "$14.00"
+        },
+        {
+          "name": "Jackie",
+          "origin": null,
+          "process": "*blend *espresso Jackie was the final product after rounds of tasting and twisting with our friends from Dopa Dupa Creamery following their opening in 2018...",
+          "tasting_notes": "*blend Coffee and breakfast, a dream on the table. This blend is our take on morning black coffee savoured across diners booth, neighbourhood kopitiam and kissaten’s bar counter. Everyday, easy,...",
+          "roast_level": null,
+          "price": "$18.00",
+          "weight": "200g",
+          "price_per_100g": "$9.00"
+        },
+        {
+          "name": "Hawker Hustle Blend",
+          "origin": null,
+          "process": "*blend Our milestone blend, the one for the community...",
+          "tasting_notes": "*blend Coffee and breakfast, a dream on the table. This blend is our take on morning black coffee savoured across diners booth,...",
+          "roast_level": null,
+          "price": "$18.00",
+          "weight": "200g",
+          "price_per_100g": "$9.00"
+        },
+        {
+          "name": "Deli Dream Blend",
+          "origin": "*blend Coffee and breakfast, a dream on the table...",
+          "process": null,
+          "tasting_notes": "...Our take on morning black coffee savoured across diners booth,...",
+          "roast_level": null,
+          "price": "$19.00",
+          "weight": {
+            "200g": "$36.00 / 400g"
+          },
+          "price_per_100g": null
+        },
+        {
+          "name": "Ethiopia Guji Shakiso Natural",
+          "origin": "Ethiopia",
+          "process": "*single origin The day where you just want a sweet and comforting latte...",
+          "tasting_notes": "...An americano with just enough tang. Perhaps a ginarmous piece of sea salt chocolate cookie on the side. Classic lemon acidity with black tea texture.",
+          "roast_level": null,
+          "price": "$23.00",
+          "weight": "200g",
+          "price_per_100g": "$11.50"
+        }
+      ],
+      "summary": "luli roasts offers a diverse range of single-origin and special anniversary coffee blends.",
+      "error": null
+    },
+    {
+      "name": "Maxi Coffee Bar",
+      "url": "https://maxicoffeebar.com/shop",
+      "coffees": [
+        {
+          "name": "Rwanda - Gitesi",
+          "origin": "Brazil",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$27.00",
+          "weight": "SGD 1kg (1000g)",
+          "price_per_100g": "$2.70"
+        },
+        {
+          "name": "Brazil - Celso Minussi",
+          "origin": "Brazil",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$26.00",
+          "weight": "SGD 1kg (1000g)",
+          "price_per_100g": "$2.60"
+        },
+        {
+          "name": "Brazil - Fazenda Santuario Sul",
+          "origin": "Brazil",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$27.00",
+          "weight": "SGD 1kg (1000g)",
+          "price_per_100g": "$2.70"
+        },
+        {
+          "name": "Costa Rica - Don Eli Tomodachi Honey",
+          "origin": "Colombia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$34.00",
+          "weight": "SGD 1kg (1000g)",
+          "price_per_100g": "$3.40"
+        },
+        {
+          "name": "Peru - Juan Herrera",
+          "origin": "Colombia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$32.00",
+          "weight": "SGD 1kg (1000g)",
+          "price_per_100g": "$3.20"
+        },
+        {
+          "name": "Brazil - Sitio Santa Marta",
+          "origin": "Colombia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$27.00",
+          "weight": "SGD 1kg (1000g)",
+          "price_per_100g": "$2.70"
+        },
+        {
+          "name": "Maxi Filter Coffee Cans (Pack of 4)",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$26.00",
+          "weight": null
+        }
+      ],
+      "summary": "Maxi Coffee Bar offers a variety of full bean coffee products from Brazil, Colombia and Rwanda with prices ranging from $20 to $40 per kilogram.",
+      "error": null
+    },
+    {
+      "name": "Narrative Coffee Stand",
+      "url": "https://narrativecoffeestand.com/collections/coffee-beans",
+      "coffees": [
+        {
+          "name": "Juan Martin Sidra Filter",
+          "origin": "Sotara, Colombia",
+          "process": "Washed",
+          "roast_level": null,
+          "price": "$28.00",
+          "weight": "200g",
+          "price_per_100g": "$14.00"
+        },
+        {
+          "name": "Melondrama Blend Espresso",
+          "origin": "(Colombia, Nicaragua)",
+          "process": "Washed Co-Ferment",
+          "roast_level": null,
+          "price": "$29.00",
+          "weight": "250g",
+          "price_per_100g": "$11.60"
+        },
+        {
+          "name": "El Renacer Filter",
+          "origin": "Caldas, Colombia",
+          "process": "Washed Co-Ferment",
+          "roast_level": null,
+          "price": "$30.00",
+          "weight": "200g",
+          "price_per_100g": "$15.00"
+        },
+        {
+          "name": "Don Eli El Naranjo Filter",
+          "origin": "Costa Rica",
+          "process": "Natural",
+          "roast_level": null,
+          "price": "$27.00",
+          "weight": "200g",
+          "price_per_100g": "$13.50"
+        },
+        {
+          "name": "Gute Filter",
+          "origin": "Ethiopia",
+          "process": "Natural",
+          "roast_level": null,
+          "price": "$26.00",
+          "weight": "200g",
+          "price_per_100g": "$13.00"
+        },
+        {
+          "name": "Tres Dragones Filter",
+          "origin": "(Colombia)",
+          "process": "Natural",
+          "roast_level": null,
+          "price": "$26.00",
+          "weight": "200g",
+          "price_per_100g": "$13.00"
+        },
+        {
+          "name": "La Huella Espresso",
+          "origin": "(Nicaragua)",
+          "process": "Natural",
+          "roast_level": null,
+          "price": "$27.00",
+          "weight": "250g",
+          "price_per_100g": "$10.80"
+        },
+        {
+          "name": "El Puente Espresso",
+          "origin": "(Honduras)",
+          "process": "Washed",
+          "roast_level": null,
+          "price": "$25.00",
+          "weight": "250g",
+          "price_per_100g": "$10.00"
+        }
+      ],
+      "summary": "Narrative Coffee Stand offers a variety of high-quality filter and espresso coffee beans from around the world.",
+      "error": null
+    },
+    {
+      "name": "Nylon Coffee Roasters",
+      "url": "https://nylon.coffee/collections/coffee",
+      "coffees": [
+        {
+          "name": "Nicaragua Santa Maria de Lourdes Parainema",
+          "origin": "Nicaragua",
+          "process": "Filter",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$23.50",
+          "weight": "310g",
+          "price_per_100g": "$7.26"
+        },
+        {
+          "name": "Nicaragua La Guadalupana Espresso",
+          "origin": "El Salvador",
+          "process": "Espresso",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$27.00",
+          "weight": "360g",
+          "price_per_100g": "$7.50"
+        },
+        {
+          "name": "Nicaragua Finca Libre Kenya",
+          "origin": "Kenya",
+          "process": "Filter",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$28.50",
+          "weight": "310g",
+          "price_per_100g": "$9.00"
+        },
+        {
+          "name": "Brazil Serra dos Ciganos",
+          "origin": "Brazil",
+          "process": "Espresso",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$25.00",
+          "weight": "360g",
+          "price_per_100g": "$6.94"
+        },
+        {
+          "name": "Brazil Nossa Senhora Aparecida",
+          "origin": "Brazil",
+          "process": "Filter",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$25.00",
+          "weight": "310g",
+          "price_per_100g": "$8.06"
+        },
+        {
+          "name": "Nicaragua Buena Vista",
+          "origin": "Nicaragua",
+          "process": "Espresso",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$30.00",
+          "weight": "360g",
+          "price_per_100g": "$8.33"
+        },
+        {
+          "name": "El Salvador La Barrialera",
+          "origin": "El Salvador",
+          "process": "Filter",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$24.00",
+          "weight": "310g",
+          "price_per_100g": "$7.70"
+        },
+        {
+          "name": "Ethiopia Banko Chelchele",
+          "origin": "Ethiopia",
+          "process": "Filter",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$25.00",
+          "weight": "260g",
+          "price_per_100g": "$9.62"
+        },
+        {
+          "name": "Nicaragua La Guadalupana",
+          "origin": "Nicaragua",
+          "process": "Filter",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$23.50",
+          "weight": "310g",
+          "price_per_100g": "$7.52"
+        },
+        {
+          "name": "Kenya PB Gichugu",
+          "origin": "Kenya",
+          "process": "Filter",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$24.50",
+          "weight": "260g",
+          "price_per_100g": "$9.42"
+        },
+        {
+          "name": "Ethiopia Nano Challa",
+          "origin": "Ethiopia",
+          "process": "Espresso",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$32.00",
+          "weight": "360g",
+          "price_per_100g": "$8.89"
+        },
+        {
+          "name": "El Salvador Los Pirineos",
+          "origin": "El Salvador",
+          "process": "Espresso",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$25.00",
+          "weight": "360g",
+          "price_per_100g": "$7.01"
+        },
+        {
+          "name": "Honduras El Puente",
+          "origin": "Honduras",
+          "process": "Espresso",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$26.00",
+          "weight": "360g",
+          "price_per_100g": "$7.22"
+        },
+        {
+          "name": "Colombia San Bernardo",
+          "origin": "Colombia",
+          "process": "Espresso",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$26.00",
+          "weight": "360g",
+          "price_per_100g": "$7.22"
+        },
+        {
+          "name": "Guatemala El Sendero",
+          "origin": "Guatemala",
+          "process": "Espresso",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$29.00",
+          "weight": "360g",
+          "price_per_100g": "$8.06"
+        }
+      ],
+      "summary": "Nylon Coffee Roasters offers a variety of coffee beans and roasts from Nicaragua, Kenya, Brazil, El Salvador, Ethiopia, Honduras, Guatemala.",
+      "error": null
+    },
+    {
+      "name": "Bearded Bella",
+      "url": "https://beardedbella.com/collections/coffee-store",
+      "coffees": [
+        {
+          "name": "Indonesia Gayo G1 Wet Hulled",
+          "origin": "Indonesia, Gayo Processor Catur Coffee Company Farm in Huabal, Cajamarca, Flor del Norte",
+          "process": "Wet Hulled Mixed Processing",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$0.04"
+        },
+        {
+          "name": "Ethiopia Aroresa Natural Fermentation",
+          "origin": "Ethiopia, Sidama Bensa Farm processed at the Arerosa Washing Station",
+          "process": "Natural Fermentation (Drying Beds)",
+          "tasting_notes": "Oolong, chrysanthemum, apricot",
+          "price_per_100g": "$0.052"
+        },
+        {
+          "name": "Peru Perlamayo Organic Geisha Fully Washed Filter Roast only Origin: Peru Huabal, Cajamarca Flor del Norte Farm",
+          "origin": null,
+          "process": "Fully Washed Tasting notes: Chocolate, hojicha, starfruit",
+          "tasting_notes": null,
+          "price_per_100g": "$0.17"
+        },
+        {
+          "name": "Seasonal Espresso Blend - Ethiopia Aroresa Natural Fermentation and Brazil Carmo de Minas - MG Farm Indonesia Gayo G1 Wet Hulled & Ecuador Santa Rita Organic Washed",
+          "origin": null,
+          "process": null,
+          "tasting_notes": "Ethiopia Aroresa Natural Fermentation, Yellow Bourbon Processing: Natural Tasting Notes: No specific tasting notes mentioned.",
+          "price_per_100g": "$0.135"
+        }
+      ],
+      "summary": "Bearded Bella offers a variety of roasted coffee beans including Indonesia Gayo G1 Wet Hulled and Peru Perlamayo Organic Geisha Fully Washed among others.",
+      "error": null
+    },
+    {
+      "name": "Paradise Coffee Roasters",
+      "url": "https://paradisecoffeeroasters.sg/collections/all",
+      "coffees": [
+        {
+          "name": "Mr. Brownstone Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$60.00",
+          "weight": "1000g",
+          "price_per_100g": "$6.00"
+        }
+      ],
+      "summary": "Paradise Coffee Roasters offers a strong and versatile Mr. Brownstone Blend in multiple sizes.",
+      "error": null
+    },
+    {
+      "name": "Parchmen & Co",
+      "url": "https://www.parchmen.co/collections/roasted-coffee-beans",
+      "coffees": [
+        {
+          "name": "Kenya Thunguri AA",
+          "origin": "Africa, Kenya",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$5.38"
+        },
+        {
+          "name": "[CK] Doke Pink Fusion Blend (500g)",
+          "origin": "Central Kitchen, Unknown",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$50.00"
+        },
+        {
+          "name": "[CK] Doke Mango Melody Blend (500g)",
+          "origin": "Central Kitchen, Unknown",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$50.00"
+        },
+        {
+          "name": "[CK] Doke Coco Berry Blend (500g)",
+          "origin": "Central Kitchen, Unknown",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$50.00"
+        },
+        {
+          "name": "[CK] Doke Giddapahar 1st Flush 2025 (100g)",
+          "origin": "Central Kitchen, Unknown",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$20.00"
+        },
+        {
+          "name": "[CK] Doke Pink Fusion Blend (500g)",
+          "origin": "Central Kitchen, Unknown",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$50.00"
+        },
+        {
+          "name": "[CK] Doke Mango Melody Blend (500g)",
+          "origin": "Central Kitchen, Unknown",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$50.00"
+        },
+        {
+          "name": "[CK] Doke Coco Berry Blend (500g)",
+          "origin": "Central Kitchen, Unknown",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$50.00"
+        },
+        {
+          "name": "[CK] Doke Giddapahar 1st Flush 2025 (100g)",
+          "origin": "Central Kitchen, Unknown",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$20.00"
+        },
+        {
+          "name": "Ethiopia Nensebo Refisa Washed G1",
+          "origin": "Africa, Ethiopia",
+          "process": "Washed LAVENDER | HONEY | CHENG TENG",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$40.00",
+          "weight": "500g",
+          "price_per_100g": "$80.00"
+        },
+        {
+          "name": "[CK] Doke Pink Fusion Blend (500g)",
+          "origin": "Central Kitchen, Unknown",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$50.00"
+        },
+        {
+          "name": "[CK] Doke Mango Melody Blend (500g)",
+          "origin": "Central Kitchen, Unknown",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$50.00"
+        },
+        {
+          "name": "[CK] Doke Coco Berry Blend (500g)",
+          "origin": "Central Kitchen, Unknown",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$50.00"
+        },
+        {
+          "name": "[CK] Doke Giddapahar 1st Flush 2025 (100g)",
+          "origin": "Central Kitchen, Unknown",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$20.00"
+        },
+        {
+          "name": "[CK] Doke Giddapahar 1st Flush (50/300 g)",
+          "origin": "Central Kitchen, Unknown",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$6.67"
+        },
+        {
+          "name": "[CK] Doke Pink Fusion Blend (500/250 g)",
+          "origin": "Central Kitchen, Unknown",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$50.00"
+        },
+        {
+          "name": "[CK] Doke Mango Melody Blend (500/250 g)",
+          "origin": "Central Kitchen, Unknown",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$50.00"
+        },
+        {
+          "name": "[CK] Doke Coco Berry Blend (500/250 g)",
+          "origin": "Central Kitchen, Unknown",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$50.00"
+        }
+      ],
+      "summary": "Parchmen & Co offers a selection of specialty coffees from Africa and Central Asia with unique processes, while [CK] Doke provides blends from an unknown origin.",
+      "error": null
+    },
+    {
+      "name": "Percolate Coffee & Goods",
+      "url": "https://www.percolate.sg/shop",
+      "coffees": [
+        {
+          "name": "Percolate Seasonal Coffee Beans - Espresso",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$26.50",
+          "weight": null,
+          "price_per_100g": null
+        }
+      ],
+      "summary": "Percolate offers a variety of coffee beans, grinders, and brewing equipment.",
+      "error": null
+    },
+    {
+      "name": "PPP Coffee",
+      "url": "https://pppcoffee.com/collections/beans",
+      "coffees": [
+        {
+          "name": "India Chikmagalur Giri Ruchi",
+          "origin": "Chikmagalur, India/Uraga Zone/Gujarat State",
+          "process": "Washed",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$14.00"
+        },
+        {
+          "name": "Ethiopia Yabitu Tume - WT0 and Ethiopia Yabitu Tume (Wholesale)",
+          "origin": "Guji, Uraga Zone/Ethiopia",
+          "process": "Washed",
+          "tasting_notes": null,
+          "roast_level": null
+        },
+        {
+          "name": "Colombia Las Margaritas - WT0 and Colombia Las Margaritas (Wholesale) - WT6 and 40 Winks Decaf (Wholesale) - WT6",
+          "origin": "Bruselas, Huila/Colombia",
+          "process": "Double Washed Anaerobic & Sidra Processing",
+          "tasting_notes": null,
+          "roast_level": null
+        },
+        {
+          "name": "Terra Firma (WT7 and WT6) and Nuts & Bolts (WT7, WT6)",
+          "origin": "Guatemala Pacaya/Papua New Guinea/Brazil Samba/India Ngin",
+          "process": "Dry Coffee Weight: 20g / Beverage Weight: 40g / 30 seconds Recommended Recipe storage : Store in an airtight container and in a cool, dark place to ensure optimal freshness.",
+          "tasting_notes": null,
+          "roast_level": null
+        },
+        {
+          "name": "Custom: Creamier - Colombia Gaitania (Wholesale) and Custom: Omakase Coffees",
+          "origin": "Colombia/Tolima/El Diviso Aji Bourbon/Caturra, Typica Processing/WC Brazil Samba/India Ngin We Taste : Dark Chocolate, Caramel, Hazelnut",
+          "process": null,
+          "tasting_notes": null
+        },
+        {
+          "name": "(RSVP by 10 Dec 2025) Jazz @ New Bahru with The Jazzlings and Public Cupping & Roastery Tour @ Chye Seng Huat Hardware [14 December 2025]",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null
+        },
+        {
+          "name": "(RSVP by 10 Dec 2025) Custom: Creamier Toa Payoh - Neighbourhood Blend (Wholesale)",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null
+        }
+      ],
+      "summary": "PPP Coffee offers a variety of coffee beans in wholesale, including washed varieties from Ethiopia and Colombia with unique tasting notes.",
+      "error": null
+    },
+    {
+      "name": "Prodigal Roasters",
+      "url": "https://prodigalroasters.com/collections/all",
+      "coffees": [],
+      "summary": null,
+      "error": "JSON parse error: Expecting ':' delimiter: line 132 column 63 (char 3700)"
+    },
+    {
+      "name": "Roundboy",
+      "url": "https://roundboyroasters.com/collections/coffee-beans",
+      "coffees": [],
+      "summary": null,
+      "error": "JSON parse error: Expecting property name enclosed in double quotes: line 49 column 105 (char 1959)"
+    },
+    {
+      "name": "Small Waves Coffee Roasters",
+      "url": "https://smallwaves.coffee/collections/coffee",
+      "coffees": [
+        {
+          "name": "La Joyeria Colombia",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$23.80",
+          "weight": "250g",
+          "price_per_100g": "$9.52"
+        },
+        {
+          "name": "Doi Pang Bong Washed",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$0.00",
+          "weight": "150g",
+          "price_per_100g": null
+        },
+        {
+          "name": "Rise 'n' Tide Blend",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$22.00",
+          "weight": "250g",
+          "price_per_100g": "$0.88"
+        },
+        {
+          "name": "Rio Verde A50 Red Fruits Black (Ipanema Premier Cru Cuore de Minas)",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$22.80",
+          "weight": "250g",
+          "price_per_100g": "$0.92"
+        },
+        {
+          "name": "Rio Verde B69 Plum Gold (Ipanema Premier Cru Cuore de Minas)",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$23.80",
+          "weight": "250g",
+          "price_per_100g": "$0.92"
+        },
+        {
+          "name": "Yunnan Zhu Luo Coffee Estate (2025)",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$19.00",
+          "weight": "150g",
+          "price_per_100g": "$12.67"
+        },
+        {
+          "name": "Timor Leste Railaco Natural",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$19.80",
+          "weight": "250g",
+          "price_per_100g": "$7.92"
+        },
+        {
+          "name": "Yunnan Zhu Luo Coffee Estate (2025)",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$38.00",
+          "weight": "400g",
+          "price_per_100g": "$9.50"
+        },
+        {
+          "name": "Yunnan Zhu Luo Coffee Estate (2025)",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$65.00",
+          "weight": "800g",
+          "price_per_100g": "$8.31"
+        }
+      ],
+      "summary": "The roaster offers a selection of specialty coffee beans from various origins, featuring unique tasting notes and roast levels.",
+      "error": null
+    },
+    {
+      "name": "Smitten Coffee Roasters",
+      "url": "https://www.smittencoffee.com/shop/coffee",
+      "coffees": [],
+      "summary": null,
+      "error": "JSON parse error: Expecting property name enclosed in double quotes: line 35 column 29 (char 905)"
+    },
+    {
+      "name": "State Of Affairs",
+      "url": "https://www.stateofaffairs.sg/coffee/",
+      "coffees": [
+        {
+          "name": "Sixty Forty",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": null
+        }
+      ],
+      "summary": "State Of Affairs offers a range of coffee products with varying prices.",
+      "error": null
+    },
+    {
+      "name": "Tad Coffee",
+      "url": "https://tadcoffee.com/shop/",
+      "coffees": [],
+      "summary": null,
+      "error": "No content could be fetched from the site."
+    },
+    {
+      "name": "The Community Coffee",
+      "url": "https://thecommunitycoffee.com/collections/coffee-beans",
+      "coffees": [
+        {
+          "name": "Bukoba Abel",
+          "origin": "Guji, Ethiopia",
+          "process": "Slow Dried on Raised Beds",
+          "roast_level": null,
+          "price": "$22.00",
+          "weight": "200g",
+          "price_per_100g": "$11.00"
+        },
+        {
+          "name": "Karogoto AB SL28, SL34, RUIRU 11, Batian",
+          "origin": "Nyeri, Kenya",
+          "process": "Pulped, Dry Fermented Overnight, Washed & Dried on Raised Beds",
+          "roast_level": null,
+          "price": "$22.00",
+          "weight": "200g",
+          "price_per_100g": "$11.00"
+        },
+        {
+          "name": "Halo #2 Organic",
+          "origin": "Gedeb, Ethiopia",
+          "process": "Slow Dried on Raised Beds",
+          "roast_level": null,
+          "price": "$22.00",
+          "weight": "200g",
+          "price_per_100g": "$11.00"
+        },
+        {
+          "name": "Las Marítimas Gesa",
+          "origin": "Cauca, Colombia",
+          "process": "18Hrs Whole Cherry Fermentation, Pulped, 24Hrs Aerobic Fermentation, Rinsed & Dried in Mechanical Drying",
+          "roast_level": null,
+          "price": "$35.00",
+          "weight": "200g",
+          "price_per_100g": "$17.50"
+        },
+        {
+          "name": "Juan Herrera Gesha",
+          "origin": "Amazonas, Peru",
+          "process": "Pulped, Dry Fermented & Dried on Raised Beds",
+          "roast_level": null,
+          "price": "$24.00",
+          "weight": "200g",
+          "price_per_100g": "$12.00"
+        },
+        {
+          "name": "Ayel Gobena 74110, 74112 (Espresso)",
+          "origin": "Uraga, Ethiopia",
+          "process": null,
+          "roast_level": null,
+          "weight": [
+            {
+              "200g": "$18.00"
+            },
+            {
+              "500g": "$35.00 / $0.07/ccm"
+            },
+            {
+              "1kg (550g)": "$62.00"
+            }
+          ],
+          "price_per_100g": [
+            {
+              "200g": "$9.00"
+            },
+            {
+              "500g and 1kg": "$7.00 / cc/mL"
+            },
+            {
+              "1kg (550g)": "$11.27 / cc/mL"
+            }
+          ]
+        }
+      ],
+      "summary": "The Community Coffee offers a variety of high-quality whole bean coffees from Ethiopia, Kenya, Colombia, Peru with varying roast levels and tasting notes.",
+      "error": null
+    },
+    {
+      "name": "Tiong Hoe",
+      "url": "https://tionghoe.com/collections/roasted-beans",
+      "coffees": [
+        {
+          "name": "Thailand Doi Pangkhon",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$22.00",
+          "weight": "200g",
+          "price_per_100g": "$11.00"
+        },
+        {
+          "name": "Colombia Reinel Ceron",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$22.00",
+          "weight": "200g",
+          "price_per_100g": "$11.00"
+        },
+        {
+          "name": "Ethiopia Bona Zuria Washed",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$26.50",
+          "weight": "200g",
+          "price_per_100g": "$13.25"
+        },
+        {
+          "name": "Ethiopia Mariwo Natural",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$29.50",
+          "weight": "200g",
+          "price_per_100g": "$14.75"
+        },
+        {
+          "name": "Ethiopia Urabeast Guji G1",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$26.50",
+          "weight": "200g",
+          "price_per_100g": "$13.25"
+        },
+        {
+          "name": "Ethiopia Yirgacheffe Haru Suke G1",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$24.50",
+          "weight": "200g",
+          "price_per_100g": "$12.25"
+        },
+        {
+          "name": "Indonesia Nismara Singaraja (Raw)",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$44.00",
+          "weight": "1000g",
+          "price_per_100g": "$4.40"
+        },
+        {
+          "name": "Black Pearl (Seasonal Espresso Blend)",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "weight": "250g",
+          "price_per_100g": "$8.20"
+        },
+        {
+          "name": "Indonesia Nismara Singaraja",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "weight": "250g",
+          "price_per_100g": "$9.25"
+        },
+        {
+          "name": "Conti CC202 Espresso Machine (Black)",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "PUQpress M6 - for Victoria Arduino Mythos (Matt Black)",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "weight": "5200g",
+          "price_per_100g": "$2.71"
+        },
+        {
+          "name": "PUQpress M6 - for Victoria Arduino Mythos (White)",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "weight": "5200g",
+          "price_per_100g": "$2.71"
+        },
+        {
+          "name": "PUQpress M5 - for E80S (Matt Black)",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "weight": "4700g",
+          "price_per_100g": "$3.06"
+        },
+        {
+          "name": "PUQpress M5 - for E80S (White)",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "weight": "4700g",
+          "price_per_100g": "$3.06"
+        },
+        {
+          "name": "PUQpress M4 - for Fiorenzato (Matt Black)",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "weight": "4700g",
+          "price_per_100g": "$2.51"
+        },
+        {
+          "name": "PUQpress M4 - for Fiorenzato (White)",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "weight": "4700g",
+          "price_per_100g": "$2.51"
+        },
+        {
+          "name": "PUQpress M3 - for E65S (Full White)",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "weight": null,
+          "price_per_100g": "$14.17"
+        },
+        {
+          "name": "PUQ Press Pro",
+          "origin": "",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "weight": "3800g",
+          "price_per_100g": "$3.97"
+        }
+      ],
+      "summary": "Tiong Hoe offers a variety of roasted coffee beans and equipment.",
+      "error": null
+    },
+    {
+      "name": "Zerah Coffee Roasters",
+      "url": "https://zerahcoffeeroasters.com/",
+      "coffees": [
+        {
+          "name": "El Obraje",
+          "origin": "Colombia",
+          "process": "Washed",
+          "tasting_notes": "Apple, Lemongrass, Golden Sugar",
+          "roast_level": null,
+          "price": "$26.00",
+          "weight": "250g",
+          "price_per_100g": "$10.40"
+        },
+        {
+          "name": "Luz Helena",
+          "origin": "Colombia",
+          "process": "Natural",
+          "tasting_notes": "Blackberry Jam, Peach, Brown Sugar",
+          "roast_level": null,
+          "price_per_100g": "$9.60"
+        },
+        {
+          "name": "Ruli",
+          "origin": "Rwanda",
+          "process": "Natural",
+          "tasting_notes": "Raspberry, Red Grape, Maple Syrup",
+          "roast_level": null,
+          "price_per_100g": "$28.80"
+        },
+        {
+          "name": "Gargari Gutity",
+          "origin": "Ethiopia",
+          "process": "Supernatural",
+          "tasting_notes": "Blackberry, Mango, Hard Candy",
+          "roast_level": null,
+          "price_per_100g": "$6.00"
+        },
+        {
+          "name": "El Origen",
+          "origin": "Colombia",
+          "process": "Thermo Shock Washed",
+          "tasting_notes": "Lemon Candy, Pink Ginger, White Tea",
+          "roast_level": null,
+          "price_per_100g": "$80.00"
+        },
+        {
+          "name": "El Diamante",
+          "origin": "Peru",
+          "process": "Natural",
+          "tasting_notes": "Blackberry, Golden Raisin, Hibiscus",
+          "roast_level": null,
+          "price_per_100g": "$60.00"
+        },
+        {
+          "name": "Lintang Pegas",
+          "origin": "Indonesia",
+          "process": "Hypoxia Natural 240h",
+          "tasting_notes": "Passionfruit, Blood Orange, Hard Candy",
+          "roast_level": null,
+          "price_per_100g": "$24.00"
+        },
+        {
+          "name": "Juan Herrera",
+          "origin": "Peru",
+          "process": "Washed",
+          "tasting_notes": "Blackberry, Red Grape, Maple Syrup, Yellow Florals",
+          "roast_level": null,
+          "price_per_100g": "$13.00"
+        }
+      ],
+      "summary": "Zerah Coffee Roasters offers a diverse selection of coffee beans from various origins and processing methods.",
+      "error": null
+    },
+    {
+      "name": "Cumulo Coffee",
+      "url": "https://www.cumulocoffee.com/",
+      "coffees": [
+        {
+          "name": "Valle del Cauca Colombia",
+          "origin": "Colombia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Medium Roast",
+          "price": "$18.00",
+          "weight": "200g",
+          "price_per_100g": "$9.00"
+        },
+        {
+          "name": "Indonesia Sumatra Mandheling TP Grade 1",
+          "origin": "Sumatra, Indonesia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Medium Roast",
+          "price": "$18.00",
+          "weight": "200g",
+          "price_per_100g": "$9.00"
+        },
+        {
+          "name": "Ethiopia Aroresa Natural",
+          "origin": "Sidama, Ethiopia",
+          "process": null,
+          "tasting_notes": "Cherry, Mandarin, Black...",
+          "roast_level": "Medium ~ Light Roast",
+          "price": "$22.00",
+          "weight": "200g",
+          "price_per_100g": "$0.11"
+        },
+        {
+          "name": "Brazil Fazenda Sertão Natural - Yellow Bourbon",
+          "origin": "Sertão, Brazil",
+          "process": null,
+          "tasting_notes": "Milk chocolate, Brazil Nut...",
+          "roast_level": "Medium Flavour notes: Milk chocolate,...",
+          "price": "$17.00",
+          "weight": "200g",
+          "price_per_100g": "$0.07"
+        },
+        {
+          "name": "Guatemala Huehuetenago Washed",
+          "origin": "Huehuetenango, Guatemala",
+          "process": null,
+          "tasting_notes": "Milk Chocolate,... Black Cherry,... Citrus...",
+          "roast_level": "Medium Flavour notes: Milk Chocolate,...",
+          "price": "$18.00",
+          "weight": "200g",
+          "price_per_100g": "$0.07"
+        },
+        {
+          "name": "Iridescent Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": "Wild Berries, Peach,... Milk Chocolate...",
+          "roast_level": "Light... Flavour notes: Wild Berries,...",
+          "price": "$18.00",
+          "weight": "200g",
+          "price_per_100g": "$0.09"
+        },
+        {
+          "name": "Cumulo Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": "Rich and smooth - Dark Chocolate,...",
+          "roast_level": null,
+          "price": "$16.00",
+          "weight": "200g",
+          "price_per_100g": "$0.08"
+        }
+      ],
+      "summary": "Cumulo Coffee offers a variety of single-origin coffee beans and blends from various countries, with unique roasting schedules.",
+      "error": null
+    },
+    {
+      "name": "Common Man Coffee Roasters",
+      "url": "https://commonmancoffeeroasters.com/collections/all-coffee-blends",
+      "coffees": [
+        {
+          "name": "Chapata, Colombia",
+          "origin": "Caldas Producer: Anserma Coop Associates Altitude: 1790 - 2200 MASL Process: Natural Variety: Castillo, Colombia and Caturra Tasting Notes: Tropical Fruits, Raisin, Soursop About Chapata, Chapata is a rural locality or village in the municipality of Anserma",
+          "process": null,
+          "tasting_notes": "Tropical Fruits, Raisin, Soursop",
+          "roast_level": null,
+          "price": "$21.00",
+          "weight": "250g",
+          "price_per_100g": "$8.40"
+        },
+        {
+          "name": "Mae Chedi, Thailand",
+          "origin": "Producer: Mae Chedi Cooperative Altitude: 1250 MASL Process: Anaerobic Natural Variety: Chiang Mai Tasting Notes: Loquat Pear, Lychee, Stewed Fruit About Mae Chedi From our relationship with the Mae Chedi Cooperative and Beanspire, we are excited to offer this year’s harvest...",
+          "process": null,
+          "tasting_notes": "Loquat Pear, Lychee, Stewed Fruit",
+          "roast_level": null,
+          "price": "$24.00",
+          "weight": "250g",
+          "price_per_100g": "$9.60"
+        },
+        {
+          "name": "Santo Antonio Peaberry, Brazil",
+          "origin": "Farm / Farms Sul de Minas Gerais Altitude 1150 MASL Variety Bourbon, Mundo Novo, Caturra Processing Natural COFFEE INFORMATION Country Brazil Farm / Farms Santo Antonio do ... About Saint Anthony's Peaberry Coffee is a rare variety of coffee produced only in a handful...",
+          "process": null,
+          "tasting_notes": "Dark Chocolate, Cocoa and Nougat",
+          "roast_level": null,
+          "price": "$19.50",
+          "weight": "250g",
+          "price_per_100g": "$7.80"
+        },
+        {
+          "name": "Kainamui AA, Kenya",
+          "origin": "Producer: New Ngariama Farmers Cooperative Society Altitude: 1740 MASL Process: Washed Variety: SL28, SL34, Ruiru 11 Tasting Notes: Blackberry, Plum, Currants About Kainamui A...",
+          "process": null,
+          "tasting_notes": "Blackberry, Plum, Currants",
+          "roast_level": null,
+          "price": "$25.00",
+          "weight": "250g",
+          "price_per_100g": "$10.00"
+        },
+        {
+          "name": "Chelbessa G1, Ethiopia",
+          "origin": "Producer: Smallholder Farmers Altitude 1900 - 2400 MASL Process: Natural Variety: Heirloom Tasting Notes: Cooked Blackberry, Apricot, Stonefruit About Chelbessa G1 Ethiopian is one of the most prized coffee-producing countries...",
+          "process": null,
+          "tasting_notes": "Cooked Blackberry, Apricot, Stonefruit",
+          "roast_level": null,
+          "price": "$21.00",
+          "weight": "250g",
+          "price_per_100g": "$8.40"
+        },
+        {
+          "name": "CoopeAgri, Costa Rica",
+          "origin": "Producer: COOPEAGRI Farmers Altitude 1100 - 1500 MASL Process: Washed Variety: Caturra, Catuai Tasting Notes: Hazelnut Spread, Stone Fruit, Brown Sugar About CoopeAgri CoopeAgr...",
+          "process": null,
+          "tasting_notes": "Hazelnut Spread, Stone Fruit, Brown Sugar",
+          "roast_level": null,
+          "price": "$20.50",
+          "weight": "250g",
+          "price_per_100g": "$8.20"
+        },
+        {
+          "name": "Atunkaa Decaf, Colombia",
+          "origin": "Producer: Smallholders Altitude 1700 - 2100 MASL Process: Sugarcane Decaff...",
+          "process": null,
+          "tasting_notes": "Black Tea, Plum, Caramel",
+          "roast_level": null,
+          "price": "$21.00",
+          "weight": "250g",
+          "price_per_100g": "$8.40"
+        },
+        {
+          "name": "Huila, Colombia",
+          "origin": "Producer: Farmer Collective Altitude 1300 - 1900 MASL Process: Washed Variety: Caturra, Castillo, Bourbon Tasting Notes: Caramel, Panela...",
+          "process": null,
+          "tasting_notes": "Caramel, Panela, Red Fruits",
+          "roast_level": null,
+          "price": "$19.50",
+          "weight": "250g",
+          "price_per_100g": "$7.80"
+        },
+        {
+          "name": "Santo Antonio Peaberry, Brazil (1kg)",
+          "origin": "... processed Natural this coffee comes from a collection of well organised estates based around the small town of Santo Antonio do ... About Saint Anthony's Peaberry Coffee is a rare variety...",
+          "process": null,
+          "tasting_notes": "... and Cocoa",
+          "roast_level": null,
+          "price": "$59.00",
+          "weight": "1000g",
+          "price_per_100g": "$5.90"
+        },
+        {
+          "name": "Santo Antonio Peaberry, Brazil (250g)",
+          "origin": "... processed Natural this coffee comes from a collection of well organised estates based around the small town of Santo Antonio do ... About Saint Anthony's Peaberry Coffee is a rare variety...",
+          "process": null,
+          "tasting_notes": "... and Cocoa",
+          "roast_level": null,
+          "price": "$19.50",
+          "weight": "250g",
+          "price_per_100g": "$7.80"
+        },
+        {
+          "name": "Crowd Favourites (various origins, 500g)",
+          "origin": "... with our best selling coffees! Taste the specialty coffee you've enjoyed at our cafes...",
+          "process": null,
+          "tasting_notes": "... to brew at home",
+          "roast_level": null,
+          "price": "$37.00",
+          "weight": "500g"
+        }
+      ],
+      "summary": "Common Man Coffee Roasters offers a diverse range of specialty coffee beans from around the world, including rare varieties like Santo Antonio Peaberry and unique processes such as sugarcane decaffeination.",
+      "error": null
+    },
+    {
+      "name": "Bettr Coffee",
+      "url": "https://bettr.coffee/collections/coffee-beans",
+      "coffees": [
+        {
+          "name": "Idedo",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$14.00"
+        },
+        {
+          "name": "Daybreak Brew Bags",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "India Alilu Estate",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$0.44"
+        },
+        {
+          "name": "Nicaragua La Estrella",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$0.46"
+        },
+        {
+          "name": "Chisimba Cisuma Zambia AA",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$0.44"
+        },
+        {
+          "name": "Brazil Fazenda Santa Jucy",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$0.42"
+        },
+        {
+          "name": "Brazil Mogiana 17/18",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$0.38"
+        },
+        {
+          "name": "La Valentina Typica Washed",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$0.77"
+        },
+        {
+          "name": "Hambella",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$0.69"
+        },
+        {
+          "name": "Gayo Kenawat Manis Madu",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$0.69"
+        },
+        {
+          "name": "Finca La Valentina Geisha Washed",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$1.86"
+        },
+        {
+          "name": "Bali Kala Patra Anaerobic Honey",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$0.69"
+        },
+        {
+          "name": "Los Regalos Microlot",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$0.66"
+        },
+        {
+          "name": "'Baklava' Microlot",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$0.65"
+        },
+        {
+          "name": "Bubblegum Maragogype Coffee Beans - Ground Fine 350g",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$1.90"
+        },
+        {
+          "name": "La Estrella Coarse 1kg Coffee Beans - Ground Fine 350g",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$0.46"
+        }
+      ],
+      "summary": "Bettr Coffee offers a wide range of coffee beans and blends from around the world.",
+      "error": null
+    },
+    {
+      "name": "Tanamera Coffee & Roastery",
+      "url": "https://www.tanameracoffee.com.sg/collections/beans-single-origin",
+      "coffees": [
+        {
+          "name": "Toraja Sapan",
+          "origin": "Indonesia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$8.40"
+        },
+        {
+          "name": "Toraja Pulu-Pulu",
+          "origin": "Indonesia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$9.20"
+        },
+        {
+          "name": "Bali Batukaru Washed",
+          "origin": "Indonesia (Kintamani)",
+          "process": "Washed and Honey Processed",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$8.40"
+        },
+        {
+          "name": "Java Sindoro Honey",
+          "origin": "Indonesia (Central Java)",
+          "process": "Honey Processing",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price_per_100g": "$92.00"
+        }
+      ],
+      "summary": "Tanamera Coffee offers a variety of single-origin coffee beans, drip bags for home use and specialty blends suitable for various brewing preferences.",
+      "error": null
+    },
+    {
+      "name": "Foreword Coffee",
+      "url": "https://forewordcoffee.com/product-category/coffee-beans/",
+      "coffees": [
+        {
+          "name": "Brazil Eagle Monte Carmelo",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$15.00 – $60.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Colombia Tolima Decaf",
+          "origin": null,
+          "process": "Decaffeinated",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$17.00 – $68.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Ethiopia Limu Kossa",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$16.50 – $66.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Hello Neighbour Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$15.50 – $62.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Hug in a Mug Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$12.50 – $50.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Uplift Blend",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$12.00 – $48.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Zambia Isanya Estate",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$15.00 – $60.00",
+          "weight": null,
+          "price_per_100g": null
+        }
+      ],
+      "summary": "Foreword Coffee offers a selection of premium coffee bean bags sourced from trusted Asian farms, ready for home or office brewing.",
+      "error": null
+    },
+    {
+      "name": "Fortune Coffee Club",
+      "url": "https://fortunecoffee.club/collections/coffee-1",
+      "coffees": [],
+      "summary": null,
+      "error": "No content could be fetched from the site."
+    },
+    {
+      "name": "Quarter Life Coffee",
+      "url": "https://quarterlifecoffee.com/collections/all",
+      "coffees": [
+        {
+          "name": "Ethiopia Yirgacheffe",
+          "origin": "Ethiopia",
+          "process": "Washed",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$28.00",
+          "weight": "200g",
+          "price_per_100g": "$14.00"
+        },
+        {
+          "name": "Costa Rica Finca Aquiares Esperanza Honey",
+          "origin": "Costa Rica",
+          "process": "Red Honey Process - Washed",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$26.00",
+          "weight": "200g",
+          "price_per_100g": "$13.00"
+        },
+        {
+          "name": "Kenya Gakuyuini AA",
+          "origin": "Kenya",
+          "process": "Washed",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$27.00",
+          "weight": "200g",
+          "price_per_100g": "$13.50"
+        },
+        {
+          "name": "Peru Israel Carranza (Natural)",
+          "origin": "Peru",
+          "process": "Washed - Natural",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": [
+            "$24.00",
+            "$65.00"
+          ],
+          "weight": [
+            "200g",
+            "1kg"
+          ],
+          "price_per_100g": [
+            null,
+            null
+          ]
+        }
+      ],
+      "summary": "Quarter Life Coffee offers a variety of washed coffee beans from around the world.",
+      "error": null
+    },
+    {
+      "name": "Agora Coffee",
+      "url": "https://agoracoffeecs.com/shop",
+      "coffees": [],
+      "summary": null,
+      "error": "No content could be fetched from the site."
+    },
+    {
+      "name": "Fables Specialty Coffee",
+      "url": "https://fablescoffee.com/collections/coffee",
+      "coffees": [
+        {
+          "name": "Aladdin Espresso Blend",
+          "origin": "",
+          "process": null,
+          "tasting_notes": "cacao, cinnamon spice and raisins",
+          "roast_level": "Medium",
+          "price": "$19.00",
+          "weight": "250g or 1kg"
+        },
+        {
+          "name": "Alice Espresso Blend",
+          "origin": "",
+          "process": null,
+          "tasting_notes": "milk chocolate and caramel, candied berries",
+          "roast_level": "Medium",
+          "price": "$19.00",
+          "weight": "250g or 1kg"
+        },
+        {
+          "name": "Belle Espresso Blend",
+          "origin": "",
+          "process": null,
+          "tasting_notes": "honeycomb and berry sweetness, milk chocolate finish",
+          "roast_level": "Medium light",
+          "price": "$19.00 for 250g; $70.00 for 1kg"
+        },
+        {
+          "name": "Red Riding Hood Espresso Blend",
+          "origin": "Ethiopia, Central and South America",
+          "process": null,
+          "tasting_notes": "floral, fruity front reminiscent of sweet stone fruit with a base of dark chocolate and caramel",
+          "roast_level": "Medium light",
+          "price": "$19.00 for 250g; $70.00 for 1kg"
+        }
+      ],
+      "summary": "Fables Specialty Coffee offers various coffee blends suitable for espresso, available in both whole bean sizes.",
+      "error": null
+    },
+    {
+      "name": "Brawn & Brains Coffee",
+      "url": "https://www.brawnandbrains.sg/pages/collections-coffee",
+      "coffees": [
+        {
+          "name": "Etp - Okoluu",
+          "origin": null,
+          "process": "Natural",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$8.00",
+          "weight": "200g",
+          "price_per_100g": "$4.00"
+        },
+        {
+          "name": "BLV - Bolivia FLR",
+          "origin": "Bolivia",
+          "process": "Natural",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$8.00",
+          "weight": "200g",
+          "price_per_100g": "$4.00"
+        },
+        {
+          "name": "PNG - Mt Otto",
+          "origin": "Papua New Guinea",
+          "process": "Natural",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$8.00",
+          "weight": "200g",
+          "price_per_100g": "$4.00"
+        },
+        {
+          "name": "Etp - Haro Wachu",
+          "origin": null,
+          "process": "Natural",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$8.00",
+          "weight": "200g",
+          "price_per_100g": "$4.00"
+        },
+        {
+          "name": "Kenya -Nyeri (Washed)",
+          "origin": "Kenya",
+          "process": "Washed",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$8.00",
+          "weight": "200g",
+          "price_per_100g": "$4.00"
+        },
+        {
+          "name": "Momo Sencha (Green Tea, White Peach)",
+          "origin": null,
+          "process": "Natural",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$8.50",
+          "weight": 0,
+          "price_per_100g": null
+        },
+        {
+          "name": "Matcha Latte (No Extras)",
+          "origin": null,
+          "process": "Natural",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$7.00",
+          "weight": 0,
+          "price_per_100g": null
+        },
+        {
+          "name": "Iced Matcha Latte (No Extras)",
+          "origin": null,
+          "process": "Natural",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$8.00",
+          "weight": 0,
+          "price_per_100g": null
+        },
+        {
+          "name": "Iced Dirty Matcha",
+          "origin": null,
+          "process": "Natural",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$9.00",
+          "weight": 0,
+          "price_per_100g": null
+        },
+        {
+          "name": "Iced Matcha Lemon Tonic",
+          "origin": null,
+          "process": "Natural",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$9.00",
+          "weight": 0,
+          "price_per_100g": null
+        },
+        {
+          "name": "Iced Strawberry Matcha",
+          "origin": null,
+          "process": "Natural",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$8.00",
+          "weight": 0,
+          "price_per_100g": null
+        },
+        {
+          "name": "Dirty Matcha (No Extras)",
+          "origin": null,
+          "process": "Natural",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$8.00",
+          "weight": 0,
+          "price_per_100g": null
+        },
+        {
+          "name": "Iced Espresso Tonic",
+          "origin": null,
+          "process": "Natural",
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$9.00",
+          "weight": 0,
+          "price_per_100g": null
+        }
+      ],
+      "summary": "Brawn & Brains Coffee offers a variety of coffee beans and beverages.",
+      "error": null
+    }
+  ]
+}

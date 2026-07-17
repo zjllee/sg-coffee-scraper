@@ -21,51 +21,21 @@ from urllib.parse import urljoin, urlparse
 import httpx
 from bs4 import BeautifulSoup
 
-BOOKMARKS = [
-    {"name": "20grams Coffee Roastery", "url": "https://20gramscoffeeroastery.com/collections/all"},
-    {"name": "Alchemist", "url": "https://alchemist.global/collections/all"},
-    {"name": "Autumn Brews", "url": "https://autumnbrews.coffee/shop-all/"},
-    {"name": "Cata Coffee", "url": "https://catacoffee.com/collections/coffee-beans"},
-    {"name": "Compound Coffee Co.", "url": "https://www.compoundcoffee.com/shop-3?Category=ESPRESSO"},
-    {"name": "Dutch Colony Coffee Co.", "url": "https://www.dutchcolony.sg/collections/coffee-2"},
-    {"name": "Five Oars Coffee Roasters", "url": "https://www.focr.sg/shop/coffeebeans"},
-    {"name": "Flip Coffee Roasters", "url": "https://flipcoffeeroasters.com/collections/beans"},
-    {"name": "Fluid", "url": "https://fluidcollective.co/collections/all"},
-    {"name": "Generation Coffee", "url": "https://www.generationcoffee.sg/collections/coffee-beans"},
-    {"name": "Glyph Supply Co", "url": "https://www.glyphsupply.co/coffee"},
-    {"name": "Homeground", "url": "https://homegroundcoffeeroasters.com/collections/coffees"},
-    {"name": "Kyuukei Coffee", "url": "https://kyuukeicoffee.com/collections/all"},
-    {"name": "LazyBean", "url": "https://lazybean.sg/collections/frontpage"},
-    {"name": "Little Big Coffee Roasters", "url": "https://littlebigcoffee.com/collections/bundle"},
-    {"name": "luli roasts.", "url": "https://luliroasts.com/collections/coffee"},
-    {"name": "Maxi Coffee Bar", "url": "https://maxicoffeebar.com/shop"},
-    {"name": "Narrative Coffee Stand", "url": "https://narrativecoffeestand.com/collections/coffee-beans"},
-    {"name": "Nylon Coffee Roasters", "url": "https://nylon.coffee/collections/coffee"},
-    {"name": "Bearded Bella", "url": "https://beardedbella.com/collections/coffee-store"},
-    {"name": "Paradise Coffee Roasters", "url": "https://paradisecoffeeroasters.sg/collections/all"},
-    {"name": "Parchmen & Co", "url": "https://www.parchmen.co/collections/roasted-coffee-beans"},
-    {"name": "Percolate Coffee & Goods", "url": "https://www.percolate.sg/shop"},
-    {"name": "PPP Coffee", "url": "https://pppcoffee.com/collections/beans"},
-    {"name": "Prodigal Roasters", "url": "https://prodigalroasters.com/collections/all"},
-    {"name": "Roundboy", "url": "https://roundboyroasters.com/collections/coffee-beans"},
-    {"name": "Small Waves Coffee Roasters", "url": "https://smallwaves.coffee/collections/coffee"},
-    {"name": "Smitten Coffee Roasters", "url": "https://www.smittencoffee.com/shop/coffee"},
-    {"name": "State Of Affairs", "url": "https://www.stateofaffairs.sg/coffee/"},
-    {"name": "Tad Coffee", "url": "https://tadcoffee.com/shop/"},
-    {"name": "The Community Coffee", "url": "https://thecommunitycoffee.com/collections/coffee-beans"},
-    {"name": "Tiong Hoe", "url": "https://tionghoe.com/collections/roasted-beans"},
-    {"name": "Zerah Coffee Roasters", "url": "https://zerahcoffeeroasters.com/"},
-    {"name": "Cumulo Coffee", "url": "https://www.cumulocoffee.com/"},
-    {"name": "Common Man Coffee Roasters", "url": "https://commonmancoffeeroasters.com/collections/all-coffee-blends"},
-    {"name": "Bettr Coffee", "url": "https://bettr.coffee/collections/coffee-beans"},
-    {"name": "Tanamera Coffee & Roastery", "url": "https://www.tanameracoffee.com.sg/collections/beans-single-origin"},
-    {"name": "Foreword Coffee", "url": "https://forewordcoffee.com/product-category/coffee-beans/"},
-    {"name": "Fortune Coffee Club", "url": "https://fortunecoffee.club/collections/coffee-1"},
-    {"name": "Quarter Life Coffee", "url": "https://quarterlifecoffee.com/collections/all"},
-    {"name": "Agora Coffee", "url": "https://agoracoffeecs.com/shop"},
-    {"name": "Fables Specialty Coffee", "url": "https://fablescoffee.com/collections/coffee"},
-    {"name": "Brawn & Brains Coffee", "url": "https://www.brawnandbrains.sg/pages/collections-coffee"},
-]
+from coffee_parsing import (
+    compute_price_per_100g,
+    extract_shopify_coffees as _extract_shopify_coffees_shared,
+    extract_tasting_notes,
+    guess_origin,
+    guess_process,
+    guess_roast_level,
+    parse_price,
+    parse_weight,
+)
+
+# Roaster list lives in roasters.json (single source of truth).
+BOOKMARKS = json.loads(
+    (Path(__file__).parent / "roasters.json").read_text(encoding="utf-8")
+)
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -83,89 +53,8 @@ def get_base_url(url: str) -> str:
     return f"{parsed.scheme}://{parsed.netloc}"
 
 
-def parse_price(text: str) -> str | None:
-    if not text:
-        return None
-    m = re.search(r'\$?\s*([\d,]+\.?\d*)', str(text))
-    return f"${m.group(1)}" if m else None
-
-
-def parse_weight(text: str) -> str | None:
-    if not text:
-        return None
-    m = re.search(r'(\d+)\s*(g|kg|oz|lb)\b', str(text), re.I)
-    if m:
-        return f"{m.group(1)}{m.group(2).lower()}"
-    return None
-
-
-def compute_price_per_100g(price: str | None, weight: str | None) -> str | None:
-    if not price or not weight:
-        return None
-    try:
-        p = float(re.search(r'([\d.]+)', price).group(1))
-        wm = re.match(r'(\d+)(g|kg|oz|lb)', weight, re.I)
-        if not wm:
-            return None
-        w = float(wm.group(1))
-        unit = wm.group(2).lower()
-        if unit == 'kg':
-            w *= 1000
-        elif unit == 'oz':
-            w *= 28.3495
-        elif unit == 'lb':
-            w *= 453.592
-        if w == 0:
-            return None
-        per100 = (p / w) * 100
-        return f"${per100:.2f}"
-    except Exception:
-        return None
-
-
-def guess_roast_level(text: str) -> str | None:
-    text_lower = text.lower()
-    for level in ["light-medium", "medium-dark", "medium-light"]:
-        if level in text_lower:
-            return level.replace("-", " ").title()
-    for level in ["light", "medium", "dark", "espresso", "filter", "omni"]:
-        if level in text_lower:
-            return level.title()
-    return None
-
-
-def guess_process(text: str) -> str | None:
-    text_lower = text.lower()
-    processes = [
-        "natural anaerobic", "washed anaerobic", "honey anaerobic",
-        "double washed", "fully washed", "semi washed",
-        "natural", "washed", "honey", "wet hulled", "anaerobic",
-        "carbonic maceration", "lactic", "thermal shock",
-    ]
-    for p in processes:
-        if p in text_lower:
-            return p.title()
-    return None
-
-
-def guess_origin(text: str) -> str | None:
-    origins = [
-        "Ethiopia", "Kenya", "Colombia", "Brazil", "Guatemala", "Costa Rica",
-        "Honduras", "El Salvador", "Panama", "Peru", "Mexico", "Rwanda",
-        "Burundi", "Tanzania", "Uganda", "DRC", "Congo", "Indonesia",
-        "Sumatra", "Java", "Sulawesi", "Papua New Guinea", "India",
-        "Vietnam", "Myanmar", "Laos", "Thailand", "China", "Yunnan",
-        "Yemen", "Nepal", "Bolivia", "Ecuador", "Nicaragua", "Haiti",
-        "Jamaica", "Hawaii", "Malawi", "Zambia", "Zimbabwe",
-        "Geisha", "Gesha",
-    ]
-    for o in origins:
-        if o.lower() in text.lower():
-            return o
-    # Check for blends
-    if re.search(r'\bblend\b', text, re.I):
-        return "Blend"
-    return None
+# Parsing/normalization helpers live in coffee_parsing.py (shared with the
+# local extractor used by coffee_agent.py).
 
 
 # ---------- Shopify products.json scraping ----------
@@ -192,92 +81,11 @@ async def try_shopify_json(client: httpx.AsyncClient, base_url: str) -> list[dic
 
 
 def extract_shopify_coffees(products: list[dict], roaster_name: str) -> list[dict]:
-    """Extract coffee info from Shopify product JSON."""
-    coffees = []
-    coffee_keywords = ["coffee", "bean", "roast", "espresso", "filter", "blend",
-                       "single origin", "decaf", "drip", "pour over"]
-    skip_keywords = ["grinder", "brewer", "mug", "cup", "tumbler", "filter paper",
-                     "dripper", "kettle", "scale", "subscription", "gift card",
-                     "merchandise", "merch", "tote", "shirt", "cap", "hat",
-                     "sticker", "poster"]
-
-    for prod in products:
-        title = prod.get("title", "")
-        product_type = prod.get("product_type", "").lower()
-        tags = " ".join(prod.get("tags", [])).lower() if isinstance(prod.get("tags"), list) else str(prod.get("tags", "")).lower()
-        body = prod.get("body_html", "") or ""
-        full_text = f"{title} {product_type} {tags} {body}".lower()
-
-        # Skip non-coffee products
-        if any(kw in full_text for kw in skip_keywords):
-            if not any(kw in full_text for kw in coffee_keywords):
-                continue
-
-        # Must have some coffee indicator
-        is_coffee = (
-            any(kw in full_text for kw in coffee_keywords)
-            or product_type in ["coffee", "beans", "coffee beans"]
-            or not product_type  # if no type, might still be coffee on a coffee-only store
-        )
-        if not is_coffee:
-            continue
-
-        # Get variants for price/weight
-        variants = prod.get("variants", [])
-        price = None
-        weight = None
-
-        if variants:
-            v = variants[0]
-            price = parse_price(str(v.get("price", "")))
-            # Try weight from variant title or grams field
-            weight_grams = v.get("grams", 0)
-            if weight_grams and weight_grams > 0:
-                weight = f"{weight_grams}g"
-            else:
-                weight = parse_weight(v.get("title", "")) or parse_weight(title) or parse_weight(body)
-
-        if not price:
-            price = parse_price(title)
-
-        # Clean body HTML for text extraction
-        body_text = BeautifulSoup(body, "lxml").get_text(" ", strip=True) if body else ""
-        search_text = f"{title} {body_text} {tags}"
-
-        coffee = {
-            "name": title.strip(),
-            "roaster": roaster_name,
-            "origin": guess_origin(search_text),
-            "process": guess_process(search_text),
-            "tasting_notes": extract_tasting_notes(search_text),
-            "price": price,
-            "weight": weight,
-            "price_per_100g": compute_price_per_100g(price, weight),
-            "roast_level": guess_roast_level(search_text),
-        }
-        coffees.append(coffee)
-
+    """Extract coffee info from Shopify product JSON (one record per product)."""
+    coffees = _extract_shopify_coffees_shared(products, per_variant=False)
+    for c in coffees:
+        c["roaster"] = roaster_name
     return coffees
-
-
-def extract_tasting_notes(text: str) -> str | None:
-    """Try to find tasting notes from text."""
-    patterns = [
-        r'(?:tasting\s*notes?|flavou?r\s*notes?|cup\s*profile|taste\s*notes?)[:\s]*([^\n]{5,120})',
-        r'(?:notes?)[:\s]*([A-Z][a-z]+(?:\s*[,&/]\s*[A-Z][a-z]+){1,8})',
-    ]
-    for pat in patterns:
-        m = re.search(pat, text, re.I)
-        if m:
-            notes = m.group(1).strip()
-            # Clean up HTML artifacts
-            notes = re.sub(r'<[^>]+>', '', notes).strip()
-            # Cut off at common stop words/patterns
-            notes = re.split(r'\s*(?:Roast\s*Profile|Agtron|Region|Origin|Process|Elevation|Altitude|Varietal|Variety|Weight|SCA|Score|ABout|Description)\b', notes, flags=re.I)[0]
-            notes = notes.strip().strip(".,;: ")
-            if len(notes) > 5 and len(notes) < 120:
-                return notes
-    return None
 
 
 # ---------- HTML scraping fallback ----------

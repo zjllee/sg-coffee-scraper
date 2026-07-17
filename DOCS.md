@@ -7,20 +7,24 @@ Detailed reference for the sg-coffee-scraper project.
 ```
 sg-coffee-scraper/
   scrape.py             # Regex-based scraper (no API key needed)
-  coffee_agent.py       # LLM-powered scraper (supports multiple providers)
+  coffee_agent.py       # Full report scraper (local deterministic default, or LLM)
+  local_extractor.py    # Zero-LLM tiered extraction backend for coffee_agent.py
+  coffee_parsing.py     # Shared pure parsing/normalization helpers
+  http_cache.py         # TTL disk cache for HTTP GETs (local provider)
   llm_providers.py      # LLM provider abstraction (Anthropic, Gemini, Ollama)
-  sg_roasters.md        # Master list of roaster bookmarks
+  roasters.json         # Canonical roaster list (consumed by both scrapers)
+  sg_roasters.md        # Human-readable copy of the roaster list
   requirements.txt      # Python dependencies
   .env.example          # Template for API key config
-  .gitignore            # Ignores .env, __pycache__, .venv, archives/
+  .gitignore            # Ignores .env, __pycache__, .venv, .cache/
   README.md             # Quick-start guide
   DOCS.md               # This file
   coffees.json          # Output: flat coffee list (scrape.py)
-  coffees.md            # Output: markdown tables (scrape.py)
   index.html            # Output: interactive HTML report (coffee_agent.py)
   coffee_report.html    # Output: same as index.html (coffee_agent.py)
   roaster_data.json     # Output: grouped coffee data (coffee_agent.py)
-  archives/             # Archived previous runs (git-ignored)
+  .cache/               # Cached HTTP bodies, 24h TTL (git-ignored)
+  archives/             # Archived previous runs
     manifest.json       # Index of all archived runs
     <timestamp>.json    # Archived roaster_data.json per run
 ```
@@ -82,22 +86,57 @@ Async scraper using `httpx` and `BeautifulSoup`. Extracts coffee data using rege
 
 ## coffee_agent.py
 
-LLM-powered scraper supporting multiple providers. More accurate than regex, especially for tasting notes and non-Shopify sites.
+Full report scraper. Defaults to local deterministic extraction (no API key, no LLM, zero tokens); optionally uses an LLM provider for extraction from page text.
 
 ### Usage
 
 ```bash
-# Default (Anthropic Claude)
+# Default: local deterministic extraction (no API key, no tokens)
 python coffee_agent.py
 
-# Google Gemini (free tier)
-python coffee_agent.py --provider gemini
+# Cache control (local provider only)
+python coffee_agent.py --no-cache
+python coffee_agent.py --cache-ttl 6
 
-# Local LLM via Ollama
+# LLM providers
+python coffee_agent.py --provider anthropic
+python coffee_agent.py --provider gemini
 python coffee_agent.py --provider ollama
 ```
 
-Or set `LLM_PROVIDER` in your `.env` file.
+The default is always `local` — `LLM_PROVIDER` in `.env` is deliberately not
+used as the default anymore, so a plain `python coffee_agent.py` can never
+consume API tokens. Pass `--provider` explicitly to use an LLM.
+
+### Local extraction (local_extractor.py)
+
+`extract_roaster_local(name, url, session, cache)` replaces the fetch + LLM
+extraction pair when `--provider local` (the default) is active. It walks a
+tier ladder — the first tier yielding at least one coffee wins, and the tier
+name is recorded in the roaster's `method` field in `roaster_data.json`:
+
+| Tier | Method | How it works |
+|------|--------|--------------|
+| 1a | `shopify_json` | `{base}/products.json` (paginated, raw dicts). One record per size variant; grind-only variants deduped by (price, weight). |
+| 1b | `woocommerce_api` | Public WooCommerce Store API `/wp-json/wc/store/v1/products` (prices arrive in minor units and are divided by `10^currency_minor_unit`). |
+| 1c | `squarespace_json` | Squarespace collection URL + `?format=json` (`items[].structuredContent.variants[]`). |
+| 2 | `jsonld` | Raw HTML pages parsed for `<script type="application/ld+json">` schema.org `Product` objects (tolerates `@graph`, `ItemList`, lists). |
+| 3 | `microdata_og` | `itemtype=schema.org/Product` microdata scopes; OpenGraph `product` meta tags. |
+| 4 | `css_platform` | Platform-specific CSS selectors (WooCommerce `ul.products li.product`, Squarespace `.ProductList-item`) and Wix's embedded `wix-warmup-data` JSON. |
+| 5 | `line_scan` | Last resort: text lines containing a price pattern and a coffee keyword. |
+
+All tiers funnel through `_make_record()`, which applies the shared
+`coffee_parsing` helpers so every record carries the identical 8-key schema
+the report consumes. `build_summary()` generates the per-roaster one-liner
+(count, price-per-100g range, top origins/process/roasts) deterministically.
+
+Shared helpers live in `coffee_parsing.py` (also used by `scrape.py`):
+`parse_price`, `parse_weight`, `compute_price_per_100g`, `guess_origin`,
+`guess_process`, `guess_roast_level`, `extract_tasting_notes`,
+`is_likely_coffee`, `extract_shopify_coffees`.
+
+HTTP GETs in the local path go through `http_cache.py` (`.cache/`, 24h TTL,
+sha256-keyed files) so re-runs are near-instant; disable with `--no-cache`.
 
 ### LLM providers (llm_providers.py)
 
@@ -110,7 +149,7 @@ Or set `LLM_PROVIDER` in your `.env` file.
 **Env vars:**
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `LLM_PROVIDER` | `anthropic` | Default provider when no `--provider` flag given |
+| `LLM_PROVIDER` | — | Legacy; no longer consulted (default is always `local`) |
 | `ANTHROPIC_API_KEY` | — | Required for anthropic provider |
 | `ANTHROPIC_MODEL` | `claude-sonnet-4-20250514` | Anthropic model to use |
 | `GOOGLE_GEMINI_API_KEY` | — | Required for gemini provider |
@@ -265,11 +304,18 @@ Errors are captured at multiple levels and stored in `roaster_data.json`:
         }
       ],
       "summary": "Nylon offers single-origin coffees from...",
-      "error": null
+      "error": null,
+      "method": "shopify_json"
     }
   ]
 }
 ```
+
+Each roaster entry also carries a `method` field recording how it was
+extracted: one of the local tier names (`shopify_json`, `woocommerce_api`,
+`squarespace_json`, `jsonld`, `microdata_og`, `css_platform`, `line_scan`,
+`none`) or `llm` when an LLM provider was used. The report JS ignores it;
+it exists for debugging extraction quality per roaster.
 
 ### Key differences between outputs
 
@@ -279,14 +325,14 @@ Errors are captured at multiple levels and stored in `roaster_data.json`:
 | `roaster` field | On each coffee | Parent object |
 | Summary | One global summary | Per-roaster summaries |
 | Error tracking | Global errors list | Per-roaster error field |
-| Extraction method | Regex heuristics | Claude API |
+| Extraction method | Regex heuristics | Local tier ladder (default) or LLM |
 
 ---
 
 ## Adding a new roaster
 
-1. Add the entry to `sg_roasters.md`
-2. Add to `BOOKMARKS` in both `scrape.py` and `coffee_agent.py`
+1. Add a `{"name": ..., "url": ...}` entry to `roasters.json` (both scrapers load it at startup)
+2. Optionally add it to the human-readable `sg_roasters.md`
 3. The URL should point to the roaster's coffee/beans collection page
-4. Shopify stores work best (auto-detected via `/products.json`)
-5. Non-Shopify stores rely on HTML text extraction — results vary depending on how the site renders products
+4. Shopify stores work best (auto-detected via `/products.json`); WooCommerce and Squarespace stores are also extracted via their public JSON endpoints
+5. Other stores fall back through JSON-LD → microdata → CSS selectors → line scan (or LLM text extraction when using an LLM provider)

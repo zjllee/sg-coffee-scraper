@@ -23,55 +23,16 @@ import requests
 from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 
+from http_cache import HttpCache
 from llm_providers import LLMError, LLMProvider, get_provider
+from local_extractor import extract_roaster_local
 
 load_dotenv()
 
-BOOKMARKS = [
-    {"name": "20grams Coffee Roastery", "url": "https://20gramscoffeeroastery.com/collections/all"},
-    {"name": "Alchemist", "url": "https://alchemist.global/collections/all"},
-    {"name": "Autumn Brews", "url": "https://autumnbrews.coffee/shop-all/"},
-    {"name": "Cata Coffee", "url": "https://catacoffee.com/collections/coffee-beans"},
-    {"name": "Compound Coffee Co.", "url": "https://www.compoundcoffee.com/shop-3?Category=ESPRESSO"},
-    {"name": "Dutch Colony Coffee Co.", "url": "https://www.dutchcolony.sg/collections/coffee-2"},
-    {"name": "Five Oars Coffee Roasters", "url": "https://www.focr.sg/shop/coffeebeans"},
-    {"name": "Flip Coffee Roasters", "url": "https://flipcoffeeroasters.com/collections/beans"},
-    {"name": "Fluid", "url": "https://fluidcollective.co/collections/all"},
-    {"name": "Generation Coffee", "url": "https://www.generationcoffee.sg/collections/coffee-beans"},
-    {"name": "Glyph Supply Co", "url": "https://www.glyphsupply.co/coffee"},
-    {"name": "Homeground", "url": "https://homegroundcoffeeroasters.com/collections/coffees"},
-    {"name": "Kyuukei Coffee", "url": "https://kyuukeicoffee.com/collections/all"},
-    {"name": "LazyBean", "url": "https://lazybean.sg/collections/frontpage"},
-    {"name": "Little Big Coffee Roasters", "url": "https://littlebigcoffee.com/collections/bundle"},
-    {"name": "luli roasts.", "url": "https://luliroasts.com/collections/coffee"},
-    {"name": "Maxi Coffee Bar", "url": "https://maxicoffeebar.com/shop"},
-    {"name": "Narrative Coffee Stand", "url": "https://narrativecoffeestand.com/collections/coffee-beans"},
-    {"name": "Nylon Coffee Roasters", "url": "https://nylon.coffee/collections/coffee"},
-    {"name": "Bearded Bella", "url": "https://beardedbella.com/collections/coffee-store"},
-    {"name": "Paradise Coffee Roasters", "url": "https://paradisecoffeeroasters.sg/collections/all"},
-    {"name": "Parchmen & Co", "url": "https://www.parchmen.co/collections/roasted-coffee-beans"},
-    {"name": "Percolate Coffee & Goods", "url": "https://www.percolate.sg/shop"},
-    {"name": "PPP Coffee", "url": "https://pppcoffee.com/collections/beans"},
-    {"name": "Prodigal Roasters", "url": "https://prodigalroasters.com/collections/all"},
-    {"name": "Roundboy", "url": "https://roundboyroasters.com/collections/coffee-beans"},
-    {"name": "Small Waves Coffee Roasters", "url": "https://smallwaves.coffee/collections/coffee"},
-    {"name": "Smitten Coffee Roasters", "url": "https://www.smittencoffee.com/shop/coffee"},
-    {"name": "State Of Affairs", "url": "https://www.stateofaffairs.sg/coffee/"},
-    {"name": "Tad Coffee", "url": "https://tadcoffee.com/shop/"},
-    {"name": "The Community Coffee", "url": "https://thecommunitycoffee.com/collections/coffee-beans"},
-    {"name": "Tiong Hoe", "url": "https://tionghoe.com/collections/roasted-beans"},
-    {"name": "Zerah Coffee Roasters", "url": "https://zerahcoffeeroasters.com/"},
-    {"name": "Cumulo Coffee", "url": "https://www.cumulocoffee.com/"},
-    {"name": "Common Man Coffee Roasters", "url": "https://commonmancoffeeroasters.com/collections/all-coffee-blends"},
-    {"name": "Bettr Coffee", "url": "https://bettr.coffee/collections/coffee-beans"},
-    {"name": "Tanamera Coffee & Roastery", "url": "https://www.tanameracoffee.com.sg/collections/beans-single-origin"},
-    {"name": "Foreword Coffee", "url": "https://forewordcoffee.com/product-category/coffee-beans/"},
-    {"name": "Fortune Coffee Club", "url": "https://fortunecoffee.club/collections/coffee-1"},
-    {"name": "Quarter Life Coffee", "url": "https://quarterlifecoffee.com/collections/all"},
-    {"name": "Agora Coffee", "url": "https://agoracoffeecs.com/shop"},
-    {"name": "Fables Specialty Coffee", "url": "https://fablescoffee.com/collections/coffee"},
-    {"name": "Brawn & Brains Coffee", "url": "https://www.brawnandbrains.sg/pages/collections-coffee"},
-]
+# Roaster list lives in roasters.json (single source of truth).
+BOOKMARKS = json.loads(
+    (Path(__file__).parent / "roasters.json").read_text(encoding="utf-8")
+)
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -966,23 +927,42 @@ def archive_previous_run():
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Scrape SG coffee roasters using LLM extraction"
+        description="Scrape SG coffee roasters (local deterministic extraction by default, "
+                    "or LLM extraction via --provider)"
     )
     parser.add_argument(
         "--provider",
-        choices=["anthropic", "gemini", "ollama"],
-        default=os.environ.get("LLM_PROVIDER", "anthropic"),
-        help="LLM provider for extraction (default: anthropic, or set LLM_PROVIDER env var)",
+        choices=["local", "anthropic", "gemini", "ollama"],
+        default="local",
+        help="Extraction provider (default: local = deterministic, no API key, no LLM). "
+             "The LLM_PROVIDER env var is intentionally NOT used as the default so a "
+             "plain run can never consume API tokens.",
+    )
+    parser.add_argument(
+        "--no-cache", action="store_true",
+        help="Disable the on-disk HTTP cache (local provider only)",
+    )
+    parser.add_argument(
+        "--cache-ttl", type=float, default=24, metavar="HOURS",
+        help="HTTP cache freshness in hours (default: 24; local provider only)",
     )
     args = parser.parse_args()
 
-    try:
-        provider = get_provider(args.provider)
-    except LLMError as e:
-        print(f"ERROR: {e}")
-        sys.exit(1)
+    if args.provider == "local":
+        provider = None  # no LLM, no key checks, zero token usage
+        print("Using local deterministic extraction (no LLM, no API tokens)")
+    else:
+        try:
+            provider = get_provider(args.provider)
+        except LLMError as e:
+            print(f"ERROR: {e}")
+            sys.exit(1)
+        print(f"Using LLM provider: {args.provider}")
 
-    print(f"Using LLM provider: {args.provider}")
+    cache = None
+    if args.provider == "local" and not args.no_cache:
+        cache = HttpCache(Path(__file__).parent / ".cache",
+                          ttl_seconds=int(args.cache_ttl * 3600))
 
     # Archive previous run before starting new one
     archive_previous_run()
@@ -1000,28 +980,34 @@ def main():
         url = bm["url"]
         print(f"[{i}/{len(BOOKMARKS)}] {name}")
 
-        # Scrape
-        scraped_text, pages = scrape_roaster_pages(url, session)
-        print(f"  Fetched {pages} page(s), {len(scraped_text)} chars")
+        if provider is None:
+            # Local deterministic extraction — no LLM involved
+            coffees, summary, error, method = extract_roaster_local(name, url, session, cache)
+        else:
+            # Scrape
+            scraped_text, pages = scrape_roaster_pages(url, session)
+            print(f"  Fetched {pages} page(s), {len(scraped_text)} chars")
 
-        if not scraped_text or len(scraped_text.strip()) < 50:
-            print(f"  No content retrieved, skipping LLM extraction")
-            results.append({
-                "name": name,
-                "url": url,
-                "coffees": [],
-                "summary": None,
-                "error": "No content could be fetched from the site.",
-            })
-            failed.append(name)
-            continue
+            if not scraped_text or len(scraped_text.strip()) < 50:
+                print(f"  No content retrieved, skipping LLM extraction")
+                results.append({
+                    "name": name,
+                    "url": url,
+                    "coffees": [],
+                    "summary": None,
+                    "error": "No content could be fetched from the site.",
+                    "method": "llm",
+                })
+                failed.append(name)
+                continue
 
-        # Extract via LLM
-        coffees, summary, error = extract_coffees(provider, name, scraped_text)
+            # Extract via LLM
+            coffees, summary, error = extract_coffees(provider, name, scraped_text)
+            method = "llm"
         if not coffees and not error:
             error = "No coffees found on page."
 
-        print(f"  Extracted {len(coffees)} coffees")
+        print(f"  Extracted {len(coffees)} coffees ({method})")
         if summary:
             print(f"  Summary: {summary}")
 
@@ -1031,6 +1017,7 @@ def main():
             "coffees": coffees,
             "summary": summary,
             "error": error,
+            "method": method,
         })
         total_coffees += len(coffees)
 

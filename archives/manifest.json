@@ -1,6 +1,48 @@
 {
   "runs": [
     {
+      "filename": "2026-07-17T15-39-08.json",
+      "scraped_at": "2026-07-17T15:39:08",
+      "coffee_count": 2695,
+      "roaster_count": 43,
+      "provider": "local"
+    },
+    {
+      "filename": "2026-07-17T15-37-33.json",
+      "scraped_at": "2026-07-17T15:37:33",
+      "coffee_count": 2887,
+      "roaster_count": 43,
+      "provider": "local"
+    },
+    {
+      "filename": "2026-07-17T15-35-41.json",
+      "scraped_at": "2026-07-17T15:35:41",
+      "coffee_count": 2997,
+      "roaster_count": 43,
+      "provider": "local"
+    },
+    {
+      "filename": "2026-07-17T15-33-23.json",
+      "scraped_at": "2026-07-17T15:33:23",
+      "coffee_count": 2997,
+      "roaster_count": 43,
+      "provider": "local"
+    },
+    {
+      "filename": "2026-07-17T15-30-28.json",
+      "scraped_at": "2026-07-17T15:30:28",
+      "coffee_count": 2997,
+      "roaster_count": 43,
+      "provider": "local"
+    },
+    {
+      "filename": "2026-04-05T16-42-35.json",
+      "scraped_at": "2026-04-05T16:42:35",
+      "coffee_count": 293,
+      "roaster_count": 43,
+      "provider": "ollama"
+    },
+    {
       "filename": "2026-04-04T20-58-02.json",
       "scraped_at": "2026-04-04T20:58:02",
       "coffee_count": 193,

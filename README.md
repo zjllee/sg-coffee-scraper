@@ -7,15 +7,23 @@ Two scrapers are available:
 | Script | Extraction method | API key needed? | Speed | Accuracy |
 |--------|------------------|-----------------|-------|----------|
 | `scrape.py` | Regex/heuristics | No | Fast (~30s, async) | Good for Shopify sites |
-| `coffee_agent.py` | LLM-powered (multiple providers) | Depends on provider | Varies | Best overall |
+| `coffee_agent.py` | Local deterministic (default) or LLM | No (local) | ~1-2 min (local) | Best overall |
 
-`coffee_agent.py` supports three LLM backends:
+`coffee_agent.py` supports four extraction providers:
 
 | Provider | Cost | Speed | Setup |
 |----------|------|-------|-------|
-| `anthropic` (default) | ~$3-5/run | ~10 min | `ANTHROPIC_API_KEY` in .env |
+| `local` (default) | Free · no key · no LLM | ~1-2 min (instant on cached re-runs) | None |
+| `anthropic` | ~$3-5/run | ~10 min | `ANTHROPIC_API_KEY` in .env |
 | `gemini` | Free (15 RPM) | ~3 min | `GOOGLE_GEMINI_API_KEY` in .env ([get key](https://aistudio.google.com/apikey)) |
-| `ollama` | Free (local) | Varies | Install [Ollama](https://ollama.com), pull a model, run `ollama serve` |
+| `ollama` | Free (local LLM) | Varies | Install [Ollama](https://ollama.com), pull a model, run `ollama serve` |
+
+The `local` provider extracts deterministically with zero token usage: it reads
+platform product APIs (Shopify `products.json`, WooCommerce Store API,
+Squarespace collection JSON), then falls back through JSON-LD structured data,
+microdata/OpenGraph, platform CSS selectors, and finally a text line scan. Each
+roaster's result records which `method` extracted it. Fetched pages are cached
+in `.cache/` for 24h (`--no-cache` / `--cache-ttl HOURS` to control).
 
 ## What it extracts
 
@@ -31,14 +39,14 @@ pip install -r requirements.txt
 
 Requires Python 3.10+.
 
-For `coffee_agent.py`, create a `.env` file:
+For `coffee_agent.py` with an LLM provider (not needed for the default `local` mode), create a `.env` file:
 
 ```bash
 cp .env.example .env
 # edit .env and add your API key(s)
 ```
 
-Set `LLM_PROVIDER` in `.env` to choose your default provider, or use the `--provider` flag at runtime.
+The default provider is always `local` (zero tokens). Use the `--provider` flag at runtime to opt into an LLM; `LLM_PROVIDER` in `.env` is no longer used as the default.
 
 ## Usage
 
@@ -48,31 +56,33 @@ Set `LLM_PROVIDER` in `.env` to choose your default provider, or use the `--prov
 python scrape.py
 ```
 
-Outputs `coffees.json`, `coffees.md`, and `index.html`.
+Outputs `coffees.json` and `index.html`.
 
-### Option 2: LLM-powered scraper (better extraction)
+### Option 2: Full report scraper
 
 ```bash
-# Default provider (Anthropic Claude)
+# Default: local deterministic extraction (no API key, no LLM, no tokens)
 python coffee_agent.py
 
-# Use Google Gemini (free tier)
+# Optional LLM providers
+python coffee_agent.py --provider anthropic
 python coffee_agent.py --provider gemini
-
-# Use a local model via Ollama
 python coffee_agent.py --provider ollama
 ```
 
 Outputs `roaster_data.json`, `coffee_report.html`, and `index.html`.
 
-Uses an LLM to extract coffee data from scraped page content. Produces richer tasting notes and more accurate field extraction, especially for non-Shopify sites. Pre-filters non-coffee products (equipment, merchandise, tea, etc.) before sending to the LLM to reduce cost and avoid truncation.
+The default `local` mode parses structured product data directly (see provider
+table above) — no LLM involved. The LLM providers extract from scraped page
+text instead and can produce richer tasting notes on sites that expose no
+structured data; non-coffee products (equipment, merchandise, tea, etc.) are
+pre-filtered before sending to the LLM to reduce cost and avoid truncation.
 
 ## Output files
 
 | File | Source | Description |
 |------|--------|-------------|
 | `coffees.json` | `scrape.py` | Flat list of all coffees with roaster metadata |
-| `coffees.md` | `scrape.py` | Markdown tables grouped by roaster |
 | `index.html` | `coffee_agent.py` | Interactive HTML report with search, filters, and archive picker |
 | `roaster_data.json` | `coffee_agent.py` | Coffees grouped by roaster, with summaries and error logging |
 | `coffee_report.html` | `coffee_agent.py` | Same as `index.html` |
@@ -80,7 +90,7 @@ Uses an LLM to extract coffee data from scraped page content. Produces richer ta
 
 ## Roasters
 
-The full list of 43 roasters and their URLs is in `sg_roasters.md`. To add a roaster, add an entry to `sg_roasters.md` and the `BOOKMARKS` list in both `scrape.py` and `coffee_agent.py`.
+The canonical list of 43 roasters and their URLs is `roasters.json` — both scrapers load it at startup. To add a roaster, add one `{"name": ..., "url": ...}` entry there (and optionally to the human-readable `sg_roasters.md`).
 
 ## Archives
 
