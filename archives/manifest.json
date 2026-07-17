@@ -1,6 +1,13 @@
 {
   "runs": [
     {
+      "filename": "2026-07-17T15-40-37.json",
+      "scraped_at": "2026-07-17T15:40:37",
+      "coffee_count": 2688,
+      "roaster_count": 43,
+      "provider": "local"
+    },
+    {
       "filename": "2026-07-17T15-39-08.json",
       "scraped_at": "2026-07-17T15:39:08",
       "coffee_count": 2695,
