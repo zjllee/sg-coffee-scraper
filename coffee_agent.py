@@ -23,6 +23,7 @@ import requests
 from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 
+from coffee_parsing import is_coffee_product
 from http_cache import HttpCache
 from llm_providers import LLMError, LLMProvider, get_provider
 from local_extractor import extract_roaster_local
@@ -98,38 +99,20 @@ def fetch_page(url: str, session: requests.Session) -> str | None:
 
 
 def _is_likely_coffee(product: dict) -> bool:
-    """Pre-filter: return True if a Shopify product is likely coffee beans."""
-    title = product.get("title", "").lower()
-    ptype = (product.get("product_type") or "").lower()
+    """Pre-filter for the LLM path: True if a Shopify product is likely coffee.
+
+    Delegates to the shared title-first classifier so both the local and LLM
+    paths agree on what counts as coffee.
+    """
     tags = product.get("tags", [])
-    tags_str = " ".join(tags).lower() if isinstance(tags, list) else str(tags).lower()
-    combined = f"{title} {ptype} {tags_str}"
-
-    # Definite non-coffee product types
-    skip_types = {
-        "merchandise", "accessories", "tea", "teapot", "teaware", "tea blend",
-        "pastry", "bakery", "bakes", "wines", "wine", "gift cards",
-        "education", "service", "birthday candles", "tote bag",
-        "coffee maker", "coffee grinder", "coffee lab tools",
-        "brewing equipment", "home brewer's accessories", "filter paper",
-        "drinking vessel", "composite",
-    }
-    if ptype in skip_types:
-        return False
-
-    # Skip by keywords in title
-    skip_kw = [
-        "grinder", "brewer", "mug", "cup", "tumbler", "filter paper",
-        "dripper", "kettle", "scale", "gift card", "tote", "shirt",
-        "cap", "hat", "sticker", "poster", "candle", "wine", "tea ",
-        "teapot", "pastry", "cake", "cookie", "merch",
-    ]
-    if any(kw in combined for kw in skip_kw):
-        # Unless it also clearly mentions coffee beans
-        if not any(kw in combined for kw in ["coffee bean", "roast", "single origin", "espresso blend"]):
-            return False
-
-    return True
+    tags_str = " ".join(tags) if isinstance(tags, list) else str(tags)
+    body = product.get("body_html", "") or ""
+    return is_coffee_product(
+        product.get("title", ""),
+        f"{tags_str} {body}",
+        product_type=product.get("product_type"),
+        tags=tags_str,
+    )
 
 
 def fetch_shopify_json(base_url: str, session: requests.Session) -> str | None:
@@ -610,46 +593,15 @@ function renderAll() {
   const totalCoffees = roasters.reduce((s, r) => s + (r.coffees || []).length, 0);
   const roastersWithCoffees = roasters.filter(r => r.coffees && r.coffees.length > 0).length;
 
-  // Find best value
-  let bestValue = null;
-  let bestPrice = Infinity;
-  roasters.forEach(r => {
-    (r.coffees || []).forEach(c => {
-      if (c.price_per_100g) {
-        const m = c.price_per_100g.match(/[\\d.]+/);
-        if (m) {
-          const val = parseFloat(m[0]);
-          if (val > 0 && val < bestPrice) {
-            bestPrice = val;
-            bestValue = { roaster: r.name, coffee: c.name, per100g: c.price_per_100g };
-          }
-        }
-      }
-    });
-  });
-
   // Stats
   document.getElementById('stats').innerHTML =
     '<div class="stat"><div class="num">' + totalCoffees + '</div><div class="lbl">Coffees</div></div>' +
     '<div class="stat"><div class="num">' + roastersWithCoffees + '</div><div class="lbl">Roasters</div></div>' +
     '<div class="stat"><div class="num">' + roasters.length + '</div><div class="lbl">Attempted</div></div>';
 
-  // Best value
-  const bvContainer = document.getElementById('best-value-container');
-  if (bestValue) {
-    bvContainer.innerHTML =
-      '<div class="highlight-card">' +
-      '<div class="highlight-label">Best Value</div>' +
-      '<div class="highlight-name">' + esc(bestValue.coffee) + '</div>' +
-      '<div class="highlight-detail">' + esc(bestValue.roaster) + ' &mdash; ' + esc(bestValue.per100g) + '/100g</div>' +
-      '</div>';
-  } else {
-    bvContainer.innerHTML = '';
-  }
-
-  // Roaster cards
+  // Roaster cards (best-value highlight is applied by applyFilters, below)
   const container = document.getElementById('roasters');
-  container.innerHTML = roasters.map((r, i) => renderRoasterCard(r, i, bestValue)).join('');
+  container.innerHTML = roasters.map((r, i) => renderRoasterCard(r, i)).join('');
 
   // Header
   const provider = data.provider || 'Claude API';
@@ -664,7 +616,7 @@ function renderAll() {
   applyFilters();
 }
 
-function renderRoasterCard(r, index, bestValue) {
+function renderRoasterCard(r, index) {
   const coffees = r.coffees || [];
   const error = r.error;
   const name = r.name;
@@ -684,11 +636,8 @@ function renderRoasterCard(r, index, bestValue) {
     : '';
 
   const rows = coffees.map(c => {
-    const isBest = bestValue && bestValue.roaster === name && bestValue.coffee === c.name;
-    const rowClass = isBest ? ' class="best-value"' : '';
-    const bestTag = isBest ? ' <span class="best-tag">BEST VALUE</span>' : '';
-    return '<tr' + rowClass + '>' +
-      '<td>' + esc(c.name) + bestTag + '</td>' +
+    return '<tr>' +
+      '<td>' + esc(c.name) + '</td>' +
       '<td>' + esc(c.origin || '-') + '</td>' +
       '<td>' + esc(c.process || '-') + '</td>' +
       '<td>' + esc(c.roast_level || '-') + '</td>' +
@@ -855,6 +804,55 @@ function applyFilters() {
     [...visibleRows, ...hiddenRows].forEach(r => tbody.appendChild(r));
     card.style.display = (visibleCount === 0 && q) ? 'none' : '';
   });
+
+  updateBestValue();
+}
+
+// Recompute the Best Value box + row tag over whatever is currently visible
+// (respects the roaster, search and weight filters). Reads the rendered DOM
+// directly, so it needs no mapping back to the source data.
+function updateBestValue() {
+  document.querySelectorAll('tr.best-value').forEach(r => r.classList.remove('best-value'));
+  document.querySelectorAll('span.best-tag').forEach(s => s.remove());
+
+  let best = null;
+  let bestVal = Infinity;
+  document.querySelectorAll('.roaster-card').forEach(card => {
+    if (card.style.display === 'none') return;
+    const h2 = card.querySelector('h2');
+    const roaster = (h2 && h2.childNodes[0]) ? h2.childNodes[0].textContent.trim() : '';
+    const tbody = card.querySelector('tbody');
+    if (!tbody) return;
+    Array.from(tbody.rows).forEach(row => {
+      if (row.classList.contains('hidden-row')) return;
+      const per = parsePricePer100g(row.cells[7] ? row.cells[7].textContent : '');
+      if (per > 0 && per < bestVal) {
+        bestVal = per;
+        best = {
+          row: row,
+          roaster: roaster,
+          coffee: row.cells[0] ? row.cells[0].textContent.trim() : '',
+          per100g: row.cells[7] ? row.cells[7].textContent.trim() : ''
+        };
+      }
+    });
+  });
+
+  const bv = document.getElementById('best-value-container');
+  if (best) {
+    best.row.classList.add('best-value');
+    if (best.row.cells[0]) {
+      best.row.cells[0].insertAdjacentHTML('beforeend', ' <span class="best-tag">BEST VALUE</span>');
+    }
+    bv.innerHTML =
+      '<div class="highlight-card">' +
+      '<div class="highlight-label">Best Value</div>' +
+      '<div class="highlight-name">' + esc(best.coffee) + '</div>' +
+      '<div class="highlight-detail">' + esc(best.roaster) + ' &mdash; ' + esc(best.per100g) + '/100g</div>' +
+      '</div>';
+  } else {
+    bv.innerHTML = '';
+  }
 }
 
 // ── Init ──
@@ -946,6 +944,11 @@ def main():
         "--cache-ttl", type=float, default=24, metavar="HOURS",
         help="HTTP cache freshness in hours (default: 24; local provider only)",
     )
+    parser.add_argument(
+        "--keep-formats", action="store_true",
+        help="Also keep drip bags, capsules and instant coffee as products "
+             "(local provider only). Default: strict — whole-bean/ground only.",
+    )
     args = parser.parse_args()
 
     if args.provider == "local":
@@ -982,7 +985,8 @@ def main():
 
         if provider is None:
             # Local deterministic extraction — no LLM involved
-            coffees, summary, error, method = extract_roaster_local(name, url, session, cache)
+            coffees, summary, error, method = extract_roaster_local(
+                name, url, session, cache, strict_beans=not args.keep_formats)
         else:
             # Scrape
             scraped_text, pages = scrape_roaster_pages(url, session)

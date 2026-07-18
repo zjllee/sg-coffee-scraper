@@ -75,8 +75,23 @@ Outputs `roaster_data.json`, `coffee_report.html`, and `index.html`.
 The default `local` mode parses structured product data directly (see provider
 table above) — no LLM involved. The LLM providers extract from scraped page
 text instead and can produce richer tasting notes on sites that expose no
-structured data; non-coffee products (equipment, merchandise, tea, etc.) are
-pre-filtered before sending to the LLM to reduce cost and avoid truncation.
+structured data.
+
+**Coffee-bean filtering.** Every extraction path runs each product through a
+shared title-first classifier (`is_coffee_product` in `coffee_parsing.py`) so
+the report holds roasted coffee only. It drops equipment, resold gear brands,
+merch, gift cards, subscriptions, classes, ready-to-drink / bottled drinks,
+alt-milks, chocolate & tea, and — by default (strict "beans only") — drip bags,
+capsules, pods and instant coffee. Flavour words that double as tasting notes
+(e.g. "Milk Chocolate") are kept when the title also names an origin. To also
+keep drip bags / capsules / instant coffee:
+
+```bash
+python coffee_agent.py --keep-formats
+```
+
+The Best Value card in the report recomputes over whatever is currently visible,
+so it reflects the roaster, search and weight filters together.
 
 ## Output files
 

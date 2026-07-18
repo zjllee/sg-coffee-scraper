@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from coffee_parsing import (  # noqa: E402
     compute_price_per_100g,
     extract_shopify_coffees,
+    is_coffee_product,
     parse_price,
     parse_weight,
 )
@@ -115,6 +116,63 @@ class TestShopifyExtraction(unittest.TestCase):
                    "tags": [], "body_html": "A steel burr grinder",
                    "variants": [{"title": "Default", "price": "80.00", "grams": 500}]}
         self.assertEqual(extract_shopify_coffees([grinder]), [])
+
+
+class TestIsCoffeeProduct(unittest.TestCase):
+    KEEP = [
+        ("Ethiopia Yirgacheffe", {"product_type": "Coffee"}),
+        ("Kenya AA Nyeri", {}),                       # origin only
+        ("House Blend", {}),                          # weak keyword
+        ("Classic Espresso Blend", {}),               # 'class' must not fire
+        ("Decaf Blend", {}),
+        ("Colombia - Milk Chocolate, Caramel", {}),   # soft word rescued by origin
+        ("Mocha Java", {}),                           # soft 'mocha' rescued by Java
+        ("Brazil Ipanema White Wine Gold", {}),       # 'wine' = fermentation, kept
+        ("Ethiopia Guji", {"tags": "grinder recommended"}),  # strong beats noisy tag
+        ("Guji Natural Whole Bean", {}),
+    ]
+    DROP = [
+        ("Hand Grinder", {"product_type": "equipment"}),
+        ("Roasting Masterclass", {}),
+        ("Public Cupping Series", {}),
+        ("Equilibrium Drip Bag", {}),
+        ("Aladdin Espresso Capsules", {"product_type": "Coffee"}),
+        ("Supernova Pods - Ethiopia", {}),
+        ("Dark Matter Soluble", {"product_type": "Coffee"}),
+        ("Cold Brew Black - Various", {"product_type": "Coffee"}),
+        ("Hot Chocolate", {}),
+        ("Green Tea Lychee", {}),
+        ("Oatside Oat Milk - Barista Blend", {"product_type": "Coffee"}),
+        ("MILKLAB Oat 1L", {"product_type": "Coffee"}),   # liquid volume
+        ("CAFEC Abaca Filter Paper", {}),
+        ("Ceado Hoop", {"tags": "Accessories"}),          # category-tag reject
+        ("Timemore Chestnut X", {}),                       # gear brand
+        ("Long Black", {}),                                # cafe drink
+        ("Freeze Dried Instant Coffee", {}),
+        ("FILTER COFFEE SUBSCRIPTION", {}),
+        ("CMCR x Cruddy CSNC Housewarming Shirts", {}),
+    ]
+
+    def test_keep(self):
+        for title, kw in self.KEEP:
+            with self.subTest(title=title):
+                self.assertTrue(is_coffee_product(title, **kw), title)
+
+    def test_drop(self):
+        for title, kw in self.DROP:
+            with self.subTest(title=title):
+                self.assertFalse(is_coffee_product(title, **kw), title)
+
+    def test_keep_formats_readmits_drip_and_capsules(self):
+        # Non-bean formats return with keep_formats when a coffee signal exists.
+        self.assertFalse(is_coffee_product("Ethiopia Specialty Coffee Drip Bag"))
+        self.assertTrue(is_coffee_product("Ethiopia Specialty Coffee Drip Bag",
+                                          strict_beans=False))
+        self.assertTrue(is_coffee_product("Lumos Capsule", "single origin coffee",
+                                          strict_beans=False))
+        # RTD / equipment stay out even with keep_formats.
+        self.assertFalse(is_coffee_product("Bottled Brews", "cold brew coffee",
+                                           strict_beans=False))
 
 
 class TestJsonLdTier(unittest.TestCase):

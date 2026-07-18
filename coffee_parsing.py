@@ -135,65 +135,201 @@ def extract_tasting_notes(text: str) -> str | None:
     return None
 
 
-def is_likely_coffee(product: dict) -> bool:
-    """Pre-filter: return True if a Shopify product is likely coffee beans."""
-    title = product.get("title", "").lower()
-    ptype = (product.get("product_type") or "").lower()
-    tags = product.get("tags", [])
-    tags_str = " ".join(tags).lower() if isinstance(tags, list) else str(tags).lower()
-    combined = f"{title} {ptype} {tags_str}"
+# ---------------------------------------------------------------------------
+# Coffee-vs-non-coffee classification
+#
+# One classifier (`is_coffee_product`) is used by every extraction tier — the
+# Shopify path and all local HTML tiers. Goal: keep only roasted coffee sold
+# as whole bean or ground; drop equipment, merch, gift cards, subscriptions,
+# classes, ready-to-drink drinks, and — unless keep_formats — drip bags /
+# capsules / instant coffee.
+#
+# The decision is TITLE-FIRST. Descriptions of real beans legitimately mention
+# "grinder", "brew", "milk chocolate" (a tasting note), so judging on the body
+# text drops good beans. Two exclusion tiers make this safe:
+#   * HARD excludes never appear in a genuine bean title (grinder, mug,
+#     subscription, drip bag, bottled…) → reject outright.
+#   * SOFT excludes are common tasting-note / flavour words that are ALSO
+#     standalone products (chocolate, tea, milk…) → reject only when the title
+#     carries no coffee signal of its own, so "Colombia — Milk Chocolate,
+#     Caramel" survives but "Hot Chocolate" does not.
+# Exclusions are matched on whole words (\bclass\b must not fire on "Classic").
+# ---------------------------------------------------------------------------
 
-    # Definite non-coffee product types
-    skip_types = {
-        "merchandise", "accessories", "tea", "teapot", "teaware", "tea blend",
-        "pastry", "bakery", "bakes", "wines", "wine", "gift cards",
-        "education", "service", "birthday candles", "tote bag",
-        "coffee maker", "coffee grinder", "coffee lab tools",
-        "brewing equipment", "home brewer's accessories", "filter paper",
-        "drinking vessel", "composite",
-    }
-    if ptype in skip_types:
+# Never a coffee bean, whatever else the title says.
+HARD_EXCLUDE_KEYWORDS = [
+    # brewing equipment & tools
+    "grinder", "brewer", "dripper", "kettle", "scale", "tamper",
+    "portafilter", "carafe", "decanter", "server", "pitcher", "jug",
+    "funnel", "spoon", "tumbler", "mug", "flask", "aeropress", "chemex",
+    "moka pot", "french press", "filter paper", "paper filter", "filters",
+    "brew kit", "brewing kit", "starter kit", "gift set", "gift box",
+    "gift bundle", "thermometer", "distributor", "wdt", "knock box",
+    "drip tray", "cupping bowl", "cupping spoon", "camp cup", "sip cup",
+    "tasting cup", "measuring cup", "milk jug", "milk pitcher",
+    "shaker", "container", "canister", "multiboiler", "tamping",
+    "packing mat", "replacement parts", "brew bags", "refractometer",
+    "vacuum storage", "storage canister", "orea", "3d printed", "rsvp",
+    # espresso-machine / grinder / gear brands that roasters resell (these are
+    # model-named appliances with no generic keyword, e.g. "Breville Bambino",
+    # "Ceado Hoop", "Timemore Chestnut X", "notNeutral Vero Cortado" cups)
+    "breville", "ceado", "eureka", "astoria", "porlex", "difluid",
+    "notneutral", "timemore", "hario", "comandante", "1zpresso", "kinu",
+    "acaia", "wacaco", "mazzer", "niche", "la marzocco", "rocket espresso",
+    "gaggia", "rancilio", "kruve", "varia", "brewista", "flair", "lelit",
+    "df64", "kingrinder", "loveramics", "kalita", "moccamaster", "fellow",
+    "de'longhi", "delonghi", "mhw", "conti", "markibar", "descaling",
+    "descaler", "cleaning tablet", "brush", "basket 58mm", "towel",
+    # services / demos / non-coffee drinks-that-are-tea
+    "book a demo", "earl grey", "oolong", "pu'er", "puer", "tieguanyin",
+    "da hong pao", "tinned",
+    # merch / apparel / other goods
+    "t-shirt", "tshirt", "tee shirt", "shirt", "tee", "cotton tee", "cotton",
+    "sweatshirt", "crewneck", "hoodie", "long sleeve", "tote", "beanie",
+    "sticker", "poster", "notebook", "keychain", "enamel pin", "badge",
+    "candle", "tape", "apparel", "merch", "packaging", "socks", "magazine",
+    "resealable", "coffee bag", "kraft bag", "empty bag", "bowl",
+    # prepared food
+    "grain bowl", "teriyaki", "tofu", "sandwich", "salad",
+    # alt-milk / dairy grocery (never beans; "milk" alone stays a soft word
+    # so tasting notes like "Milk Chocolate" survive)
+    "oat milk", "almond milk", "soy milk", "condensed milk", "milk powder",
+    # services / non-products
+    "gift card", "giftcard", "e-gift", "voucher", "subscription",
+    "masterclass", "workshop", "class", "course", "cupping", "ticket",
+    "event", "rental", "donation",
+    # ready-to-drink / bottled beverages & non-coffee drinks
+    "bottled", "canned", "ready to drink", "ready-to-drink", "beverage",
+    "chilled", "hojicha", "chai", "masala",
+]
+
+# Beans are sold by weight (g/kg); a liquid volume in the title means milk,
+# syrup or a bottled drink, never whole beans.
+_LIQUID_VOL_RE = re.compile(r"\b\d+\s?(?:ml|l)\b", re.I)
+
+# Excluded only in strict-beans mode (kept when keep_formats=True).
+NON_BEAN_FORMAT_KEYWORDS = [
+    "drip bag", "drip bags", "drip pack", "drip coffee bag", "capsule",
+    "pod", "coffee pod", "nespresso", "sachet", "instant", "soluble",
+    "freeze dried", "freeze-dried", "steeped", "steep bag",
+]
+
+# Flavour / beverage words that double as standalone products. These drop a
+# product only when the title has no coffee signal (see is_coffee_product).
+SOFT_EXCLUDE_KEYWORDS = [
+    "chocolate", "cocoa", "matcha", "tea", "milk", "honey", "syrup",
+    "cookie", "biscuit", "cake", "pastry", "granola", "cold brew",
+    "iced", "latte", "mocha", "cappuccino", "americano", "flat white",
+    # prepared cafe drinks (a real origin in the title still rescues these)
+    "long black", "macchiato", "cortado", "piccolo", "babycino", "affogato",
+    "cascara", "craft cola",
+]
+
+# Shopify product_type signals.
+COFFEE_PRODUCT_TYPES = {
+    "coffee", "coffees", "coffee beans", "beans", "whole bean",
+    "whole beans", "roasted coffee", "single origin", "single-origin",
+    "espresso", "filter coffee",
+}
+# Category / product_type words that unambiguously mark a non-coffee product.
+# Matched as substrings against product_type and category tags, so every entry
+# must be safe from firing on a real coffee's category (e.g. no bare "gift"
+# which would hit a giftable coffee, no "class" which hits "classic").
+NON_COFFEE_MARKERS = (
+    "accessor", "equipment", "merchandise", "apparel", "giftcard",
+    "gift card", "teaware", "brew gear", "education", "service", "wine",
+    "pastry", "bakery", "bakes", "hardware", "vessel", "machine", "grinder",
+    "glassware", "tableware", "cleaning", "magazine", "seafood", "snack",
+    "homeware", "furniture", "stationery", "refractomet",
+)
+
+# Strong = enough to keep a product even past a soft-exclude word.
+STRONG_COFFEE_KEYWORDS = [
+    "beans", "single origin", "single-origin", "whole bean", "decaf",
+    "geisha", "gesha", "arabica", "robusta",
+]
+# Weak = keep only when no soft-exclude word is present.
+WEAK_COFFEE_KEYWORDS = ["coffee", "roast", "blend", "espresso"]
+
+
+def _compile_wordset(keywords) -> re.Pattern:
+    """Whole-word alternation regex so short tokens don't match inside words
+    ('class' must not fire on 'Classic') while still catching plurals
+    ('capsule' -> 'Capsules', 'workshop' -> 'Workshops', 'class' -> 'Classes')."""
+    return re.compile(
+        "|".join(r"\b" + re.escape(k) + r"(?:es|s)?\b" for k in keywords), re.I)
+
+
+_HARD_RE = _compile_wordset(HARD_EXCLUDE_KEYWORDS)
+_FORMAT_RE = _compile_wordset(NON_BEAN_FORMAT_KEYWORDS)
+_SOFT_RE = _compile_wordset(SOFT_EXCLUDE_KEYWORDS)
+
+
+def is_coffee_product(title: str, context: str = "", *, product_type=None,
+                      tags="", strict_beans: bool = True) -> bool:
+    """Return True if a product is roasted coffee (whole bean / ground).
+
+    Title-first classification; see the module comment above for the hard vs
+    soft exclusion model. `context` (description/tags) only ever rescues a
+    signal-less title, never overrides an exclusion.
+    """
+    t = (title or "").lower().strip()
+    if not t:
         return False
 
-    # Skip by keywords in title
-    skip_kw = [
-        "grinder", "brewer", "mug", "cup", "tumbler", "filter paper",
-        "dripper", "kettle", "scale", "gift card", "tote", "shirt",
-        "cap", "hat", "sticker", "poster", "candle", "wine", "tea ",
-        "teapot", "pastry", "cake", "cookie", "merch",
-    ]
-    if any(kw in combined for kw in skip_kw):
-        # Unless it also clearly mentions coffee beans
-        if not any(kw in combined for kw in ["coffee bean", "roast", "single origin", "espresso blend"]):
-            return False
+    # 1. Hard exclusions — outright reject.
+    if _HARD_RE.search(t) or _LIQUID_VOL_RE.search(t):
+        return False
+    if strict_beans and _FORMAT_RE.search(t):
+        return False
 
-    return True
+    # 2. Signals. A real origin (or explicit bean term) is STRONG; "blend" is
+    #    only weak — it must not rescue a soft-exclude, or an oat-milk / matcha
+    #    "Barista Blend" would sail through. guess_origin returns "Blend" for any
+    #    blend, so exclude that value from the strong test.
+    origin = guess_origin(title)
+    has_strong = _has_kw(t, STRONG_COFFEE_KEYWORDS) or (bool(origin) and origin != "Blend")
+    has_weak = _has_kw(t, WEAK_COFFEE_KEYWORDS)
+
+    # 3. Soft exclusions — a flavour/drink word needs a strong bean signal to
+    #    survive ("Colombia Milk Chocolate" via its origin; "Hot Chocolate" /
+    #    "Cold Brew Black" do not).
+    if _SOFT_RE.search(t):
+        return bool(has_strong)
+
+    # 4. A strong title signal (real origin / bean term) is trusted outright,
+    #    even over a noisy category tag ("Ethiopia Guji" tagged "grinder").
+    if has_strong:
+        return True
+
+    # 5. No strong signal: a non-coffee product_type or category tag rejects.
+    #    This catches resold gear, teas and food shelved under a non-coffee
+    #    category with no keyword in the title ("Ceado Hoop", "De'Longhi ...").
+    ptype = (product_type or "").lower().strip()
+    tag_text = tags.lower() if isinstance(tags, str) else " ".join(tags).lower()
+    if any(m in ptype for m in NON_COFFEE_MARKERS):
+        return False
+    if tag_text and any(m in tag_text for m in NON_COFFEE_MARKERS):
+        return False
+
+    # 6. Positive product_type (e.g. Shopify "Coffee"), then a weak title keyword.
+    if ptype in COFFEE_PRODUCT_TYPES:
+        return True
+    if has_weak:
+        return True
+
+    # 7. Nothing in the title — let the description/tags rescue it.
+    hay = f"{(context or '').lower()} {tag_text}"
+    return _has_kw(hay, STRONG_COFFEE_KEYWORDS + WEAK_COFFEE_KEYWORDS)
 
 
-# Keyword sets used to decide whether a Shopify product is a coffee listing.
-COFFEE_KEYWORDS = ["coffee", "bean", "roast", "espresso", "filter", "blend",
-                   "single origin", "decaf", "drip", "pour over"]
-SKIP_KEYWORDS = ["grinder", "brewer", "mug", "cup", "tumbler", "filter paper",
-                 "dripper", "kettle", "scale", "subscription", "gift card",
-                 "merchandise", "merch", "tote", "shirt", "cap", "hat",
-                 "sticker", "poster"]
-# Titles containing these are never coffee, even if they also mention
-# coffee/roast (e.g. "Resealable Coffee Bag", "RoundboyRoasters Tape").
-HARD_SKIP_KEYWORDS = ["gift card", "giftcard", "voucher", "tape", "sticker",
-                      "tote", "resealable", "t-shirt", "tshirt", "tumbler",
-                      "mug", "apparel", "merch", "packaging",
-                      "oat milk", "tamper", "portafilter", "carafe", "server",
-                      "decanter", "kettle", "grinder", "dripper", "brewer",
-                      "bowl"]
-
-
-def is_hard_skip_title(title: str) -> bool:
-    lower = title.lower()
-    return any(kw in lower for kw in HARD_SKIP_KEYWORDS)
+def _has_kw(text: str, keywords) -> bool:
+    return any(kw in text for kw in keywords)
 
 
 def extract_shopify_coffees(products: list[dict], *, per_variant: bool = True,
-                            skip_unavailable: bool = False) -> list[dict]:
+                            skip_unavailable: bool = False,
+                            strict_beans: bool = True) -> list[dict]:
     """
     Extract coffee records from raw Shopify /products.json product dicts.
 
@@ -210,22 +346,11 @@ def extract_shopify_coffees(products: list[dict], *, per_variant: bool = True,
         product_type = prod.get("product_type", "").lower()
         tags = " ".join(prod.get("tags", [])).lower() if isinstance(prod.get("tags"), list) else str(prod.get("tags", "")).lower()
         body = prod.get("body_html", "") or ""
-        full_text = f"{title} {product_type} {tags} {body}".lower()
 
-        # Skip non-coffee products
-        if is_hard_skip_title(title):
-            continue
-        if any(kw in full_text for kw in SKIP_KEYWORDS):
-            if not any(kw in full_text for kw in COFFEE_KEYWORDS):
-                continue
-
-        # Must have some coffee indicator
-        is_coffee = (
-            any(kw in full_text for kw in COFFEE_KEYWORDS)
-            or product_type in ["coffee", "beans", "coffee beans"]
-            or not product_type  # if no type, might still be coffee on a coffee-only store
-        )
-        if not is_coffee:
+        # Single shared coffee gate (title-first; uses product_type + tags).
+        if not is_coffee_product(title, f"{tags} {body}",
+                                 product_type=product_type, tags=tags,
+                                 strict_beans=strict_beans):
             continue
 
         # Clean body HTML for text extraction

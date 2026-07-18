@@ -98,6 +98,9 @@ python coffee_agent.py
 python coffee_agent.py --no-cache
 python coffee_agent.py --cache-ttl 6
 
+# Also keep drip bags / capsules / instant coffee (default is beans-only)
+python coffee_agent.py --keep-formats
+
 # LLM providers
 python coffee_agent.py --provider anthropic
 python coffee_agent.py --provider gemini
@@ -130,10 +133,32 @@ All tiers funnel through `_make_record()`, which applies the shared
 the report consumes. `build_summary()` generates the per-roaster one-liner
 (count, price-per-100g range, top origins/process/roasts) deterministically.
 
+**Coffee-bean gate.** `_make_record()` (and the Shopify path's
+`extract_shopify_coffees()`) reject non-coffee products up front via
+`is_coffee_product(title, context, *, product_type, tags, strict_beans)` — the
+single classifier for every path. It is **title-first**:
+
+1. *Hard excludes* (title): equipment, resold gear brands (Breville, Ceado,
+   Timemore, De'Longhi…), merch, gift cards, subscriptions, classes, RTD /
+   bottled drinks, alt-milks, plus a liquid-volume rule (`\d+ml|l` → a drink,
+   never beans). In strict mode also drip bags / capsules / pods / instant /
+   soluble (the `--keep-formats` flag skips this rung).
+2. *Signals*: a real origin (via `guess_origin`, excluding its "Blend" value) or
+   an explicit bean term (`beans`, `single origin`, `decaf`, `geisha`…) is
+   **strong**; `coffee`/`roast`/`blend`/`espresso` are **weak**.
+3. *Soft excludes* (chocolate, tea, milk, cold brew, latte…) drop a product
+   only when it has no strong signal — so "Colombia Milk Chocolate" survives via
+   its origin but "Hot Chocolate" does not.
+4. A strong signal is trusted outright (even over a noisy tag).
+5. Otherwise a non-coffee `product_type` or category tag (`Accessories`,
+   `Machines`, `Tea`…) rejects — catching brand-named gear with no keyword.
+6. A positive `product_type` ("Coffee") or a weak keyword keeps it; else the
+   description/tags get one last chance.
+
 Shared helpers live in `coffee_parsing.py` (also used by `scrape.py`):
 `parse_price`, `parse_weight`, `compute_price_per_100g`, `guess_origin`,
 `guess_process`, `guess_roast_level`, `extract_tasting_notes`,
-`is_likely_coffee`, `extract_shopify_coffees`.
+`is_coffee_product`, `extract_shopify_coffees`.
 
 HTTP GETs in the local path go through `http_cache.py` (`.cache/`, 24h TTL,
 sha256-keyed files) so re-runs are near-instant; disable with `--no-cache`.
@@ -198,7 +223,7 @@ python -m http.server 8000
 | `get_base_url(url)` | Extracts `scheme://host` from a full URL. |
 | `fetch_page(url, session)` | Fetches a single URL, strips scripts/styles, returns cleaned text. Returns `None` on any HTTP error. |
 | `fetch_shopify_json(base_url, session)` | Fetches Shopify `/products.json`, pre-filters with `_is_likely_coffee()`, caps at 30 products, formats as text via `_format_shopify_products()`. Returns `None` if not Shopify. |
-| `_is_likely_coffee(product)` | Pre-filter for Shopify products. Rejects known non-coffee product types (merchandise, tea, wine, pastry, equipment, etc.) and title keywords (grinder, mug, tote, etc.). Keeps items that mention coffee beans even if they match a skip keyword. |
+| `_is_likely_coffee(product)` | Pre-filter for Shopify products on the LLM path. Delegates to the shared `is_coffee_product()` classifier (see `coffee_parsing.py`) so the LLM and local paths agree on what counts as coffee. |
 | `_format_shopify_products(products)` | Converts Shopify product dicts into a plain-text format suitable for Claude. Includes title, type, tags, description (truncated to 300 chars), and all variant prices/weights. |
 | `scrape_roaster_pages(url, session)` | Main fetch function. Tries Shopify JSON first (capped at 30K chars), falls back to HTML with pagination (up to 5 pages). Returns `(text, pages_fetched)`. |
 
@@ -218,7 +243,7 @@ The extraction prompt instructs the LLM to:
 
 | Function | Description |
 |----------|-------------|
-| `generate_report(data, provider_name)` | Generates `coffee_report.html` as a dynamic JS-driven page. Embeds current data inline (file:// compatible) with client-side rendering of stats, best-value card, roaster tables, and all filters (search, weight, sort, roaster dropdown). Includes archive picker for browsing previous runs. |
+| `generate_report(data, provider_name)` | Generates `coffee_report.html` as a dynamic JS-driven page. Embeds current data inline (file:// compatible) with client-side rendering of stats, best-value card, roaster tables, and all filters (search, weight, sort, roaster dropdown). Includes archive picker for browsing previous runs. The **Best Value** card (`updateBestValue()`) recomputes from the currently-visible rows on every filter change, so it reflects the active roaster + search + weight selection rather than a fixed global minimum. |
 
 #### Archive
 

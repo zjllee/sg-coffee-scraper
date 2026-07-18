@@ -24,14 +24,12 @@ import re
 from bs4 import BeautifulSoup
 
 from coffee_parsing import (
-    COFFEE_KEYWORDS,
-    SKIP_KEYWORDS,
     extract_shopify_coffees,
     extract_tasting_notes,
     guess_origin,
     guess_process,
     guess_roast_level,
-    is_hard_skip_title,
+    is_coffee_product,
     parse_price,
     parse_weight,
     sanitize_price_fields,
@@ -56,20 +54,20 @@ def _get_base_url(url: str) -> str:
     return f"{parsed.scheme}://{parsed.netloc}"
 
 
-def _looks_like_coffee_text(text: str) -> bool:
-    """Keyword check for non-Shopify tiers where only free text is available."""
-    lower = text.lower()
-    if any(kw in lower for kw in SKIP_KEYWORDS):
-        if not any(kw in lower for kw in COFFEE_KEYWORDS):
-            return False
-        return True
-    return any(kw in lower for kw in COFFEE_KEYWORDS)
+def _make_record(name: str, price_raw, weight_raw, context_text: str, *,
+                 product_type=None, tags="", strict_beans: bool = True
+                 ) -> dict | None:
+    """Normalize one product into the 8-key report schema.
 
-
-def _make_record(name: str, price_raw, weight_raw, context_text: str) -> dict | None:
-    """Normalize one product into the 8-key report schema."""
+    This is the single coffee gate for every non-Shopify tier: a product that
+    is not roasted coffee (per is_coffee_product) is dropped here, so tiers
+    just build a record and discard None.
+    """
     name = (name or "").strip()
-    if not name or is_hard_skip_title(name):
+    if not name:
+        return None
+    if not is_coffee_product(name, context_text, product_type=product_type,
+                             tags=tags, strict_beans=strict_beans):
         return None
     price = parse_price(str(price_raw)) if price_raw not in (None, "") else None
     weight = parse_weight(str(weight_raw)) if weight_raw else None
@@ -142,16 +140,17 @@ def fetch_shopify_products(base_url: str, session, cache=None) -> list[dict]:
     return products
 
 
-def _tier_shopify(name, url, session, cache) -> list[dict]:
+def _tier_shopify(name, url, session, cache, strict_beans=True) -> list[dict]:
     products = fetch_shopify_products(_get_base_url(url), session, cache)
     if not products:
         return []
-    return extract_shopify_coffees(products, per_variant=True)
+    return extract_shopify_coffees(products, per_variant=True,
+                                   strict_beans=strict_beans)
 
 
 # ---------- Tier 1b: WooCommerce Store API ----------
 
-def _tier_woocommerce(name, url, session, cache) -> list[dict]:
+def _tier_woocommerce(name, url, session, cache, strict_beans=True) -> list[dict]:
     base = _get_base_url(url)
     for endpoint in ("/wp-json/wc/store/v1/products", "/wp-json/wc/store/products"):
         body = cached_get(session, f"{base}{endpoint}?per_page=100", cache, HEADERS, TIMEOUT)
@@ -169,15 +168,16 @@ def _tier_woocommerce(name, url, session, cache) -> list[dict]:
                 title = item.get("name", "")
                 desc_html = f"{item.get('short_description', '')} {item.get('description', '')}"
                 desc = BeautifulSoup(desc_html, "lxml").get_text(" ", strip=True)
-                if not _looks_like_coffee_text(f"{title} {desc}"):
-                    continue
+                cats = " ".join(c.get("name", "") for c in (item.get("categories") or [])
+                                if isinstance(c, dict))
                 prices = item.get("prices") or {}
                 minor_unit = int(prices.get("currency_minor_unit", 2))
                 raw = prices.get("price")
                 price = None
                 if raw not in (None, ""):
                     price = f"${int(raw) / (10 ** minor_unit):.2f}"
-                rec = _make_record(title, price, None, desc)
+                rec = _make_record(title, price, None, desc, tags=cats,
+                                   strict_beans=strict_beans)
                 if rec:
                     coffees.append(rec)
             except Exception:
@@ -202,7 +202,7 @@ def _squarespace_variant_price(variant: dict) -> str | None:
     return None
 
 
-def _tier_squarespace(name, url, session, cache) -> list[dict]:
+def _tier_squarespace(name, url, session, cache, strict_beans=True) -> list[dict]:
     sep = "&" if "?" in url else "?"
     body = cached_get(session, f"{url}{sep}format=json", cache, HEADERS, TIMEOUT)
     if body is None:
@@ -219,8 +219,7 @@ def _tier_squarespace(name, url, session, cache) -> list[dict]:
             excerpt = BeautifulSoup(item.get("excerpt", "") or "", "lxml").get_text(" ", strip=True)
             body_text = BeautifulSoup(item.get("body", "") or "", "lxml").get_text(" ", strip=True)
             context = f"{excerpt} {body_text}"[:2000]
-            if not _looks_like_coffee_text(f"{title} {context}"):
-                continue
+            cats = " ".join((item.get("categories") or []) + (item.get("tags") or []))
             variants = (item.get("structuredContent") or {}).get("variants") or []
             emitted = False
             seen = set()
@@ -228,13 +227,15 @@ def _tier_squarespace(name, url, session, cache) -> list[dict]:
                 price = _squarespace_variant_price(v)
                 attrs = v.get("attributes") or {}
                 weight_hint = " ".join(str(x) for x in attrs.values())
-                rec = _make_record(title, price, weight_hint, context)
+                rec = _make_record(title, price, weight_hint, context,
+                                   tags=cats, strict_beans=strict_beans)
                 if rec and (rec["price"], rec["weight"]) not in seen:
                     seen.add((rec["price"], rec["weight"]))
                     coffees.append(rec)
                     emitted = True
             if not emitted:
-                rec = _make_record(title, None, None, context)
+                rec = _make_record(title, None, None, context,
+                                   tags=cats, strict_beans=strict_beans)
                 if rec:
                     coffees.append(rec)
         except Exception:
@@ -302,7 +303,7 @@ def _jsonld_offer_price(product: dict) -> str | None:
     return None
 
 
-def _tier_jsonld(pages: list[str]) -> list[dict]:
+def _tier_jsonld(pages: list[str], strict_beans=True) -> list[dict]:
     coffees = []
     seen = set()
     for html in pages:
@@ -315,12 +316,11 @@ def _tier_jsonld(pages: list[str]) -> list[dict]:
             for prod in _iter_jsonld_products(data):
                 title = prod.get("name", "")
                 desc = prod.get("description", "") or ""
-                if not _looks_like_coffee_text(f"{title} {desc}"):
-                    continue
                 weight = prod.get("weight")
                 if isinstance(weight, dict):
                     weight = f"{weight.get('value', '')}{weight.get('unitText', weight.get('unitCode', ''))}"
-                rec = _make_record(title, _jsonld_offer_price(prod), weight, str(desc)[:2000])
+                rec = _make_record(title, _jsonld_offer_price(prod), weight,
+                                   str(desc)[:2000], strict_beans=strict_beans)
                 if rec:
                     key = (rec["name"], rec["price"], rec["weight"])
                     if key not in seen:
@@ -331,7 +331,7 @@ def _tier_jsonld(pages: list[str]) -> list[dict]:
 
 # ---------- Tier 3: microdata / OpenGraph ----------
 
-def _tier_microdata_og(pages: list[str]) -> list[dict]:
+def _tier_microdata_og(pages: list[str], strict_beans=True) -> list[dict]:
     coffees = []
     seen = set()
     for html in pages:
@@ -345,13 +345,12 @@ def _tier_microdata_og(pages: list[str]) -> list[dict]:
             if price_el is not None:
                 price = price_el.get("content") or price_el.get_text(" ", strip=True)
             context = scope.get_text(" ", strip=True)[:1000]
-            if title and _looks_like_coffee_text(f"{title} {context}"):
-                rec = _make_record(title, price, None, context)
-                if rec:
-                    key = (rec["name"], rec["price"])
-                    if key not in seen:
-                        seen.add(key)
-                        coffees.append(rec)
+            rec = _make_record(title, price, None, context, strict_beans=strict_beans)
+            if rec:
+                key = (rec["name"], rec["price"])
+                if key not in seen:
+                    seen.add(key)
+                    coffees.append(rec)
         # OpenGraph (single-product pages)
         og_type = soup.find("meta", property="og:type")
         if og_type is not None and "product" in (og_type.get("content") or "").lower():
@@ -360,12 +359,11 @@ def _tier_microdata_og(pages: list[str]) -> list[dict]:
             desc_el = soup.find("meta", property="og:description")
             title = title_el.get("content", "") if title_el else ""
             context = desc_el.get("content", "") if desc_el else ""
-            if title and _looks_like_coffee_text(f"{title} {context}"):
-                rec = _make_record(title, price_el.get("content") if price_el else None,
-                                   None, context)
-                if rec and (rec["name"], rec["price"]) not in seen:
-                    seen.add((rec["name"], rec["price"]))
-                    coffees.append(rec)
+            rec = _make_record(title, price_el.get("content") if price_el else None,
+                               None, context, strict_beans=strict_beans)
+            if rec and (rec["name"], rec["price"]) not in seen:
+                seen.add((rec["name"], rec["price"]))
+                coffees.append(rec)
     return coffees
 
 
@@ -407,18 +405,17 @@ _CSS_PACKS = [
 ]
 
 
-def _tier_css_platform(pages: list[str]) -> list[dict]:
+def _tier_css_platform(pages: list[str], strict_beans=True) -> list[dict]:
     coffees = []
     seen = set()
     for html in pages:
         # Wix: embedded warmup-data JSON beats CSS guessing
         if "parastorage.com" in html or "wix.com" in html:
             for title, price, context in _extract_wix_warmup(html):
-                if _looks_like_coffee_text(f"{title} {context}"):
-                    rec = _make_record(title, price, None, context)
-                    if rec and (rec["name"], rec["price"]) not in seen:
-                        seen.add((rec["name"], rec["price"]))
-                        coffees.append(rec)
+                rec = _make_record(title, price, None, context, strict_beans=strict_beans)
+                if rec and (rec["name"], rec["price"]) not in seen:
+                    seen.add((rec["name"], rec["price"]))
+                    coffees.append(rec)
             if coffees:
                 continue
 
@@ -435,11 +432,11 @@ def _tier_css_platform(pages: list[str]) -> list[dict]:
                 price_text = price_el.get_text(" ", strip=True) if price_el else ""
                 m = PRICE_RE.search(price_text) or PRICE_RE.search(container.get_text(" ", strip=True))
                 context = container.get_text(" ", strip=True)[:800]
-                if title and _looks_like_coffee_text(f"{title} {context}"):
-                    rec = _make_record(title, m.group(1) if m else None, None, context)
-                    if rec and (rec["name"], rec["price"]) not in seen:
-                        seen.add((rec["name"], rec["price"]))
-                        coffees.append(rec)
+                rec = _make_record(title, m.group(1) if m else None, None, context,
+                                   strict_beans=strict_beans)
+                if rec and (rec["name"], rec["price"]) not in seen:
+                    seen.add((rec["name"], rec["price"]))
+                    coffees.append(rec)
             if coffees:
                 break
     return coffees
@@ -447,7 +444,7 @@ def _tier_css_platform(pages: list[str]) -> list[dict]:
 
 # ---------- Tier 5: line scan (last resort) ----------
 
-def _tier_line_scan(pages: list[str]) -> list[dict]:
+def _tier_line_scan(pages: list[str], strict_beans=True) -> list[dict]:
     coffees = []
     seen = set()
     for html in pages:
@@ -459,9 +456,8 @@ def _tier_line_scan(pages: list[str]) -> list[dict]:
             prices = re.findall(r'\$\s*\d+\.?\d*', line)
             if not prices or len(line) >= 500:
                 continue
-            if not _looks_like_coffee_text(line):
-                continue
-            rec = _make_record(line[:100], prices[0], None, line)
+            rec = _make_record(line[:100], prices[0], None, line,
+                               strict_beans=strict_beans)
             if rec and (rec["name"], rec["price"]) not in seen:
                 seen.add((rec["name"], rec["price"]))
                 coffees.append(rec)
@@ -471,18 +467,22 @@ def _tier_line_scan(pages: list[str]) -> list[dict]:
 # ---------- Entry point ----------
 
 def extract_roaster_local(name: str, url: str, session,
-                          cache: HttpCache | None = None
+                          cache: HttpCache | None = None, *,
+                          strict_beans: bool = True
                           ) -> tuple[list[dict], str | None, str | None, str]:
     """
     Deterministic replacement for the fetch + LLM-extract pair in
     coffee_agent.py. Returns (coffees, summary, error, method).
+
+    strict_beans=True (default) keeps only whole-bean/ground roasted coffee;
+    pass False to also admit drip bags, capsules and instant coffee.
     """
     # Tier 1: platform JSON APIs (each does its own fetching)
     for method, tier in (("shopify_json", _tier_shopify),
                          ("woocommerce_api", _tier_woocommerce),
                          ("squarespace_json", _tier_squarespace)):
         try:
-            coffees = tier(name, url, session, cache)
+            coffees = tier(name, url, session, cache, strict_beans)
         except Exception:
             coffees = []
         if coffees:
@@ -498,7 +498,7 @@ def extract_roaster_local(name: str, url: str, session,
                          ("css_platform", _tier_css_platform),
                          ("line_scan", _tier_line_scan)):
         try:
-            coffees = tier(pages)
+            coffees = tier(pages, strict_beans)
         except Exception:
             coffees = []
         if coffees:
