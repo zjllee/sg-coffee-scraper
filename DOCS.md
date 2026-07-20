@@ -243,7 +243,42 @@ The extraction prompt instructs the LLM to:
 
 | Function | Description |
 |----------|-------------|
-| `generate_report(data, provider_name)` | Generates `coffee_report.html` as a dynamic JS-driven page. Embeds current data inline (file:// compatible) with client-side rendering of stats, best-value card, roaster tables, and all filters (search, weight, sort, roaster dropdown). Includes archive picker for browsing previous runs. The **Best Value** card (`updateBestValue()`) recomputes from the currently-visible rows on every filter change, so it reflects the active roaster + search + weight selection rather than a fixed global minimum. |
+| `generate_report(data, provider_name)` | Generates `coffee_report.html` as a dynamic JS-driven page. Embeds current data inline (file:// compatible) with client-side rendering of stats, best-value card, roaster tables, and all filters (search, weight, **price per 100g**, sort, roaster dropdown). Includes archive picker for browsing previous runs. The **Best Value** card (`updateBestValue()`) recomputes from the currently-visible rows on every filter change, so it reflects the active roaster + search + weight + price selection rather than a fixed global minimum. |
+
+### Price / 100g filter (frontend)
+
+A band filter on the `PER 100G` column, used to browse a price tier and to
+exclude implausible values that survive extraction (e.g. a cafe drink whose cup
+volume was parsed as bag weight, giving ~$0.91/100g).
+
+| Piece | Role |
+|-------|------|
+| `priceMin` / `priceMax` (JS globals) | The bounds, in dollars per 100g. `null` = unbounded. Match is `per >= priceMin && per < priceMax` — lower bound inclusive, upper exclusive, so adjacent bands don't double-count. |
+| `setPriceBand(btn, min, max)` | Preset buttons (`All`, `< $5`, `$5–10`, `$10–20`, `$20+`). Writes the bounds into the two number inputs, which remain the source of truth. |
+| `onPriceInput()` | Reads the `#priceMin` / `#priceMax` inputs on every keystroke. Re-highlights a preset button when the typed pair matches a band exactly, otherwise clears the highlight. |
+| `applyFilters()` | Rows with no parseable price per 100g are hidden whenever either bound is set — they can't answer a price question either way. When no bound is set they are unaffected. |
+
+`applyFilters()` also hides a roaster card whose every row was filtered out (it
+previously only did so for search). Roasters that scraped zero coffees have no
+rows at all and stay visible so their error is still reported.
+
+### Filter-aware counts
+
+`updateStats(shownCoffees, shownRoasters)` fills the **Coffees** and **Roasters**
+stat tiles from the counts `applyFilters()` accumulated while walking the cards,
+and adds an `of N` sub-line whenever the number is below the run total. Run
+totals live in the `totalCoffees` / `totalRoasters` globals, set by `renderAll()`
+so they follow the archive picker. **Attempted** is a property of the run, not of
+the view, so it stays fixed.
+
+Each card's own `h2 .count` header is rewritten in the same pass, reading
+`(12 of 39 coffees)` when narrowed and `(39 coffees)` otherwise. The count lives
+in its own `<span class="count">`, so `h2.childNodes[0]` — which
+`buildRoasterDropdown()` and `updateBestValue()` use to read the roaster name —
+is untouched.
+
+The italic `roaster-summary` line is built server-side by `build_summary()` and
+still describes the roaster's full catalogue, not the filtered view.
 
 #### Archive
 

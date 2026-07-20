@@ -91,7 +91,24 @@ python coffee_agent.py --keep-formats
 ```
 
 The Best Value card in the report recomputes over whatever is currently visible,
-so it reflects the roaster, search and weight filters together.
+so it reflects the roaster, search, weight and price filters together.
+
+**Price / 100g filter.** The report has a price-per-100g band filter (`< $5`,
+`$5–10`, `$10–20`, `$20+`) plus free-form min/max boxes. Two uses:
+
+- **Browse a price tier** — e.g. show only sub-$10 beans.
+- **Hide extraction artifacts** — a few listings parse a serving size as a bag
+  weight (a 350g cafe drink at $3.20 reads as $0.91/100g) or a sample size as a
+  retail bag, which otherwise dominate the Best Value card. Setting a minimum of
+  ~$2 removes them without touching the scraper. A maximum trims the other tail.
+
+Bounds are inclusive at the bottom, exclusive at the top; rows with no
+price-per-100g are hidden while any bound is set.
+
+The **Coffees** and **Roasters** counters at the top of the report track the
+visible set and show `of N` when a filter is narrowing them, as does each
+roaster's own `(12 of 39 coffees)` header. **Attempted** describes the scrape
+run, so it never changes.
 
 ## Output files
 

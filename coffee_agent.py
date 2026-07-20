@@ -333,6 +333,8 @@ def generate_report(data: dict, provider_name: str = "anthropic"):
     padding: 1.25rem 2rem; text-align: center; }
   .stat .num { font-size: 2rem; font-weight: 700; color: var(--accent); }
   .stat .lbl { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  /* "of N" line, shown only while a filter is narrowing the stat above it */
+  .stat .sub { color: var(--muted); font-size: 0.72rem; margin-top: 0.2rem; opacity: 0.75; min-height: 0.95rem; }
   .highlight-card {
     background: linear-gradient(135deg, rgba(251,191,36,0.1), rgba(200,169,126,0.1));
     border: 1px solid var(--gold); border-radius: 12px;
@@ -363,6 +365,12 @@ def generate_report(data: dict, provider_name: str = "anthropic"):
   }
   .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
   .filter-btn.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+  /* Price / 100g custom range inputs — override the wide .filter-bar input rule */
+  .filter-bar input.price-input {
+    flex: 0 0 auto; width: 68px; min-width: 0; padding: 0.35rem 0.5rem;
+    border-radius: 6px; font-size: 0.82rem; text-align: right;
+  }
+  .price-sep { color: var(--muted); font-size: 0.82rem; }
   tr.hidden-row { display: none; }
   .roaster-card {
     background: var(--surface); border: 1px solid var(--border);
@@ -474,6 +482,19 @@ def generate_report(data: dict, provider_name: str = "anthropic"):
       <button class="filter-btn" data-weight="large" onclick="setWeight(this,'large')">&gt; 400g</button>
     </div>
     <div class="filter-group">
+      <span class="filter-label">Price / 100g</span>
+      <button class="filter-btn active" data-price="all" onclick="setPriceBand(this,null,null)">All</button>
+      <button class="filter-btn" data-price="b1" onclick="setPriceBand(this,null,5)">&lt; $5</button>
+      <button class="filter-btn" data-price="b2" onclick="setPriceBand(this,5,10)">$5&ndash;10</button>
+      <button class="filter-btn" data-price="b3" onclick="setPriceBand(this,10,20)">$10&ndash;20</button>
+      <button class="filter-btn" data-price="b4" onclick="setPriceBand(this,20,null)">$20+</button>
+      <input class="price-input" type="number" id="priceMin" min="0" step="0.5"
+             placeholder="min" oninput="onPriceInput()" title="Minimum price per 100g">
+      <span class="price-sep">&ndash;</span>
+      <input class="price-input" type="number" id="priceMax" min="0" step="0.5"
+             placeholder="max" oninput="onPriceInput()" title="Maximum price per 100g">
+    </div>
+    <div class="filter-group">
       <span class="filter-label">Sort rows by</span>
       <button class="filter-btn active" data-sort="default" onclick="setSort(this,'default')">Default</button>
       <button class="filter-btn" data-sort="price" onclick="setSort(this,'price')">Price / 100g &#8593;</button>
@@ -512,6 +533,10 @@ const INLINE_DATA = """ + inline_json + """;
 let currentData = null;
 let currentWeight = 'all';
 let currentSort = 'default';
+let priceMin = null;   // inclusive lower bound on price per 100g (null = no bound)
+let priceMax = null;   // exclusive upper bound on price per 100g (null = no bound)
+let totalCoffees = 0;  // unfiltered totals for the current run, for the "of N" line
+let totalRoasters = 0;
 let hiddenRoasters = new Set();
 let originalOrders = new WeakMap();
 
@@ -590,14 +615,18 @@ function renderAll() {
   const data = currentData;
   const roasters = (data.roasters || []).slice().sort((a, b) => a.name.localeCompare(b.name));
 
-  const totalCoffees = roasters.reduce((s, r) => s + (r.coffees || []).length, 0);
-  const roastersWithCoffees = roasters.filter(r => r.coffees && r.coffees.length > 0).length;
+  totalCoffees = roasters.reduce((s, r) => s + (r.coffees || []).length, 0);
+  totalRoasters = roasters.filter(r => r.coffees && r.coffees.length > 0).length;
 
-  // Stats
+  // Stats. The Coffees/Roasters numbers are filled in by updateStats() so they
+  // track the filters; Attempted is a property of the run, so it stays fixed.
   document.getElementById('stats').innerHTML =
-    '<div class="stat"><div class="num">' + totalCoffees + '</div><div class="lbl">Coffees</div></div>' +
-    '<div class="stat"><div class="num">' + roastersWithCoffees + '</div><div class="lbl">Roasters</div></div>' +
-    '<div class="stat"><div class="num">' + roasters.length + '</div><div class="lbl">Attempted</div></div>';
+    '<div class="stat"><div class="num" id="stat-coffees"></div><div class="lbl">Coffees</div>' +
+      '<div class="sub" id="stat-coffees-sub"></div></div>' +
+    '<div class="stat"><div class="num" id="stat-roasters"></div><div class="lbl">Roasters</div>' +
+      '<div class="sub" id="stat-roasters-sub"></div></div>' +
+    '<div class="stat"><div class="num">' + roasters.length + '</div><div class="lbl">Attempted</div>' +
+      '<div class="sub"></div></div>';
 
   // Roaster cards (best-value highlight is applied by applyFilters, below)
   const container = document.getElementById('roasters');
@@ -664,6 +693,35 @@ function setWeight(btn, val) {
   currentWeight = val;
   document.querySelectorAll('[data-weight]').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
+  applyFilters();
+}
+
+// Price/100g band presets fill the min/max boxes, which stay the source of truth.
+function setPriceBand(btn, min, max) {
+  priceMin = min;
+  priceMax = max;
+  document.getElementById('priceMin').value = (min === null ? '' : min);
+  document.getElementById('priceMax').value = (max === null ? '' : max);
+  document.querySelectorAll('[data-price]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilters();
+}
+
+// Typing a custom bound drops the preset highlight (unless it matches one).
+function onPriceInput() {
+  const rawMin = document.getElementById('priceMin').value.trim();
+  const rawMax = document.getElementById('priceMax').value.trim();
+  priceMin = rawMin === '' ? null : parseFloat(rawMin);
+  priceMax = rawMax === '' ? null : parseFloat(rawMax);
+  if (isNaN(priceMin)) priceMin = null;
+  if (isNaN(priceMax)) priceMax = null;
+  document.querySelectorAll('[data-price]').forEach(b => b.classList.remove('active'));
+  const match = { 'all': [null, null], 'b1': [null, 5], 'b2': [5, 10],
+                  'b3': [10, 20], 'b4': [20, null] };
+  document.querySelectorAll('[data-price]').forEach(b => {
+    const [m, x] = match[b.dataset.price];
+    if (m === priceMin && x === priceMax) b.classList.add('active');
+  });
   applyFilters();
 }
 
@@ -750,6 +808,7 @@ document.addEventListener('click', e => {
 // ── Core filter + sort ──
 function applyFilters() {
   const q = document.getElementById('search').value.toLowerCase().trim();
+  let shownCoffees = 0, shownRoasters = 0;
 
   document.querySelectorAll('.roaster-card').forEach(card => {
     if (hiddenRoasters.has(card.dataset.rcid)) {
@@ -778,7 +837,17 @@ function applyFilters() {
         currentWeight === 'small' ? (grams === null || grams < 400) :
         (grams !== null && grams > 400);
 
-      const visible = matchesSearch && matchesWeight;
+      // Price / 100g band. Unpriced rows are dropped whenever a bound is set —
+      // they can't satisfy a price question either way.
+      let matchesPrice = true;
+      if (priceMin !== null || priceMax !== null) {
+        const per = parsePricePer100g(row.cells[7] ? row.cells[7].textContent : '');
+        matchesPrice = isFinite(per)
+          && (priceMin === null || per >= priceMin)
+          && (priceMax === null || per < priceMax);
+      }
+
+      const visible = matchesSearch && matchesWeight && matchesPrice;
       row.classList.toggle('hidden-row', !visible);
       if (visible) visibleCount++;
     });
@@ -802,14 +871,44 @@ function applyFilters() {
     }
 
     [...visibleRows, ...hiddenRows].forEach(r => tbody.appendChild(r));
-    card.style.display = (visibleCount === 0 && q) ? 'none' : '';
+    // Hide a roaster whose every row was filtered out. Roasters that scraped
+    // zero coffees (errors) have no rows at all and stay visible.
+    card.style.display = (rows.length > 0 && visibleCount === 0) ? 'none' : '';
+
+    // Keep each card's own "(N coffees)" header in step with the top stats.
+    const countEl = card.querySelector('h2 .count');
+    if (countEl) {
+      countEl.textContent = (visibleCount === rows.length)
+        ? '(' + rows.length + ' coffees)'
+        : '(' + visibleCount + ' of ' + rows.length + ' coffees)';
+    }
+
+    shownCoffees += visibleCount;
+    if (visibleCount > 0) shownRoasters++;
   });
 
+  updateStats(shownCoffees, shownRoasters);
   updateBestValue();
 }
 
+// Coffees/Roasters stats track the visible set; the "of N" line appears only
+// when a filter is actually hiding something.
+function updateStats(shownCoffees, shownRoasters) {
+  const pairs = [
+    ['stat-coffees', shownCoffees, totalCoffees],
+    ['stat-roasters', shownRoasters, totalRoasters],
+  ];
+  pairs.forEach(([id, shown, total]) => {
+    const num = document.getElementById(id);
+    const sub = document.getElementById(id + '-sub');
+    if (!num) return;
+    num.textContent = shown;
+    if (sub) sub.textContent = (shown === total) ? '' : 'of ' + total;
+  });
+}
+
 // Recompute the Best Value box + row tag over whatever is currently visible
-// (respects the roaster, search and weight filters). Reads the rendered DOM
+// (respects the roaster, search, weight and price filters). Reads the rendered DOM
 // directly, so it needs no mapping back to the source data.
 function updateBestValue() {
   document.querySelectorAll('tr.best-value').forEach(r => r.classList.remove('best-value'));
