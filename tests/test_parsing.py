@@ -8,6 +8,7 @@ fixtures.
 """
 
 import sys
+import json
 import unittest
 from pathlib import Path
 
@@ -19,10 +20,12 @@ from coffee_parsing import (  # noqa: E402
     is_coffee_product,
     parse_price,
     parse_weight,
+    shopify_products_endpoint,
 )
 from local_extractor import (  # noqa: E402
     _tier_jsonld,
     _tier_line_scan,
+    _tier_woocommerce,
     build_summary,
 )
 
@@ -93,6 +96,18 @@ class TestShopifyExtraction(unittest.TestCase):
         ],
     }
 
+    def test_products_endpoint_preserves_collection_scope(self):
+        self.assertEqual(
+            shopify_products_endpoint(
+                "https://example.com/collections/coffees-specialty?sort_by=best-selling"
+            ),
+            "https://example.com/collections/coffees-specialty/products.json",
+        )
+        self.assertEqual(
+            shopify_products_endpoint("https://example.com/shop"),
+            "https://example.com/products.json",
+        )
+
     def test_per_variant_expansion_and_dedupe(self):
         records = extract_shopify_coffees([self.PRODUCT], per_variant=True)
         self.assertEqual(len(records), 2)  # grind dupe removed
@@ -117,6 +132,53 @@ class TestShopifyExtraction(unittest.TestCase):
                    "variants": [{"title": "Default", "price": "80.00", "grams": 500}]}
         self.assertEqual(extract_shopify_coffees([grinder]), [])
 
+    def test_non_bean_variant_skipped_inside_bean_product(self):
+        product = {
+            "title": "Vanta",
+            "product_type": "Coffee",
+            "body_html": "<p>Roasted coffee beans.</p>",
+            "variants": [
+                {"title": "250g", "price": "22.00", "grams": 250},
+                {"title": "Drip Bag", "price": "3.60", "grams": 12},
+            ],
+        }
+        records = extract_shopify_coffees([product])
+        self.assertEqual([(r["weight"], r["price"]) for r in records],
+                         [("250g", "$22.00")])
+
+    def test_weight_option_infers_units_and_totals_multipacks(self):
+        product = {
+            "title": "Luis Anibal Maragesha Natural",
+            "product_type": "Coffee",
+            "tags": ["coffee"],
+            "body_html": "<p>Available from 150g. Colombia natural coffee.</p>",
+            "options": [{
+                "name": "Weight",
+                "position": 1,
+                "values": ["150g", "150g x 2 kinds of maragesha", "300", "600"],
+            }],
+            "variants": [
+                {"title": "150g", "option1": "150g", "price": "29.00"},
+                {"title": "150g x 2 kinds of maragesha",
+                 "option1": "150g x 2 kinds of maragesha", "price": "69.00"},
+                {"title": "300", "option1": "300", "price": "52.00"},
+                {"title": "600", "option1": "600", "price": "85.00"},
+            ],
+        }
+
+        records = extract_shopify_coffees([product])
+
+        self.assertEqual(
+            [(row["weight"], row["price"], row["price_per_100g"])
+             for row in records],
+            [
+                ("150g", "$29.00", "$19.33"),
+                ("300g", "$69.00", "$23.00"),
+                ("300g", "$52.00", "$17.33"),
+                ("600g", "$85.00", "$14.17"),
+            ],
+        )
+
 
 class TestIsCoffeeProduct(unittest.TestCase):
     KEEP = [
@@ -130,6 +192,7 @@ class TestIsCoffeeProduct(unittest.TestCase):
         ("Brazil Ipanema White Wine Gold", {}),       # 'wine' = fermentation, kept
         ("Ethiopia Guji", {"tags": "grinder recommended"}),  # strong beats noisy tag
         ("Guji Natural Whole Bean", {}),
+        ("My Liberica, Liberica, Honey, Malaysia", {"product_type": "Filter Coffee"}),
     ]
     DROP = [
         ("Hand Grinder", {"product_type": "equipment"}),
@@ -151,6 +214,11 @@ class TestIsCoffeeProduct(unittest.TestCase):
         ("Freeze Dried Instant Coffee", {}),
         ("FILTER COFFEE SUBSCRIPTION", {}),
         ("CMCR x Cruddy CSNC Housewarming Shirts", {}),
+        ("Espazzola Grouphead Cleaner v2.0", {}),
+        ("Delter Coffee Press", {}),
+        ("Uganda Single Origin Specialty Coffee Drip Bag", {}),
+        ("Yuzu Clarified Coffee", {"product_type": "Drinks"}),
+        ("First Light #E (In-store)", {"product_type": "Espresso Coffee"}),
     ]
 
     def test_keep(self):
@@ -198,6 +266,71 @@ class TestJsonLdTier(unittest.TestCase):
         self.assertEqual(rec["weight"], "250g")
         self.assertEqual(rec["origin"], "Colombia")
         self.assertEqual(rec["price_per_100g"], "$8.80")
+
+
+class TestWooCommerceVariations(unittest.TestCase):
+    class Response:
+        def __init__(self, payload):
+            self.status_code = 200
+            self.text = json.dumps(payload)
+
+    class Session:
+        def get(self, url, **_kwargs):
+            if "type=variation" in url:
+                return TestWooCommerceVariations.Response([
+                    {
+                        "id": 11,
+                        "variation": "Roast: Espresso, Weight: 120g",
+                        "prices": {"price": "1180", "currency_minor_unit": 2},
+                        "is_in_stock": True,
+                        "is_purchasable": True,
+                    },
+                    {
+                        "id": 12,
+                        "variation": "Roast: Espresso, Weight: 250g",
+                        "prices": {"price": "2250", "currency_minor_unit": 2},
+                        "is_in_stock": True,
+                        "is_purchasable": True,
+                    },
+                    {
+                        "id": 13,
+                        "variation": "Roast: Espresso, Weight: 500g",
+                        "prices": {"price": "4300", "currency_minor_unit": 2},
+                        "is_in_stock": True,
+                        "is_purchasable": True,
+                    },
+                ])
+            return TestWooCommerceVariations.Response([{
+                "id": 1,
+                "name": "China Yunnan Ouyang",
+                "categories": [{"name": "Coffee Beans"}],
+                "description": "Flavour notes: melon. Process: Natural.",
+                "prices": {
+                    "price": "1000",
+                    "price_range": {"min_amount": "1000", "max_amount": "4300"},
+                    "currency_minor_unit": 2,
+                },
+                "variations": [
+                    {"id": 11, "attributes": [{"name": "Weight", "value": "120g"}]},
+                    {"id": 12, "attributes": [{"name": "Weight", "value": "250g"}]},
+                    {"id": 13, "attributes": [{"name": "Weight", "value": "500g"}]},
+                ],
+            }])
+
+    def test_uses_child_variation_prices_not_parent_minimum(self):
+        records = _tier_woocommerce(
+            "Autumn Brews",
+            "https://autumnbrews.coffee/shop-all/",
+            self.Session(),
+            None,
+        )
+        actual = {(row["weight"], row["price"], row["price_per_100g"])
+                  for row in records}
+        self.assertEqual(actual, {
+            ("120g", "$11.80", "$9.83"),
+            ("250g", "$22.50", "$9.00"),
+            ("500g", "$43.00", "$8.60"),
+        })
 
 
 class TestLineScanTier(unittest.TestCase):

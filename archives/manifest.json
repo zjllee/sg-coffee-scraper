@@ -1,6 +1,76 @@
 {
   "runs": [
     {
+      "filename": "2026-09-10T09-12-36.json",
+      "scraped_at": "2026-09-10T09:12:36",
+      "coffee_count": 1328,
+      "roaster_count": 40,
+      "provider": "openai"
+    },
+    {
+      "filename": "2026-09-10T08-47-52.json",
+      "scraped_at": "2026-09-10T08:47:52",
+      "coffee_count": 1409,
+      "roaster_count": 40,
+      "provider": "local"
+    },
+    {
+      "filename": "2026-09-10T07-35-21.json",
+      "scraped_at": "2026-09-10T07:35:21",
+      "coffee_count": 1165,
+      "roaster_count": 40,
+      "provider": "openai"
+    },
+    {
+      "filename": "2026-09-10T07-15-34.json",
+      "scraped_at": "2026-09-10T07:15:34",
+      "coffee_count": 107,
+      "roaster_count": 3,
+      "provider": "openai"
+    },
+    {
+      "filename": "2026-09-10T06-39-04.json",
+      "scraped_at": "2026-09-10T06:39:04",
+      "coffee_count": 120,
+      "roaster_count": 3,
+      "provider": "openai"
+    },
+    {
+      "filename": "2026-09-10T05-41-34.json",
+      "scraped_at": "2026-09-10T05:41:34",
+      "coffee_count": 119,
+      "roaster_count": 3,
+      "provider": "openai"
+    },
+    {
+      "filename": "2026-09-10T05-18-49.json",
+      "scraped_at": "2026-09-10T05:18:49",
+      "coffee_count": 57,
+      "roaster_count": 3,
+      "provider": "openai"
+    },
+    {
+      "filename": "2026-09-10T04-55-56.json",
+      "scraped_at": "2026-09-10T04:55:56",
+      "coffee_count": 750,
+      "roaster_count": 43,
+      "provider": "openai"
+    },
+    {
+      "filename": "2026-09-10T03-32-12.json",
+      "scraped_at": "2026-09-10T03:32:12",
+      "coffee_count": 0,
+      "roaster_count": 43,
+      "provider": "openai"
+    },
+    {
+      "filename": "2026-07-18T12-25-53.json",
+      "scraped_at": "2026-07-18T12:25:53",
+      "coffee_count": 1384,
+      "roaster_count": 43,
+      "provider": "local"
+    },
+    {
       "filename": "2026-07-17T15-40-37.json",
       "scraped_at": "2026-07-17T15:40:37",
       "coffee_count": 2688,

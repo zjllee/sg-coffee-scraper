@@ -33,6 +33,7 @@ from coffee_parsing import (
     parse_price,
     parse_weight,
     sanitize_price_fields,
+    shopify_products_endpoint,
 )
 from http_cache import HttpCache, cached_get
 
@@ -122,11 +123,12 @@ def build_summary(coffees: list[dict]) -> str | None:
 
 # ---------- Tier 1a: Shopify ----------
 
-def fetch_shopify_products(base_url: str, session, cache=None) -> list[dict]:
-    """Fetch raw product dicts from Shopify /products.json (paginated)."""
+def fetch_shopify_products(shop_url: str, session, cache=None) -> list[dict]:
+    """Fetch Shopify products, preserving a collection URL's scope."""
     products = []
+    endpoint = shopify_products_endpoint(shop_url)
     for page in range(1, 11):
-        url = f"{base_url}/products.json?limit=250&page={page}"
+        url = f"{endpoint}?limit=250&page={page}"
         body = cached_get(session, url, cache, HEADERS, TIMEOUT)
         if body is None:
             break
@@ -141,7 +143,7 @@ def fetch_shopify_products(base_url: str, session, cache=None) -> list[dict]:
 
 
 def _tier_shopify(name, url, session, cache, strict_beans=True) -> list[dict]:
-    products = fetch_shopify_products(_get_base_url(url), session, cache)
+    products = fetch_shopify_products(url, session, cache)
     if not products:
         return []
     return extract_shopify_coffees(products, per_variant=True,
@@ -162,6 +164,39 @@ def _tier_woocommerce(name, url, session, cache, strict_beans=True) -> list[dict
             continue
         if not isinstance(items, list):
             continue
+
+        # Resolve child variation records in bulk. Parent product responses
+        # contain IDs/attributes only; child records contain the real price,
+        # stock and purchasability fields. WooCommerce excludes variations
+        # from collection responses unless type=variation is requested.
+        variation_ids = [
+            variation.get("id")
+            for item in items
+            for variation in (item.get("variations") or [])
+            if variation.get("id")
+        ]
+        variation_details = {}
+        for start in range(0, len(variation_ids), 100):
+            ids = ",".join(str(value) for value in variation_ids[start:start + 100])
+            details_body = cached_get(
+                session,
+                f"{base}{endpoint}?include={ids}&type=variation&per_page=100",
+                cache,
+                HEADERS,
+                TIMEOUT,
+            )
+            if not details_body:
+                continue
+            try:
+                details = json.loads(details_body)
+                if isinstance(details, list):
+                    variation_details.update(
+                        (detail["id"], detail) for detail in details
+                        if isinstance(detail, dict) and detail.get("id")
+                    )
+            except json.JSONDecodeError:
+                continue
+
         coffees = []
         for item in items:
             try:
@@ -170,16 +205,64 @@ def _tier_woocommerce(name, url, session, cache, strict_beans=True) -> list[dict
                 desc = BeautifulSoup(desc_html, "lxml").get_text(" ", strip=True)
                 cats = " ".join(c.get("name", "") for c in (item.get("categories") or [])
                                 if isinstance(c, dict))
-                prices = item.get("prices") or {}
-                minor_unit = int(prices.get("currency_minor_unit", 2))
-                raw = prices.get("price")
-                price = None
-                if raw not in (None, ""):
-                    price = f"${int(raw) / (10 ** minor_unit):.2f}"
-                rec = _make_record(title, price, None, desc, tags=cats,
-                                   strict_beans=strict_beans)
-                if rec:
-                    coffees.append(rec)
+                # Variable WooCommerce products expose the selectable sizes
+                # as variations. The parent `prices.price` is only one/default
+                # price (or a range), so use every variation when available.
+                variations = item.get("variations") or []
+                if not variations:
+                    variations = [item]
+
+                for variation_stub in variations:
+                    variation_id = variation_stub.get("id")
+                    variation = variation_details.get(variation_id, variation_stub)
+
+                    if (variation.get("is_in_stock") is False
+                            or variation.get("is_purchasable") is False):
+                        continue
+
+                    prices = variation.get("prices") or {}
+                    minor_unit = int(prices.get("currency_minor_unit", 2))
+                    raw = prices.get("price")
+                    price = None
+                    if raw not in (None, ""):
+                        price = f"${int(raw) / (10 ** minor_unit):.2f}"
+
+                    attrs = (variation.get("attributes")
+                             or variation_stub.get("attributes") or [])
+                    attr_text = " ".join(
+                        str(a.get("value", a.get("name", "")))
+                        if isinstance(a, dict) else str(a)
+                        for a in attrs
+                    )
+                    variation_label = (variation.get("variation")
+                                       or variation.get("name", ""))
+                    weight_hint = f"{attr_text} {variation_label}"
+                    rec = _make_record(title, price, weight_hint, desc,
+                                       tags=cats, strict_beans=strict_beans)
+                    if rec:
+                        roast_match = re.search(
+                            r"(?:^|[,|])\s*Roast\s*:\s*([^,|]+)",
+                            variation_label,
+                            re.I,
+                        )
+                        if not roast_match:
+                            for attr in attrs:
+                                if (isinstance(attr, dict)
+                                        and str(attr.get("name", "")).lower() == "roast"):
+                                    roast_match = re.match(r"(.+)", str(attr.get("value", "")))
+                                    break
+                        if roast_match:
+                            rec["roast_level"] = roast_match.group(1).strip().title()
+
+                        duplicate = any(
+                            existing["name"] == rec["name"]
+                            and existing["price"] == rec["price"]
+                            and existing["weight"] == rec["weight"]
+                            and existing["roast_level"] == rec["roast_level"]
+                            for existing in coffees
+                        )
+                        if not duplicate:
+                            coffees.append(rec)
             except Exception:
                 continue
         if coffees:

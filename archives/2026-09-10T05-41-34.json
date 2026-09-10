@@ -1,0 +1,1223 @@
+{
+  "scraped_at": "2026-09-10T05:41:34",
+  "provider": "openai",
+  "roasters": [
+    {
+      "name": "Autumn Brews",
+      "url": "https://autumnbrews.coffee/shop-all/",
+      "coffees": [
+        {
+          "name": "Kenya Kamunyaka AA",
+          "origin": "Kenya",
+          "process": "Fully Washed",
+          "tasting_notes": "Hints of sun-dried tomatoes, red currant tea, lime zest, white florals",
+          "roast_level": null,
+          "price": "$12.60",
+          "weight": "500g",
+          "price_per_100g": "$2.52"
+        },
+        {
+          "name": "Kenya Kamunyaka AA",
+          "origin": "Kenya",
+          "process": "Fully Washed",
+          "tasting_notes": "Hints of sun-dried tomatoes, red currant tea, lime zest, white florals",
+          "roast_level": null,
+          "price": "$12.60",
+          "weight": "120g",
+          "price_per_100g": "$10.50"
+        },
+        {
+          "name": "Kenya Kamunyaka AA",
+          "origin": "Kenya",
+          "process": "Fully Washed",
+          "tasting_notes": "Hints of sun-dried tomatoes, red currant tea, lime zest, white florals",
+          "roast_level": null,
+          "price": "$12.60",
+          "weight": "250g",
+          "price_per_100g": "$5.04"
+        },
+        {
+          "name": "Kenya Kamunyaka AA",
+          "origin": "Kenya",
+          "process": "Fully Washed",
+          "tasting_notes": "Hints of sun-dried tomatoes, red currant tea, lime zest, white florals",
+          "roast_level": null,
+          "price": "$12.60",
+          "weight": "100g",
+          "price_per_100g": "$12.60"
+        },
+        {
+          "name": "Kenya Kamunyaka AA",
+          "origin": "Kenya",
+          "process": "Fully Washed",
+          "tasting_notes": "Hints of sun-dried tomatoes, red currant tea, lime zest, white florals",
+          "roast_level": null,
+          "price": "$12.60",
+          "weight": "200g",
+          "price_per_100g": "$6.30"
+        },
+        {
+          "name": "Watermelon Coconut Espresso",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Espresso",
+          "price": "$4.50",
+          "weight": "9oz",
+          "price_per_100g": "$1.76"
+        },
+        {
+          "name": "Peru Elver Coronel",
+          "origin": "Peru",
+          "process": "Natural",
+          "tasting_notes": "Tropical fruits, stone fruits, nougats, buttery pastry",
+          "roast_level": null,
+          "price": "$9.00",
+          "weight": "500g",
+          "price_per_100g": "$1.80"
+        },
+        {
+          "name": "Peru Elver Coronel",
+          "origin": "Peru",
+          "process": "Natural",
+          "tasting_notes": "Tropical fruits, stone fruits, nougats, buttery pastry",
+          "roast_level": null,
+          "price": "$9.00",
+          "weight": "200g",
+          "price_per_100g": "$4.50"
+        },
+        {
+          "name": "Peru Elver Coronel",
+          "origin": "Peru",
+          "process": "Natural",
+          "tasting_notes": "Tropical fruits, stone fruits, nougats, buttery pastry",
+          "roast_level": null,
+          "price": "$9.00",
+          "weight": "100g",
+          "price_per_100g": "$9.00"
+        },
+        {
+          "name": "Peru Elver Coronel",
+          "origin": "Peru",
+          "process": "Natural",
+          "tasting_notes": "Tropical fruits, stone fruits, nougats, buttery pastry",
+          "roast_level": null,
+          "price": "$9.00",
+          "weight": "120g",
+          "price_per_100g": "$7.50"
+        },
+        {
+          "name": "Peru Elver Coronel",
+          "origin": "Peru",
+          "process": "Natural",
+          "tasting_notes": "Tropical fruits, stone fruits, nougats, buttery pastry",
+          "roast_level": null,
+          "price": "$9.00",
+          "weight": "250g",
+          "price_per_100g": "$3.60"
+        },
+        {
+          "name": "China Yunnan Baoshan",
+          "origin": "China",
+          "process": "Natural Anaerobic",
+          "tasting_notes": "Starfruit, berries, fruit wine",
+          "roast_level": null,
+          "price": "$9.00",
+          "weight": "100g",
+          "price_per_100g": "$9.00"
+        },
+        {
+          "name": "China Yunnan Baoshan",
+          "origin": "China",
+          "process": "Natural Anaerobic",
+          "tasting_notes": "Starfruit, berries, fruit wine",
+          "roast_level": null,
+          "price": "$9.00",
+          "weight": "200g",
+          "price_per_100g": "$4.50"
+        },
+        {
+          "name": "Colombia El Diviso #2",
+          "origin": "Colombia",
+          "process": "Fully Washed",
+          "tasting_notes": "Hints of rose, blackberries, melon and prune finish",
+          "roast_level": null,
+          "price": "$17.40",
+          "weight": "100g",
+          "price_per_100g": "$17.40"
+        },
+        {
+          "name": "Colombia El Diviso #2",
+          "origin": "Colombia",
+          "process": "Fully Washed",
+          "tasting_notes": "Hints of rose, blackberries, melon and prune finish",
+          "roast_level": null,
+          "price": "$17.40",
+          "weight": "200g",
+          "price_per_100g": "$8.70"
+        },
+        {
+          "name": "Decaf Mocha",
+          "origin": "Colombia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Espresso",
+          "price": "$4.50",
+          "weight": "9oz",
+          "price_per_100g": "$1.76"
+        },
+        {
+          "name": "Decaf White",
+          "origin": "Colombia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Espresso",
+          "price": "$4.00",
+          "weight": "9oz",
+          "price_per_100g": "$1.57"
+        },
+        {
+          "name": "Decaf Black",
+          "origin": "Colombia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Espresso",
+          "price": "$3.00",
+          "weight": "9oz",
+          "price_per_100g": "$1.18"
+        },
+        {
+          "name": "Uganda Omuhwera",
+          "origin": "Uganda",
+          "process": "Natural",
+          "tasting_notes": "Hints of red apples, white grapes, honey and macadamia nuts",
+          "roast_level": null,
+          "price": "$10.60",
+          "weight": "500g",
+          "price_per_100g": "$2.12"
+        },
+        {
+          "name": "Uganda Omuhwera",
+          "origin": "Uganda",
+          "process": "Natural",
+          "tasting_notes": "Hints of red apples, white grapes, honey and macadamia nuts",
+          "roast_level": null,
+          "price": "$10.60",
+          "weight": "120g",
+          "price_per_100g": "$8.83"
+        },
+        {
+          "name": "Uganda Omuhwera",
+          "origin": "Uganda",
+          "process": "Natural",
+          "tasting_notes": "Hints of red apples, white grapes, honey and macadamia nuts",
+          "roast_level": null,
+          "price": "$10.60",
+          "weight": "250g",
+          "price_per_100g": "$4.24"
+        },
+        {
+          "name": "Indonesia Tuang Uwu #1137",
+          "origin": "Indonesia",
+          "process": "Natural Anaerobic",
+          "tasting_notes": "Hints of red grapes, cranberries, nutmeg",
+          "roast_level": "Light",
+          "price": "$11.00",
+          "weight": "120g",
+          "price_per_100g": "$9.17"
+        },
+        {
+          "name": "Indonesia Tuang Uwu #1137",
+          "origin": "Indonesia",
+          "process": "Natural Anaerobic",
+          "tasting_notes": "Hints of red grapes, cranberries, nutmeg",
+          "roast_level": "Light",
+          "price": "$11.00",
+          "weight": "250g",
+          "price_per_100g": "$4.40"
+        },
+        {
+          "name": "Indonesia Tuang Uwu #1137",
+          "origin": "Indonesia",
+          "process": "Natural Anaerobic",
+          "tasting_notes": "Hints of red grapes, cranberries, nutmeg",
+          "roast_level": "Light",
+          "price": "$11.00",
+          "weight": "500g",
+          "price_per_100g": "$2.20"
+        },
+        {
+          "name": "Indonesia Tuang Uwu #1137",
+          "origin": "Indonesia",
+          "process": "Natural Anaerobic",
+          "tasting_notes": "Hints of red grapes, cranberries, nutmeg",
+          "roast_level": "Light",
+          "price": "$11.00",
+          "weight": "100g",
+          "price_per_100g": "$11.00"
+        },
+        {
+          "name": "Indonesia Tuang Uwu #1137",
+          "origin": "Indonesia",
+          "process": "Natural Anaerobic",
+          "tasting_notes": "Hints of red grapes, cranberries, nutmeg",
+          "roast_level": "Light",
+          "price": "$11.00",
+          "weight": "200g",
+          "price_per_100g": "$5.50"
+        },
+        {
+          "name": "Dirty 2.0",
+          "origin": "Blend",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Light",
+          "price": "$6.00",
+          "weight": "7oz",
+          "price_per_100g": "$3.02"
+        },
+        {
+          "name": "Ethiopia Worka Chelchele",
+          "origin": "Ethiopia",
+          "process": "Fully Washed",
+          "tasting_notes": "Hints of grapefruits, blueberries, bergamot and floral jasmine",
+          "roast_level": null,
+          "price": "$11.00",
+          "weight": "120g",
+          "price_per_100g": "$9.17"
+        },
+        {
+          "name": "Ethiopia Worka Chelchele",
+          "origin": "Ethiopia",
+          "process": "Fully Washed",
+          "tasting_notes": "Hints of grapefruits, blueberries, bergamot and floral jasmine",
+          "roast_level": null,
+          "price": "$11.00",
+          "weight": "250g",
+          "price_per_100g": "$4.40"
+        },
+        {
+          "name": "Ethiopia Worka Chelchele",
+          "origin": "Ethiopia",
+          "process": "Fully Washed",
+          "tasting_notes": "Hints of grapefruits, blueberries, bergamot and floral jasmine",
+          "roast_level": null,
+          "price": "$11.00",
+          "weight": "500g",
+          "price_per_100g": "$2.20"
+        },
+        {
+          "name": "Ethiopia Worka Chelchele",
+          "origin": "Ethiopia",
+          "process": "Fully Washed",
+          "tasting_notes": "Hints of grapefruits, blueberries, bergamot and floral jasmine",
+          "roast_level": null,
+          "price": "$11.00",
+          "weight": "100g",
+          "price_per_100g": "$11.00"
+        },
+        {
+          "name": "Ethiopia Worka Chelchele",
+          "origin": "Ethiopia",
+          "process": "Fully Washed",
+          "tasting_notes": "Hints of grapefruits, blueberries, bergamot and floral jasmine",
+          "roast_level": null,
+          "price": "$11.00",
+          "weight": "200g",
+          "price_per_100g": "$5.50"
+        },
+        {
+          "name": "Dirty",
+          "origin": "Blend",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Light",
+          "price": "$4.50",
+          "weight": "5oz",
+          "price_per_100g": "$3.17"
+        },
+        {
+          "name": "Magic",
+          "origin": "Blend",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Light",
+          "price": "$4.00",
+          "weight": "5oz",
+          "price_per_100g": "$2.82"
+        },
+        {
+          "name": "Indonesia Tuang Uwu #624",
+          "origin": "Indonesia",
+          "process": "Natural Anaerobic",
+          "tasting_notes": "Hints of candied fruit, nutmeg, honey lemon",
+          "roast_level": "Light",
+          "price": "$11.80",
+          "weight": "100g",
+          "price_per_100g": "$11.80"
+        },
+        {
+          "name": "Indonesia Tuang Uwu #624",
+          "origin": "Indonesia",
+          "process": "Natural Anaerobic",
+          "tasting_notes": "Hints of candied fruit, nutmeg, honey lemon",
+          "roast_level": "Light",
+          "price": "$11.80",
+          "weight": "200g",
+          "price_per_100g": "$5.90"
+        },
+        {
+          "name": "Yuzu Lavender Clarified Coffee (1 Working Day Required)",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Light",
+          "price": "$7.00",
+          "weight": "8oz",
+          "price_per_100g": "$3.09"
+        },
+        {
+          "name": "Colombia Atuunka Decaf",
+          "origin": "Colombia",
+          "process": "Fully Washed",
+          "tasting_notes": "Wolfberry Tea, Red Dates, Butterscotch",
+          "roast_level": null,
+          "price": "$8.00",
+          "weight": "500g",
+          "price_per_100g": "$1.60"
+        },
+        {
+          "name": "Colombia Atuunka Decaf",
+          "origin": "Colombia",
+          "process": "Fully Washed",
+          "tasting_notes": "Wolfberry Tea, Red Dates, Butterscotch",
+          "roast_level": null,
+          "price": "$8.00",
+          "weight": "120g",
+          "price_per_100g": "$6.67"
+        },
+        {
+          "name": "Colombia Atuunka Decaf",
+          "origin": "Colombia",
+          "process": "Fully Washed",
+          "tasting_notes": "Wolfberry Tea, Red Dates, Butterscotch",
+          "roast_level": null,
+          "price": "$8.00",
+          "weight": "250g",
+          "price_per_100g": "$3.20"
+        },
+        {
+          "name": "Colombia Atuunka Decaf",
+          "origin": "Colombia",
+          "process": "Fully Washed",
+          "tasting_notes": "Wolfberry Tea, Red Dates, Butterscotch",
+          "roast_level": null,
+          "price": "$8.00",
+          "weight": "100g",
+          "price_per_100g": "$8.00"
+        },
+        {
+          "name": "Colombia Atuunka Decaf",
+          "origin": "Colombia",
+          "process": "Fully Washed",
+          "tasting_notes": "Wolfberry Tea, Red Dates, Butterscotch",
+          "roast_level": null,
+          "price": "$8.00",
+          "weight": "200g",
+          "price_per_100g": "$4.00"
+        },
+        {
+          "name": "Filter Coffee",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Filter",
+          "price": "$5.00",
+          "weight": "15g",
+          "price_per_100g": "$33.33"
+        },
+        {
+          "name": "Ice White",
+          "origin": "Blend",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Espresso",
+          "price": "$4.50",
+          "weight": "9oz",
+          "price_per_100g": "$1.76"
+        },
+        {
+          "name": "Ice Black",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Espresso",
+          "price": "$3.50",
+          "weight": "9oz",
+          "price_per_100g": "$1.37"
+        },
+        {
+          "name": "White (Hot)",
+          "origin": "Blend",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Espresso",
+          "price": "$4.00",
+          "weight": "7oz",
+          "price_per_100g": "$2.02"
+        },
+        {
+          "name": "Double Espresso",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Espresso",
+          "price": "$3.00",
+          "weight": "2oz",
+          "price_per_100g": "$5.29"
+        },
+        {
+          "name": "China Yunnan Ouyang",
+          "origin": "China",
+          "process": "Natural",
+          "tasting_notes": "Dragonfruit, Watermelon, Hami Melon",
+          "roast_level": "Light",
+          "price": "$10.00",
+          "weight": "500g",
+          "price_per_100g": "$2.00"
+        },
+        {
+          "name": "China Yunnan Ouyang",
+          "origin": "China",
+          "process": "Natural",
+          "tasting_notes": "Dragonfruit, Watermelon, Hami Melon",
+          "roast_level": "Light",
+          "price": "$10.00",
+          "weight": "250g",
+          "price_per_100g": "$4.00"
+        },
+        {
+          "name": "China Yunnan Ouyang",
+          "origin": "China",
+          "process": "Natural",
+          "tasting_notes": "Dragonfruit, Watermelon, Hami Melon",
+          "roast_level": "Light",
+          "price": "$10.00",
+          "weight": "120g",
+          "price_per_100g": "$8.33"
+        },
+        {
+          "name": "China Yunnan Ouyang",
+          "origin": "China",
+          "process": "Natural",
+          "tasting_notes": "Dragonfruit, Watermelon, Hami Melon",
+          "roast_level": "Light",
+          "price": "$10.00",
+          "weight": "100g",
+          "price_per_100g": "$10.00"
+        },
+        {
+          "name": "China Yunnan Ouyang",
+          "origin": "China",
+          "process": "Natural",
+          "tasting_notes": "Dragonfruit, Watermelon, Hami Melon",
+          "roast_level": "Light",
+          "price": "$10.00",
+          "weight": "200g",
+          "price_per_100g": "$5.00"
+        }
+      ],
+      "summary": "The provided webpage content lists various single-origin and blend coffees but lacks specific weight, process, roast level, and tasting note details for individual products, only displaying price ranges and product titles.",
+      "error": null,
+      "method": "llm"
+    },
+    {
+      "name": "Nylon Coffee Roasters",
+      "url": "https://nylon.coffee/collections/coffee",
+      "coffees": [
+        {
+          "name": "Ethiopia Chelbesa #4",
+          "origin": "Ethiopia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Filter",
+          "price": "$27.50",
+          "weight": "260g",
+          "price_per_100g": "$10.58"
+        },
+        {
+          "name": "Honduras Los Naranjos",
+          "origin": "Honduras",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Filter",
+          "price": "$28.00",
+          "weight": "310g",
+          "price_per_100g": "$9.03"
+        },
+        {
+          "name": "Ethiopia Banko Gotiti Espresso",
+          "origin": "Ethiopia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Espresso",
+          "price": "$96.35",
+          "weight": "1kg",
+          "price_per_100g": "$9.63"
+        },
+        {
+          "name": "Ethiopia Banko Gotiti Espresso",
+          "origin": "Ethiopia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Espresso",
+          "price": "$34.00",
+          "weight": "300g",
+          "price_per_100g": "$11.33"
+        },
+        {
+          "name": "Honduras One of a Kind",
+          "origin": "Honduras",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Filter",
+          "price": "$29.00",
+          "weight": "260g",
+          "price_per_100g": "$11.15"
+        },
+        {
+          "name": "Kenya AB Thangathi",
+          "origin": "Kenya",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Filter",
+          "price": "$26.50",
+          "weight": "260g",
+          "price_per_100g": "$10.19"
+        },
+        {
+          "name": "Honduras Las Amazonas",
+          "origin": "Honduras",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Espresso",
+          "price": "$73.70",
+          "weight": "1kg",
+          "price_per_100g": "$7.37"
+        },
+        {
+          "name": "Honduras Las Amazonas",
+          "origin": "Honduras",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Espresso",
+          "price": "$26.00",
+          "weight": "300g",
+          "price_per_100g": "$8.67"
+        },
+        {
+          "name": "Ethiopia Haro Wato",
+          "origin": "Ethiopia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Espresso",
+          "price": "$99.20",
+          "weight": "1kg",
+          "price_per_100g": "$9.92"
+        },
+        {
+          "name": "Ethiopia Haro Wato",
+          "origin": "Ethiopia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Espresso",
+          "price": "$35.00",
+          "weight": "300g",
+          "price_per_100g": "$11.67"
+        },
+        {
+          "name": "Ethiopia Chelbesa",
+          "origin": "Ethiopia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Filter",
+          "price": "$27.50",
+          "weight": "260g",
+          "price_per_100g": "$10.58"
+        },
+        {
+          "name": "Honduras El Puente",
+          "origin": "Honduras",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Espresso",
+          "price": "$73.70",
+          "weight": "1kg",
+          "price_per_100g": "$7.37"
+        },
+        {
+          "name": "Honduras El Puente",
+          "origin": "Honduras",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Espresso",
+          "price": "$26.00",
+          "weight": "300g",
+          "price_per_100g": "$8.67"
+        },
+        {
+          "name": "Ethiopia Banko Gotiti",
+          "origin": "Ethiopia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Filter",
+          "price": "$25.50",
+          "weight": "260g",
+          "price_per_100g": "$9.81"
+        },
+        {
+          "name": "Colombia El Pinal Espresso",
+          "origin": "Colombia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Espresso",
+          "price": "$73.70",
+          "weight": "1kg",
+          "price_per_100g": "$7.37"
+        },
+        {
+          "name": "Colombia El Pinal Espresso",
+          "origin": "Colombia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Espresso",
+          "price": "$26.00",
+          "weight": "300g",
+          "price_per_100g": "$8.67"
+        },
+        {
+          "name": "xPods for xBloom",
+          "origin": "Kenya",
+          "process": null,
+          "tasting_notes": "Red Currant, Cranberry, Hawthorn, Fruit Jam Roast Date: 26 Aug 2026 Each bag comes with 8 xPods and our recipe to bring",
+          "roast_level": "Filter",
+          "price": "$28.00",
+          "weight": "300g",
+          "price_per_100g": "$9.33"
+        },
+        {
+          "name": "Espazzola Grouphead Cleaner v2.0",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Espresso",
+          "price": "$50.00",
+          "weight": "300g",
+          "price_per_100g": "$16.67"
+        },
+        {
+          "name": "Espazzola Grouphead Cleaner v2.0",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Espresso",
+          "price": "$55.00",
+          "weight": "300g",
+          "price_per_100g": "$18.33"
+        },
+        {
+          "name": "Espazzola Grouphead Cleaner v2.0",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Espresso",
+          "price": "$16.00",
+          "weight": "100g",
+          "price_per_100g": "$16.00"
+        },
+        {
+          "name": "Espazzola Grouphead Cleaner v2.0",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Espresso",
+          "price": "$15.00",
+          "weight": "100g",
+          "price_per_100g": "$15.00"
+        }
+      ],
+      "summary": "Nylon Coffee Roasters offers a diverse selection of single-origin coffees with a strong focus on Ethiopian and Honduran beans, available in various filter and espresso roast profiles.",
+      "error": null,
+      "method": "llm"
+    },
+    {
+      "name": "Roundboy",
+      "url": "https://roundboyroasters.com/collections/coffee-beans",
+      "coffees": [
+        {
+          "name": "Jam Sessions",
+          "origin": "Uganda",
+          "process": "Natural",
+          "tasting_notes": "Jammy plums and raspberries, subtle cocoa finish",
+          "roast_level": "Medium Dark",
+          "price": "$82.00",
+          "weight": "1kg",
+          "price_per_100g": "$8.20"
+        },
+        {
+          "name": "Jam Sessions",
+          "origin": "Uganda",
+          "process": "Natural",
+          "tasting_notes": "Jammy plums and raspberries, subtle cocoa finish",
+          "roast_level": "Medium Dark",
+          "price": "$44.00",
+          "weight": "400g",
+          "price_per_100g": "$11.00"
+        },
+        {
+          "name": "Jam Sessions",
+          "origin": "Uganda",
+          "process": "Natural",
+          "tasting_notes": "Jammy plums and raspberries, subtle cocoa finish",
+          "roast_level": "Medium Dark",
+          "price": "$23.00",
+          "weight": "200g",
+          "price_per_100g": "$11.50"
+        },
+        {
+          "name": "Grape Expectations",
+          "origin": "Uganda",
+          "process": "Natural",
+          "tasting_notes": "Grape gumballs, mixed berries, black tea, florals, tart finish",
+          "roast_level": "Light Medium",
+          "price": "$82.00",
+          "weight": "1kg",
+          "price_per_100g": "$8.20"
+        },
+        {
+          "name": "Grape Expectations",
+          "origin": "Uganda",
+          "process": "Natural",
+          "tasting_notes": "Grape gumballs, mixed berries, black tea, florals, tart finish",
+          "roast_level": "Light Medium",
+          "price": "$44.00",
+          "weight": "400g",
+          "price_per_100g": "$11.00"
+        },
+        {
+          "name": "Grape Expectations",
+          "origin": "Uganda",
+          "process": "Natural",
+          "tasting_notes": "Grape gumballs, mixed berries, black tea, florals, tart finish",
+          "roast_level": "Light Medium",
+          "price": "$23.00",
+          "weight": "200g",
+          "price_per_100g": "$11.50"
+        },
+        {
+          "name": "Ethiopia Yirgacheffe Aricha Adorsi",
+          "origin": "Ethiopia",
+          "process": "Washed",
+          "tasting_notes": "Gardenias, grapefruit, golden peach, black tea. Earl grey milk tea on white",
+          "roast_level": "Light Medium",
+          "price": "$82.00",
+          "weight": "1kg",
+          "price_per_100g": "$8.20"
+        },
+        {
+          "name": "Ethiopia Yirgacheffe Aricha Adorsi",
+          "origin": "Ethiopia",
+          "process": "Washed",
+          "tasting_notes": "Gardenias, grapefruit, golden peach, black tea. Earl grey milk tea on white",
+          "roast_level": "Light Medium",
+          "price": "$44.00",
+          "weight": "400g",
+          "price_per_100g": "$11.00"
+        },
+        {
+          "name": "Ethiopia Yirgacheffe Aricha Adorsi",
+          "origin": "Ethiopia",
+          "process": "Washed",
+          "tasting_notes": "Gardenias, grapefruit, golden peach, black tea. Earl grey milk tea on white",
+          "roast_level": "Light Medium",
+          "price": "$23.00",
+          "weight": "200g",
+          "price_per_100g": "$11.50"
+        },
+        {
+          "name": "Kenya Kioru",
+          "origin": "Kenya",
+          "process": "Natural",
+          "tasting_notes": "Black Plums, Raisins",
+          "roast_level": "Light Medium",
+          "price": "$83.00",
+          "weight": "1kg",
+          "price_per_100g": "$8.30"
+        },
+        {
+          "name": "Kenya Kioru",
+          "origin": "Kenya",
+          "process": "Natural",
+          "tasting_notes": "Black Plums, Raisins",
+          "roast_level": "Light Medium",
+          "price": "$46.00",
+          "weight": "400g",
+          "price_per_100g": "$11.50"
+        },
+        {
+          "name": "Kenya Kioru",
+          "origin": "Kenya",
+          "process": "Natural",
+          "tasting_notes": "Black Plums, Raisins",
+          "roast_level": "Light Medium",
+          "price": "$25.00",
+          "weight": "200g",
+          "price_per_100g": "$12.50"
+        },
+        {
+          "name": "Ethiopia Wubanchi Supernatural",
+          "origin": "Ethiopia",
+          "process": "Supernatural",
+          "tasting_notes": "Passionfruit, pineapple, black berries, red wine finish",
+          "roast_level": "Light Medium",
+          "price": "$35.00",
+          "weight": "200g",
+          "price_per_100g": "$17.50"
+        },
+        {
+          "name": "Ethiopia Wubanchi Supernatural",
+          "origin": "Ethiopia",
+          "process": "Supernatural",
+          "tasting_notes": "Passionfruit, pineapple, black berries, red wine finish",
+          "roast_level": "Light Medium",
+          "price": "$19.00",
+          "weight": "100g",
+          "price_per_100g": "$19.00"
+        },
+        {
+          "name": "Ethiopia Diima Bensa",
+          "origin": "Ethiopia",
+          "process": "Natural",
+          "tasting_notes": "Orange, jasmine, apricots, with a starfruit finish",
+          "roast_level": "Light Medium",
+          "price": "$33.00",
+          "weight": "200g",
+          "price_per_100g": "$16.50"
+        },
+        {
+          "name": "Ethiopia Diima Bensa",
+          "origin": "Ethiopia",
+          "process": "Natural",
+          "tasting_notes": "Orange, jasmine, apricots, with a starfruit finish",
+          "roast_level": "Light Medium",
+          "price": "$19.00",
+          "weight": "100g",
+          "price_per_100g": "$19.00"
+        },
+        {
+          "name": "Deep Purple - Dark Tanzania",
+          "origin": "Tanzania",
+          "process": "Washed",
+          "tasting_notes": "Plum, red tea, green papaya, dates/longan, sng buay (preserved plum) on espresso, plum and molasses with milk",
+          "roast_level": "Medium Dark",
+          "price": "$75.00",
+          "weight": "1kg",
+          "price_per_100g": "$7.50"
+        },
+        {
+          "name": "Deep Purple - Dark Tanzania",
+          "origin": "Tanzania",
+          "process": "Washed",
+          "tasting_notes": "Plum, red tea, green papaya, dates/longan, sng buay (preserved plum) on espresso, plum and molasses with milk",
+          "roast_level": "Medium Dark",
+          "price": "$43.00",
+          "weight": "400g",
+          "price_per_100g": "$10.75"
+        },
+        {
+          "name": "Deep Purple - Dark Tanzania",
+          "origin": "Tanzania",
+          "process": "Washed",
+          "tasting_notes": "Plum, red tea, green papaya, dates/longan, sng buay (preserved plum) on espresso, plum and molasses with milk",
+          "roast_level": "Medium Dark",
+          "price": "$24.00",
+          "weight": "200g",
+          "price_per_100g": "$12.00"
+        },
+        {
+          "name": "Tanzania",
+          "origin": "Tanzania",
+          "process": "Washed",
+          "tasting_notes": "Jammylicious raspberries and plums with apple juice acidity",
+          "roast_level": "Light Medium",
+          "price": "$75.00",
+          "weight": "1kg",
+          "price_per_100g": "$7.50"
+        },
+        {
+          "name": "Tanzania",
+          "origin": "Tanzania",
+          "process": "Washed",
+          "tasting_notes": "Jammylicious raspberries and plums with apple juice acidity",
+          "roast_level": "Light Medium",
+          "price": "$43.00",
+          "weight": "400g",
+          "price_per_100g": "$10.75"
+        },
+        {
+          "name": "Tanzania",
+          "origin": "Tanzania",
+          "process": "Washed",
+          "tasting_notes": "Jammylicious raspberries and plums with apple juice acidity",
+          "roast_level": "Light Medium",
+          "price": "$24.00",
+          "weight": "200g",
+          "price_per_100g": "$12.00"
+        },
+        {
+          "name": "Gianduja | Brazil Recanto",
+          "origin": "Brazil",
+          "process": "Natural",
+          "tasting_notes": "Ferrero rocher, kaya, toasted macadamia, chocolate wafer, caramel popcorn on white",
+          "roast_level": "Medium dark",
+          "price": "$74.00",
+          "weight": "1kg",
+          "price_per_100g": "$7.40"
+        },
+        {
+          "name": "Gianduja | Brazil Recanto",
+          "origin": "Brazil",
+          "process": "Natural",
+          "tasting_notes": "Ferrero rocher, kaya, toasted macadamia, chocolate wafer, caramel popcorn on white",
+          "roast_level": "Medium dark",
+          "price": "$42.00",
+          "weight": "400g",
+          "price_per_100g": "$10.50"
+        },
+        {
+          "name": "Gianduja | Brazil Recanto",
+          "origin": "Brazil",
+          "process": "Natural",
+          "tasting_notes": "Ferrero rocher, kaya, toasted macadamia, chocolate wafer, caramel popcorn on white",
+          "roast_level": "Medium dark",
+          "price": "$23.00",
+          "weight": "200g",
+          "price_per_100g": "$11.50"
+        },
+        {
+          "name": "Denis Valenzuela",
+          "origin": "Honduras",
+          "process": "Honey",
+          "tasting_notes": "berries, black tea, blood orange, grapes, green grapes, honey, wild berries",
+          "roast_level": "Dark",
+          "price": "$17.50",
+          "weight": "100g",
+          "price_per_100g": "$17.50"
+        },
+        {
+          "name": "Denis Valenzuela",
+          "origin": "Honduras",
+          "process": "Honey",
+          "tasting_notes": "berries, black tea, blood orange, grapes, green grapes, honey, wild berries",
+          "roast_level": "Dark",
+          "price": "$35.00",
+          "weight": "200g",
+          "price_per_100g": "$17.50"
+        },
+        {
+          "name": "ELIXIR #6",
+          "origin": "Papua New Guinea",
+          "process": "Natural",
+          "tasting_notes": "Pomegranate, jackfruit, dried",
+          "roast_level": "Medium",
+          "price": "$83.00",
+          "weight": "1kg",
+          "price_per_100g": "$8.30"
+        },
+        {
+          "name": "ELIXIR #6",
+          "origin": "Papua New Guinea",
+          "process": "Natural",
+          "tasting_notes": "Pomegranate, jackfruit, dried",
+          "roast_level": "Medium",
+          "price": "$41.00",
+          "weight": "400g",
+          "price_per_100g": "$10.25"
+        },
+        {
+          "name": "ELIXIR #6",
+          "origin": "Papua New Guinea",
+          "process": "Natural",
+          "tasting_notes": "Pomegranate, jackfruit, dried",
+          "roast_level": "Medium",
+          "price": "$22.00",
+          "weight": "200g",
+          "price_per_100g": "$11.00"
+        },
+        {
+          "name": "Franken beans",
+          "origin": "Blend",
+          "process": null,
+          "tasting_notes": "schizophrenic mix of many types of coffee, with various roast profiles",
+          "roast_level": null,
+          "price": "$40.00",
+          "weight": "1kg",
+          "price_per_100g": "$4.00"
+        },
+        {
+          "name": "Nutty Nutty Bang Bang",
+          "origin": "Brazil",
+          "process": "Natural",
+          "tasting_notes": "Peanut butter in a cup. Brazilian Cerrado with complex flavours, body and sweetness",
+          "roast_level": "Medium dark",
+          "price": "$68.00",
+          "weight": "1kg",
+          "price_per_100g": "$6.80"
+        },
+        {
+          "name": "Nutty Nutty Bang Bang",
+          "origin": "Brazil",
+          "process": "Natural",
+          "tasting_notes": "Peanut butter in a cup. Brazilian Cerrado with complex flavours, body and sweetness",
+          "roast_level": "Medium dark",
+          "price": "$34.00",
+          "weight": "400g",
+          "price_per_100g": "$8.50"
+        },
+        {
+          "name": "Nutty Nutty Bang Bang",
+          "origin": "Brazil",
+          "process": "Natural",
+          "tasting_notes": "Peanut butter in a cup. Brazilian Cerrado with complex flavours, body and sweetness",
+          "roast_level": "Medium dark",
+          "price": "$19.00",
+          "weight": "200g",
+          "price_per_100g": "$9.50"
+        },
+        {
+          "name": "Old Joe",
+          "origin": "Colombia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Medium",
+          "price": "$70.00",
+          "weight": "1kg",
+          "price_per_100g": "$7.00"
+        },
+        {
+          "name": "Old Joe",
+          "origin": "Colombia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Medium",
+          "price": "$35.00",
+          "weight": "400g",
+          "price_per_100g": "$8.75"
+        },
+        {
+          "name": "Old Joe",
+          "origin": "Colombia",
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Medium",
+          "price": "$20.00",
+          "weight": "200g",
+          "price_per_100g": "$10.00"
+        },
+        {
+          "name": "Milky Way",
+          "origin": "Ethiopia",
+          "process": "Washed",
+          "tasting_notes": "Cocoa, apricot, plum, raisin, brown sugar sweetness, medium body and acidity",
+          "roast_level": "Medium Dark",
+          "price": "$74.00",
+          "weight": "1kg",
+          "price_per_100g": "$7.40"
+        },
+        {
+          "name": "Milky Way",
+          "origin": "Ethiopia",
+          "process": "Washed",
+          "tasting_notes": "Cocoa, apricot, plum, raisin, brown sugar sweetness, medium body and acidity",
+          "roast_level": "Medium Dark",
+          "price": "$36.00",
+          "weight": "400g",
+          "price_per_100g": "$9.00"
+        },
+        {
+          "name": "Milky Way",
+          "origin": "Ethiopia",
+          "process": "Washed",
+          "tasting_notes": "Cocoa, apricot, plum, raisin, brown sugar sweetness, medium body and acidity",
+          "roast_level": "Medium Dark",
+          "price": "$21.00",
+          "weight": "200g",
+          "price_per_100g": "$10.50"
+        },
+        {
+          "name": "Pre-Batch Espresso",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Espresso",
+          "price": "$35.00",
+          "weight": "200g",
+          "price_per_100g": "$17.50"
+        },
+        {
+          "name": "RBR Caps",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": null,
+          "price": "$50.00",
+          "weight": "120g",
+          "price_per_100g": "$41.67"
+        },
+        {
+          "name": "Delter Coffee Press",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Filter",
+          "price": "$58.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Delter Coffee Press",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Filter",
+          "price": "$68.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Delter Coffee Press",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Filter",
+          "price": "$16.00",
+          "weight": null,
+          "price_per_100g": null
+        },
+        {
+          "name": "Sampler Taster Trio",
+          "origin": null,
+          "process": null,
+          "tasting_notes": null,
+          "roast_level": "Espresso",
+          "price": "$24.00",
+          "weight": "200g",
+          "price_per_100g": "$12.00"
+        }
+      ],
+      "summary": "Roundboy offers a diverse range of single-origin and blend coffees, featuring vibrant fruity profiles, chocolatey blends, and experimental processes, with prices generally falling between $6.92 and $19.00 per 100g.",
+      "error": null,
+      "method": "llm"
+    }
+  ]
+}

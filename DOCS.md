@@ -187,11 +187,12 @@ sha256-keyed files) so re-runs are near-instant; disable with `--no-cache`.
 1. Archives previous run's data (if any) to `archives/`.
 2. For each roaster, tries Shopify `/products.json` first.
 3. Pre-filters products to remove non-coffee items before sending to LLM.
-4. Caps at 30 products and 30K chars to manage token budgets.
-5. Falls back to HTML scraping with pagination for non-Shopify sites.
-6. Sends scraped text to the selected LLM provider with a structured extraction prompt.
-7. LLM returns JSON with coffees array and a one-sentence summary.
-8. Outputs `roaster_data.json` and generates `coffee_report.html` + `index.html`.
+4. Enriches each Shopify item with its product detail content.
+5. Packs complete product blocks into bounded LLM batches without splitting a product.
+6. Falls back to complete HTML-page batches for non-Shopify sites.
+7. Retries a product once by itself when a multi-product response omits it.
+8. Deduplicates batch results and verifies commercial fields deterministically.
+9. Outputs `roaster_data.json` and generates `coffee_report.html` + `index.html`.
 
 ### Archive system
 
@@ -211,7 +212,7 @@ python -m http.server 8000
 |----------|-------|-------------|
 | `TIMEOUT` | 20 | HTTP request timeout in seconds |
 | `PAGE_CHAR_LIMIT` | 15,000 | Max chars per HTML page sent to LLM |
-| `TOTAL_CHAR_LIMIT` | 50,000 | Max total chars per roaster (HTML fallback) |
+| `LLM_BATCH_CHAR_LIMIT` | 18,000 | Target maximum characters per LLM batch; complete units are never split |
 | `EXTRACTION_PROMPT` | (see source) | Prompt instructing LLM to return structured JSON |
 
 ### Functions
@@ -222,16 +223,17 @@ python -m http.server 8000
 |----------|-------------|
 | `get_base_url(url)` | Extracts `scheme://host` from a full URL. |
 | `fetch_page(url, session)` | Fetches a single URL, strips scripts/styles, returns cleaned text. Returns `None` on any HTTP error. |
-| `fetch_shopify_json(base_url, session)` | Fetches Shopify `/products.json`, pre-filters with `_is_likely_coffee()`, caps at 30 products, formats as text via `_format_shopify_products()`. Returns `None` if not Shopify. |
+| `fetch_shopify_json(shop_url, session)` | Fetches Shopify product JSON while preserving a requested `/collections/<handle>` scope, pre-filters with `_is_likely_coffee()`, enriches product details, and formats complete product blocks. Returns `None` if not Shopify. |
 | `_is_likely_coffee(product)` | Pre-filter for Shopify products on the LLM path. Delegates to the shared `is_coffee_product()` classifier (see `coffee_parsing.py`) so the LLM and local paths agree on what counts as coffee. |
-| `_format_shopify_products(products)` | Converts Shopify product dicts into a plain-text format suitable for Claude. Includes title, type, tags, description (truncated to 300 chars), and all variant prices/weights. |
-| `scrape_roaster_pages(url, session)` | Main fetch function. Tries Shopify JSON first (capped at 30K chars), falls back to HTML with pagination (up to 5 pages). Returns `(text, pages_fetched)`. |
+| `_format_shopify_products(products)` | Converts Shopify product dicts into complete, explicitly delimited product blocks with title, type, tags, product-page content, and all variants. |
+| `scrape_roaster_pages(url, session)` | Main fetch function. Tries complete Shopify product blocks first, then complete HTML pages (up to 5 pages). Returns `(text, pages_fetched)`. |
 
 #### LLM extraction
 
 | Function | Description |
 |----------|-------------|
 | `extract_coffees(provider, roaster_name, scraped_text)` | Sends scraped text + extraction prompt to the selected LLM provider. Parses the JSON response. Returns `(coffees_list, summary, error)`. Handles JSON parse errors and LLM errors gracefully, returning the specific error string. |
+| `extract_coffees_batched(provider, roaster_name, scraped_text)` | Packs complete products/pages into bounded calls, retries omitted products once, and deduplicates the combined results. |
 
 The extraction prompt instructs the LLM to:
 - Extract only coffee beans (ignore equipment, merch, accessories)

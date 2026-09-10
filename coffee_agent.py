@@ -9,6 +9,7 @@ Scrape Singapore coffee roaster websites and extract bean offerings using Claude
 """
 
 import argparse
+from difflib import SequenceMatcher
 import json
 import os
 import re
@@ -23,7 +24,11 @@ import requests
 from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 
-from coffee_parsing import is_coffee_product
+from coffee_parsing import (
+    is_coffee_product,
+    is_non_bean_format,
+    shopify_products_endpoint,
+)
 from http_cache import HttpCache
 from llm_providers import LLMError, LLMProvider, get_provider
 from local_extractor import extract_roaster_local
@@ -44,16 +49,50 @@ HEADERS = {
 
 TIMEOUT = 20
 PAGE_CHAR_LIMIT = 15_000  # per-page text cap sent to Claude
-TOTAL_CHAR_LIMIT = int(os.environ.get("TOTAL_CHAR_LIMIT", 50_000))  # total text cap per roaster
+LLM_BATCH_CHAR_LIMIT = int(os.environ.get("LLM_BATCH_CHAR_LIMIT", 18_000))
 
-EXTRACTION_PROMPT = """You are extracting coffee bean product listings from a roaster's website content.
+EXTRACTION_PROMPT = """You are extracting current roasted coffee-bean listings from website content.
 
-RULES:
-- Extract ONLY coffee beans / roasted coffee. Ignore equipment, merchandise, accessories, gift cards, subscriptions, brew gear.
-- If a product lists multiple sizes/prices (e.g. 200g and 1kg), create one entry per size.
-- Calculate price_per_100g from price and weight if both are present: (price / weight_in_grams) * 100, formatted as "$X.XX". Otherwise null.
-- All fields except "name" can be null if not found on the page.
-- Return raw JSON only. No markdown fences, no explanation, no extra text.
+The input can contain Shopify product blocks, WooCommerce text, or ordinary HTML
+page text. Treat each explicitly marked PRODUCT START/PRODUCT END block as one
+product. Do not copy facts from navigation, footer text, articles, or recommended
+products into the current product.
+
+EVIDENCE RULES:
+- Extract ONLY roasted coffee beans sold whole or ground. Exclude drinks, bottled
+  or canned coffee, drip bags, capsules, instant coffee, subscriptions, equipment,
+  cleaners, presses, accessories, merchandise, food, gift cards, services, and
+  products explicitly marked as in-store-only or unavailable for online purchase.
+- Use only information explicitly stated for that product. Never guess or infer a
+  field from general coffee knowledge, the roaster, another product, or a country
+  mentioned only in background/navigation/recommendations. Use null when evidence
+  is absent or ambiguous.
+- origin: capture the stated coffee-growing country or countries. For a blend,
+  include every explicitly identified component origin, comma-separated. Do not
+  reduce a multi-origin blend to one country.
+- process: capture explicit production processes such as Washed, Natural, Honey,
+  Anaerobic, or Wet Hulled. For a blend with different component processes, retain
+  all explicitly stated processes. Do not infer process from origin or flavour.
+- roast_level: return Light, Medium Light, Medium, Medium Dark, Dark, or Omni only
+  when the page explicitly calls it a roast level/profile. "Espresso" and "Filter"
+  usually describe brewing intent, not roast level. Flavour phrases such as "dark
+  chocolate" are not roast evidence.
+- tasting_notes: look throughout the product's own description for sensory/flavour
+  language, not only a field labeled "Tasting Notes". Recognize wording such as
+  "notes of", "we are picking up", "delivers", "expect", "reminds us of",
+  "reminiscent of", "flavours/aromas of", "cup profile", and concise unlabeled
+  flavour lists such as "Cherry. Hazelnut Praline. Chocolate." Return only the
+  flavour descriptors, preserving their meaning; omit surrounding marketing prose.
+- Variants: create one entry for every distinct customer-facing bag size and price.
+  Deduplicate grind choices that have the same size and price. Prefer visible size
+  options or variant titles (for example 300g or 1kg). A value labeled "Shopify
+  packed grams" may include packaging and must not be used as the bag weight when
+  a customer-facing size is available.
+- Calculate price_per_100g as price / weight_in_grams * 100, formatted "$X.XX".
+  Otherwise return null.
+- All fields except name may be null. Accuracy is more important than filling every
+  field.
+- Return raw JSON only, with no markdown fences, commentary, or extra keys.
 
 Return a JSON object with this exact shape:
 {
@@ -115,11 +154,13 @@ def _is_likely_coffee(product: dict) -> bool:
     )
 
 
-def fetch_shopify_json(base_url: str, session: requests.Session) -> str | None:
-    """Try Shopify /products.json and return a text summary of products."""
+def fetch_shopify_json(shop_url: str, session: requests.Session) -> str | None:
+    """Try Shopify JSON and return products from the requested collection."""
+    base_url = get_base_url(shop_url)
+    endpoint = shopify_products_endpoint(shop_url)
     products = []
     for page in range(1, 6):
-        url = f"{base_url}/products.json?limit=250&page={page}"
+        url = f"{endpoint}?limit=250&page={page}"
         try:
             resp = session.get(url, headers=HEADERS, timeout=TIMEOUT)
             if resp.status_code != 200:
@@ -140,10 +181,49 @@ def fetch_shopify_json(base_url: str, session: requests.Session) -> str | None:
     elif products:
         print(f"    Pre-filtered: {len(products)} -> {len(filtered)} likely coffee products")
 
-    # Cap at 30 products to keep Claude input manageable
-    if len(filtered) > 30:
-        print(f"    Capped from {len(filtered)} to 30 products")
-        filtered = filtered[:30]
+    # Collection JSON often omits the rich product description. Enrich each
+    # Shopify product from its product JSON endpoint so the LLM sees fields
+    # such as Nylon's Processing and Tasting Notes sections.
+    for product in filtered:
+        handle = product.get("handle")
+        if not handle:
+            continue
+        try:
+            detail = session.get(
+                f"{base_url}/products/{handle}.js",
+                headers=HEADERS,
+                timeout=TIMEOUT,
+            )
+            if detail.status_code == 200:
+                detail_product = detail.json()
+                description = (detail_product.get("body_html")
+                               or detail_product.get("description"))
+                if description:
+                    product["body_html"] = description
+                # /products/{handle}.js commonly expresses prices in cents,
+                # unlike /products.json. Preserve the collection variants when
+                # available so the LLM receives correctly scaled prices.
+                if detail_product.get("variants") and not product.get("variants"):
+                    product["variants"] = detail_product["variants"]
+
+            # Some themes render important metafields (for example Nylon's
+            # Processing and Tasting Notes) only on the product page rather
+            # than in either Shopify JSON response.
+            page = session.get(
+                f"{base_url}/products/{handle}",
+                headers=HEADERS,
+                timeout=TIMEOUT,
+            )
+            if page.status_code == 200:
+                soup = BeautifulSoup(page.text, "lxml")
+                main = soup.find("main") or soup.body
+                if main:
+                    page_text = main.get_text(" ", strip=True)
+                    if page_text:
+                        current = product.get("body_html", "") or ""
+                        product["body_html"] = f"{current} {page_text[:5000]}"
+        except Exception:
+            continue
 
     return _format_shopify_products(filtered) if filtered else None
 
@@ -157,25 +237,34 @@ def _format_shopify_products(products: list[dict]) -> str:
         tags = ", ".join(p.get("tags", [])) if isinstance(p.get("tags"), list) else str(p.get("tags", ""))
         body = p.get("body_html", "") or ""
         body_text = BeautifulSoup(body, "lxml").get_text(" ", strip=True) if body else ""
-        # Truncate long descriptions
-        if len(body_text) > 300:
-            body_text = body_text[:300] + "..."
+        # Keep enough of the product page to include structured sections such
+        # as Tasting Notes and Processing. Complete product blocks are batched
+        # below rather than truncating the whole catalogue.
+        if len(body_text) > 2500:
+            body_text = body_text[:2500] + "..."
 
         variants = p.get("variants", [])
         variant_lines = []
         for v in variants:
             vt = v.get("title", "")
+            if is_non_bean_format(vt):
+                continue
             price = v.get("price", "")
             grams = v.get("grams", 0)
             weight_str = f"{grams}g" if grams else ""
-            variant_lines.append(f"  Variant: {vt} | Price: ${price} | Weight: {weight_str}")
+            variant_lines.append(
+                f"  Variant: {vt} | Price: ${price} | Shopify packed grams: {weight_str}. "
+                "Use the customer-facing variant size/title for weight."
+            )
 
         lines.append(
-            f"PRODUCT: {title}\n"
+            "=== PRODUCT START ===\n"
+            f"  Product name: {title}\n"
             f"  Type: {product_type}\n"
             f"  Tags: {tags}\n"
-            f"  Description: {body_text}\n"
+            f"  Product page content: {body_text}\n"
             + "\n".join(variant_lines)
+            + "\n=== PRODUCT END ==="
         )
     return "\n\n".join(lines)
 
@@ -188,17 +277,12 @@ def scrape_roaster_pages(url: str, session: requests.Session) -> tuple[str, int]
     base_url = get_base_url(url)
 
     # Try Shopify JSON first — much richer data
-    shopify_text = fetch_shopify_json(base_url, session)
+    shopify_text = fetch_shopify_json(url, session)
     if shopify_text:
-        # Trim to limit — keep under 30K to avoid Claude output truncation
-        char_limit = min(TOTAL_CHAR_LIMIT, 30_000)
-        if len(shopify_text) > char_limit:
-            shopify_text = shopify_text[:char_limit] + "\n... (truncated)"
         return shopify_text, 1
 
     # Fallback: HTML scraping with pagination
     all_text = []
-    total_len = 0
     pages_fetched = 0
     prev_text = None
 
@@ -221,16 +305,48 @@ def scrape_roaster_pages(url: str, session: requests.Session) -> tuple[str, int]
 
         # Cap per page
         trimmed = text[:PAGE_CHAR_LIMIT]
-        header = f"--- PAGE {page_num}: {page_url} ---\n"
-        all_text.append(header + trimmed)
-        total_len += len(header) + len(trimmed)
+        header = f"=== PAGE START {page_num}: {page_url} ===\n"
+        all_text.append(header + trimmed + f"\n=== PAGE END {page_num} ===")
         pages_fetched += 1
         prev_text = text
 
-        if total_len >= TOTAL_CHAR_LIMIT:
-            break
-
     return "\n\n".join(all_text), pages_fetched
+
+
+def split_scraped_units(scraped_text: str) -> list[str]:
+    """Split scraped text at semantic boundaries without cutting products."""
+    products = re.findall(
+        r"=== PRODUCT START ===.*?=== PRODUCT END ===",
+        scraped_text,
+        flags=re.DOTALL,
+    )
+    if products:
+        return products
+
+    pages = re.findall(
+        r"=== PAGE START .*?=== PAGE END \d+ ===",
+        scraped_text,
+        flags=re.DOTALL,
+    )
+    return pages or ([scraped_text] if scraped_text.strip() else [])
+
+
+def pack_llm_batches(units: list[str], max_chars: int = LLM_BATCH_CHAR_LIMIT) -> list[str]:
+    """Pack complete semantic units into bounded LLM requests."""
+    batches = []
+    current = []
+    current_chars = 0
+    for unit in units:
+        added = len(unit) + (2 if current else 0)
+        if current and current_chars + added > max_chars:
+            batches.append("\n\n".join(current))
+            current = []
+            current_chars = 0
+        current.append(unit)
+        current_chars += len(unit) + (2 if len(current) > 1 else 0)
+    if current:
+        batches.append("\n\n".join(current))
+    return batches
 
 
 # ---------- LLM extraction ----------
@@ -295,6 +411,162 @@ def extract_coffees(
         return [], None, err
 
 
+def _normalise_product_name(value) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", str(value or "").lower()).strip()
+
+
+def _product_name_from_unit(unit: str) -> str | None:
+    match = re.search(r"^\s*Product name:\s*(.+)$", unit, re.MULTILINE)
+    return match.group(1).strip() if match else None
+
+
+def _contains_product(coffees: list[dict], product_name: str) -> bool:
+    expected = _normalise_product_name(product_name)
+    return any(
+        SequenceMatcher(
+            None, expected, _normalise_product_name(item.get("name"))
+        ).ratio() >= 0.72
+        for item in coffees
+    )
+
+
+def _deduplicate_coffees(coffees: list[dict]) -> list[dict]:
+    unique = []
+    seen = set()
+    for item in coffees:
+        key = (
+            _normalise_product_name(item.get("name")),
+            str(item.get("weight") or "").lower(),
+            str(item.get("price") or "").lower(),
+        )
+        if key not in seen:
+            seen.add(key)
+            unique.append(item)
+    return unique
+
+
+def extract_coffees_batched(
+    provider: LLMProvider,
+    roaster_name: str,
+    scraped_text: str,
+) -> tuple[list[dict], str | None, str | None]:
+    """Extract all content in bounded calls without splitting product blocks."""
+    units = split_scraped_units(scraped_text)
+    batches = pack_llm_batches(units)
+    all_coffees = []
+    summaries = []
+    errors = []
+
+    print(f"  Sending {len(units)} complete unit(s) in {len(batches)} LLM batch(es)")
+    for batch_number, batch in enumerate(batches, 1):
+        print(f"    LLM batch {batch_number}/{len(batches)} ({len(batch)} chars)")
+        batch_coffees, summary, error = extract_coffees(
+            provider, roaster_name, batch
+        )
+        if summary and summary not in summaries:
+            summaries.append(summary)
+        if error:
+            errors.append(f"batch {batch_number}: {error}")
+
+        batch_units = split_scraped_units(batch)
+        named_units = [
+            (unit, _product_name_from_unit(unit)) for unit in batch_units
+        ]
+        # Retry an omitted or failed product once on its own. A single-unit
+        # batch has already received that exact request and is not repeated.
+        if len(batch_units) > 1:
+            for unit, product_name in named_units:
+                if product_name and not _contains_product(batch_coffees, product_name):
+                    print(f"      Retrying omitted product: {product_name}")
+                    retry_coffees, _, retry_error = extract_coffees(
+                        provider, roaster_name, unit
+                    )
+                    if retry_error:
+                        errors.append(f"{product_name}: {retry_error}")
+                    batch_coffees.extend(retry_coffees)
+
+        all_coffees.extend(batch_coffees)
+
+    all_coffees = _deduplicate_coffees(all_coffees)
+    summary = summaries[0] if len(summaries) == 1 else None
+    error = "; ".join(errors) if errors and not all_coffees else None
+    return all_coffees, summary, error
+
+
+def reconcile_with_structured_data(llm_coffees: list[dict], structured_coffees: list[dict], *,
+                                   strict_beans: bool = True) -> list[dict]:
+    """Use deterministic platform data to validate the LLM's JSON output.
+
+    The LLM remains the first pass over scraped content. Structured extraction
+    is authoritative for variant-specific commercial fields, which are easy
+    for a model to misread (for example Shopify shipping grams vs bag size).
+    Descriptive fields from the LLM are retained when present.
+    """
+    # LLM output must pass the same title-level safety gate as deterministic
+    # output. Supplying a coffee context preserves bean names that lack an
+    # explicit origin while hard exclusions still remove gear and formats.
+    llm_coffees = [
+        item for item in llm_coffees
+        if is_coffee_product(item.get("name", ""), "coffee beans",
+                             strict_beans=strict_beans)
+    ]
+    structured_coffees = [
+        item for item in structured_coffees
+        if is_coffee_product(item.get("name", ""), "coffee beans",
+                             strict_beans=strict_beans)
+    ]
+
+    if not structured_coffees:
+        return llm_coffees
+    if not llm_coffees:
+        return structured_coffees
+
+    reconciled = []
+    used = set()
+    for item in llm_coffees:
+        name = _normalise_product_name(item.get("name"))
+        candidates = []
+        for i, candidate in enumerate(structured_coffees):
+            if i in used:
+                continue
+            name_score = SequenceMatcher(
+                None, name, _normalise_product_name(candidate.get("name"))
+            ).ratio()
+            score = name_score
+            if item.get("weight") and item.get("weight") == candidate.get("weight"):
+                score += 1.0
+            if item.get("price") and item.get("price") == candidate.get("price"):
+                score += 0.5
+            candidates.append((score, name_score, i, candidate))
+        match = max(candidates, key=lambda value: (value[0], -value[2]),
+                    default=(0, 0, None, None))
+        result = dict(item)
+        if match[1] >= 0.55:
+            _, _, index, candidate = match
+            used.add(index)
+            for field in ("price", "weight", "price_per_100g"):
+                if candidate.get(field):
+                    if result.get(field) and result[field] != candidate[field]:
+                        print(f"    Reconciled {result.get('name')}: {field} "
+                              f"{result[field]!r} -> {candidate[field]!r}")
+                    result[field] = candidate[field]
+            # Descriptive fields vary too much across roaster page designs for
+            # deterministic heuristics to overrule the LLM. Use them only as a
+            # fallback when the LLM omitted a field, and report disagreements.
+            for field in ("origin", "process", "tasting_notes", "roast_level"):
+                if not result.get(field) and candidate.get(field):
+                    result[field] = candidate[field]
+                elif (result.get(field) and candidate.get(field)
+                      and result[field] != candidate[field]):
+                    print(f"    Verification difference for {result.get('name')}: "
+                          f"{field} LLM={result[field]!r}, "
+                          f"deterministic={candidate[field]!r}; keeping LLM value")
+        reconciled.append(result)
+
+    # Preserve variants that the LLM omitted entirely.
+    reconciled.extend(candidate for i, candidate in enumerate(structured_coffees)
+                      if i not in used)
+    return reconciled
 # ---------- HTML report generation ----------
 
 def generate_report(data: dict, provider_name: str = "anthropic"):
@@ -1029,7 +1301,7 @@ def main():
     )
     parser.add_argument(
         "--provider",
-        choices=["local", "anthropic", "gemini", "ollama"],
+        choices=["local", "anthropic", "openai", "gemini", "ollama"],
         default="local",
         help="Extraction provider (default: local = deterministic, no API key, no LLM). "
              "The LLM_PROVIDER env var is intentionally NOT used as the default so a "
@@ -1048,7 +1320,21 @@ def main():
         help="Also keep drip bags, capsules and instant coffee as products "
              "(local provider only). Default: strict — whole-bean/ground only.",
     )
+    parser.add_argument(
+        "--roaster", action="append", metavar="NAME",
+        help="Scrape only this roaster (repeat the option for multiple roasters). "
+             "Names are matched case-insensitively; default is all roasters.",
+    )
     args = parser.parse_args()
+
+    roasters = BOOKMARKS
+    if args.roaster:
+        requested = {name.casefold() for name in args.roaster}
+        roasters = [bm for bm in BOOKMARKS if bm["name"].casefold() in requested]
+        found = {bm["name"].casefold() for bm in roasters}
+        missing = [name for name in args.roaster if name.casefold() not in found]
+        if missing:
+            parser.error("Unknown roaster(s): " + ", ".join(missing))
 
     if args.provider == "local":
         provider = None  # no LLM, no key checks, zero token usage
@@ -1071,13 +1357,13 @@ def main():
 
     session = requests.Session()
 
-    print(f"Starting scrape of {len(BOOKMARKS)} roasters...\n")
+    print(f"Starting scrape of {len(roasters)} roaster(s)...\n")
 
     results = []
     total_coffees = 0
     failed = []
 
-    for i, bm in enumerate(BOOKMARKS, 1):
+    for i, bm in enumerate(roasters, 1):
         name = bm["name"]
         url = bm["url"]
         print(f"[{i}/{len(BOOKMARKS)}] {name}")
@@ -1104,8 +1390,21 @@ def main():
                 failed.append(name)
                 continue
 
-            # Extract via LLM
-            coffees, summary, error = extract_coffees(provider, name, scraped_text)
+            # Extract via bounded LLM batches. Complete Shopify product blocks
+            # and complete fallback pages are never split across requests.
+            coffees, summary, error = extract_coffees_batched(
+                provider, name, scraped_text
+            )
+            # Second pass: verify the LLM output against platform/HTML
+            # extraction, especially variant-specific weight and price.
+            structured, structured_summary, structured_error, structured_method = extract_roaster_local(
+                name, url, session, cache=None, strict_beans=not args.keep_formats
+            )
+            coffees = reconcile_with_structured_data(
+                coffees, structured, strict_beans=not args.keep_formats
+            )
+            if structured and not summary:
+                summary = structured_summary
             method = "llm"
         if not coffees and not error:
             error = "No coffees found on page."
@@ -1153,8 +1452,8 @@ def main():
     print(f"\n{'='*50}")
     print(f"SUMMARY")
     print(f"  Provider: {args.provider}")
-    print(f"  Roasters scraped: {len(BOOKMARKS)}")
-    print(f"  Roasters with coffees: {len(BOOKMARKS) - len(failed)}")
+    print(f"  Roasters scraped: {len(roasters)}")
+    print(f"  Roasters with coffees: {len(roasters) - len(failed)}")
     print(f"  Total coffees found: {total_coffees}")
     if failed:
         print(f"  Failed/empty ({len(failed)}):")

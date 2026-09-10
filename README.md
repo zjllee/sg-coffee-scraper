@@ -9,12 +9,13 @@ Two scrapers are available:
 | `scrape.py` | Regex/heuristics | No | Fast (~30s, async) | Good for Shopify sites |
 | `coffee_agent.py` | Local deterministic (default) or LLM | No (local) | ~1-2 min (local) | Best overall |
 
-`coffee_agent.py` supports four extraction providers:
+`coffee_agent.py` supports five extraction providers:
 
 | Provider | Cost | Speed | Setup |
 |----------|------|-------|-------|
 | `local` (default) | Free · no key · no LLM | ~1-2 min (instant on cached re-runs) | None |
 | `anthropic` | ~$3-5/run | ~10 min | `ANTHROPIC_API_KEY` in .env |
+| `openai` | Usage-based | Varies | OpenAI-compatible endpoint variables in `.env` |
 | `gemini` | Free (15 RPM) | ~3 min | `GOOGLE_GEMINI_API_KEY` in .env ([get key](https://aistudio.google.com/apikey)) |
 | `ollama` | Free (local LLM) | Varies | Install [Ollama](https://ollama.com), pull a model, run `ollama serve` |
 
@@ -66,8 +67,13 @@ python coffee_agent.py
 
 # Optional LLM providers
 python coffee_agent.py --provider anthropic
+python coffee_agent.py --provider openai
 python coffee_agent.py --provider gemini
 python coffee_agent.py --provider ollama
+
+# Test a subset of roasters (repeat --roaster for more than one)
+python coffee_agent.py --provider local --roaster "Nylon Coffee Roasters"
+python coffee_agent.py --provider local --roaster "Nylon Coffee Roasters" --roaster "Autumn Brews"
 ```
 
 Outputs `roaster_data.json`, `coffee_report.html`, and `index.html`.
@@ -76,6 +82,11 @@ The default `local` mode parses structured product data directly (see provider
 table above) — no LLM involved. The LLM providers extract from scraped page
 text instead and can produce richer tasting notes on sites that expose no
 structured data.
+
+LLM extraction sends complete product blocks in batches instead of truncating
+the catalogue. Set `LLM_BATCH_CHAR_LIMIT` in `.env` to adjust the default
+18,000-character batch target. Products omitted from a multi-product response
+are retried once individually.
 
 **Coffee-bean filtering.** Every extraction path runs each product through a
 shared title-first classifier (`is_coffee_product` in `coffee_parsing.py`) so

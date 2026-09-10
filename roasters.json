@@ -10,7 +10,7 @@
   {"name": "Fluid", "url": "https://fluidcollective.co/collections/all"},
   {"name": "Generation Coffee", "url": "https://www.generationcoffee.sg/collections/coffee-beans"},
   {"name": "Glyph Supply Co", "url": "https://www.glyphsupply.co/coffee"},
-  {"name": "Homeground", "url": "https://homegroundcoffeeroasters.com/collections/coffees"},
+  {"name": "Homeground", "url": "https://homegroundcoffeeroasters.com/collections/coffees-specialty"},
   {"name": "Kyuukei Coffee", "url": "https://kyuukeicoffee.com/collections/all"},
   {"name": "LazyBean", "url": "https://lazybean.sg/collections/frontpage"},
   {"name": "Little Big Coffee Roasters", "url": "https://littlebigcoffee.com/collections/bundle"},
@@ -18,7 +18,6 @@
   {"name": "Maxi Coffee Bar", "url": "https://maxicoffeebar.com/shop"},
   {"name": "Narrative Coffee Stand", "url": "https://narrativecoffeestand.com/collections/coffee-beans"},
   {"name": "Nylon Coffee Roasters", "url": "https://nylon.coffee/collections/coffee"},
-  {"name": "Bearded Bella", "url": "https://beardedbella.com/collections/coffee-store"},
   {"name": "Paradise Coffee Roasters", "url": "https://paradisecoffeeroasters.sg/collections/all"},
   {"name": "Parchmen & Co", "url": "https://www.parchmen.co/collections/roasted-coffee-beans"},
   {"name": "Percolate Coffee & Goods", "url": "https://www.percolate.sg/shop"},
@@ -39,7 +38,5 @@
   {"name": "Foreword Coffee", "url": "https://forewordcoffee.com/product-category/coffee-beans/"},
   {"name": "Fortune Coffee Club", "url": "https://fortunecoffee.club/collections/coffee-1"},
   {"name": "Quarter Life Coffee", "url": "https://quarterlifecoffee.com/collections/all"},
-  {"name": "Agora Coffee", "url": "https://agoracoffeecs.com/shop"},
-  {"name": "Fables Specialty Coffee", "url": "https://fablescoffee.com/collections/coffee"},
   {"name": "Brawn & Brains Coffee", "url": "https://www.brawnandbrains.sg/pages/collections-coffee"}
 ]

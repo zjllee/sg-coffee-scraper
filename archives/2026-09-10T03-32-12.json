@@ -1,0 +1,350 @@
+{
+  "scraped_at": "2026-09-10T03:32:12",
+  "provider": "openai",
+  "roasters": [
+    {
+      "name": "20grams Coffee Roastery",
+      "url": "https://20gramscoffeeroastery.com/collections/all",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Alchemist",
+      "url": "https://alchemist.global/collections/all",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Autumn Brews",
+      "url": "https://autumnbrews.coffee/shop-all/",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Cata Coffee",
+      "url": "https://catacoffee.com/collections/coffee-beans",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Compound Coffee Co.",
+      "url": "https://www.compoundcoffee.com/shop-3?Category=ESPRESSO",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Dutch Colony Coffee Co.",
+      "url": "https://www.dutchcolony.sg/collections/coffee-2",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Five Oars Coffee Roasters",
+      "url": "https://www.focr.sg/shop/coffeebeans",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Flip Coffee Roasters",
+      "url": "https://flipcoffeeroasters.com/collections/beans",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Fluid",
+      "url": "https://fluidcollective.co/collections/all",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Generation Coffee",
+      "url": "https://www.generationcoffee.sg/collections/coffee-beans",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Glyph Supply Co",
+      "url": "https://www.glyphsupply.co/coffee",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Homeground",
+      "url": "https://homegroundcoffeeroasters.com/collections/coffees",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Kyuukei Coffee",
+      "url": "https://kyuukeicoffee.com/collections/all",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "LazyBean",
+      "url": "https://lazybean.sg/collections/frontpage",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Little Big Coffee Roasters",
+      "url": "https://littlebigcoffee.com/collections/bundle",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "luli roasts.",
+      "url": "https://luliroasts.com/collections/coffee",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Maxi Coffee Bar",
+      "url": "https://maxicoffeebar.com/shop",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Narrative Coffee Stand",
+      "url": "https://narrativecoffeestand.com/collections/coffee-beans",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Nylon Coffee Roasters",
+      "url": "https://nylon.coffee/collections/coffee",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Bearded Bella",
+      "url": "https://beardedbella.com/collections/coffee-store",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Paradise Coffee Roasters",
+      "url": "https://paradisecoffeeroasters.sg/collections/all",
+      "coffees": [],
+      "summary": null,
+      "error": "No content could be fetched from the site.",
+      "method": "llm"
+    },
+    {
+      "name": "Parchmen & Co",
+      "url": "https://www.parchmen.co/collections/roasted-coffee-beans",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Percolate Coffee & Goods",
+      "url": "https://www.percolate.sg/shop",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "PPP Coffee",
+      "url": "https://pppcoffee.com/collections/beans",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Prodigal Roasters",
+      "url": "https://prodigalroasters.com/collections/all",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Roundboy",
+      "url": "https://roundboyroasters.com/collections/coffee-beans",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Small Waves Coffee Roasters",
+      "url": "https://smallwaves.coffee/collections/coffee",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Smitten Coffee Roasters",
+      "url": "https://www.smittencoffee.com/shop/coffee",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "State Of Affairs",
+      "url": "https://www.stateofaffairs.sg/coffee/",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Tad Coffee",
+      "url": "https://tadcoffee.com/shop/",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "The Community Coffee",
+      "url": "https://thecommunitycoffee.com/collections/coffee-beans",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Tiong Hoe",
+      "url": "https://tionghoe.com/collections/roasted-beans",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Zerah Coffee Roasters",
+      "url": "https://zerahcoffeeroasters.com/",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Cumulo Coffee",
+      "url": "https://www.cumulocoffee.com/",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Common Man Coffee Roasters",
+      "url": "https://commonmancoffeeroasters.com/collections/all-coffee-blends",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Bettr Coffee",
+      "url": "https://bettr.coffee/collections/coffee-beans",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Tanamera Coffee & Roastery",
+      "url": "https://www.tanameracoffee.com.sg/collections/beans-single-origin",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Foreword Coffee",
+      "url": "https://forewordcoffee.com/product-category/coffee-beans/",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Fortune Coffee Club",
+      "url": "https://fortunecoffee.club/collections/coffee-1",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Quarter Life Coffee",
+      "url": "https://quarterlifecoffee.com/collections/all",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Agora Coffee",
+      "url": "https://agoracoffeecs.com/shop",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Fables Specialty Coffee",
+      "url": "https://fablescoffee.com/collections/coffee",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    },
+    {
+      "name": "Brawn & Brains Coffee",
+      "url": "https://www.brawnandbrains.sg/pages/collections-coffee",
+      "coffees": [],
+      "summary": null,
+      "error": "OpenAI API error: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-********************************************************************************************************************************************************JQEA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}",
+      "method": "llm"
+    }
+  ]
+}

@@ -7,6 +7,7 @@ Both scrape.py (async pipeline) and the local extractor import from here.
 """
 
 import re
+from urllib.parse import urlparse
 
 from bs4 import BeautifulSoup
 
@@ -79,6 +80,90 @@ def guess_roast_level(text: str) -> str | None:
         if level in text_lower:
             return level.title()
     return None
+
+
+def shopify_products_endpoint(shop_url: str) -> str:
+    """Build a Shopify JSON endpoint without discarding a collection scope."""
+    parsed = urlparse(shop_url)
+    collection = re.match(r"^(/collections/[^/]+)", parsed.path)
+    path = f"{collection.group(1)}/products.json" if collection else "/products.json"
+    return f"{parsed.scheme}://{parsed.netloc}{path}"
+
+
+def _format_weight_amount(amount: float, unit: str) -> str:
+    """Format a calculated weight without an unnecessary decimal suffix."""
+    value = int(amount) if amount.is_integer() else amount
+    return f"{value}{unit.lower()}"
+
+
+def _parse_pack_weight(text: str) -> str | None:
+    """Parse a customer-facing weight, including multipacks such as 150g x 2."""
+    if not text:
+        return None
+    text = str(text)
+    weight_then_count = re.search(
+        r'(\d+(?:\.\d+)?)\s*(g|kg|oz|lb)\s*[x×]\s*(\d+)\b', text, re.I
+    )
+    if weight_then_count:
+        amount = float(weight_then_count.group(1)) * int(weight_then_count.group(3))
+        return _format_weight_amount(amount, weight_then_count.group(2))
+    count_then_weight = re.search(
+        r'(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)\s*(g|kg|oz|lb)\b', text, re.I
+    )
+    if count_then_weight:
+        amount = int(count_then_weight.group(1)) * float(count_then_weight.group(2))
+        return _format_weight_amount(amount, count_then_weight.group(3))
+    return parse_weight(text)
+
+
+def _shopify_variant_weight(product: dict, variant: dict) -> tuple[str | None, bool]:
+    """Return the weight encoded in a Shopify weight option.
+
+    Some stores omit the unit from later values in a Weight option (for
+    example ``150g, 300, 600``). In that case the explicit sibling value gives
+    the unit. The boolean reports whether a dedicated weight option existed so
+    callers do not incorrectly fall back to the first weight in the page body.
+    """
+    for index, option in enumerate(product.get("options", []) or [], start=1):
+        if isinstance(option, dict):
+            option_name = str(option.get("name", ""))
+            sibling_values = option.get("values", []) or []
+        else:
+            option_name = str(option)
+            sibling_values = []
+        normalized_name = option_name.strip().lower()
+        is_weight_option = (
+            "weight" in normalized_name
+            or normalized_name in {"size", "bag size", "pack size", "package size"}
+        )
+        if not is_weight_option:
+            continue
+
+        value = str(variant.get(f"option{index}") or "").strip()
+        weight = _parse_pack_weight(value)
+        if weight:
+            return weight, True
+
+        # Unitless numeric variants are meaningful only because Shopify labels
+        # this option as Weight/Size. Prefer a unit demonstrated by its sibling
+        # values; whole numbers of 10 or more are otherwise conventional grams.
+        numeric = re.fullmatch(r'(\d+(?:\.\d+)?)', value)
+        if numeric:
+            units = {
+                match.group(1).lower()
+                for sibling in sibling_values
+                for match in [re.search(r'\d\s*(g|kg|oz|lb)\b', str(sibling), re.I)]
+                if match
+            }
+            unit = next(iter(units)) if len(units) == 1 else None
+            amount = float(numeric.group(1))
+            if unit:
+                return _format_weight_amount(amount, unit), True
+            if amount >= 10:
+                return _format_weight_amount(amount, "g"), True
+        return None, True
+
+    return None, False
 
 
 def guess_process(text: str) -> str | None:
@@ -179,7 +264,8 @@ HARD_EXCLUDE_KEYWORDS = [
     "gaggia", "rancilio", "kruve", "varia", "brewista", "flair", "lelit",
     "df64", "kingrinder", "loveramics", "kalita", "moccamaster", "fellow",
     "de'longhi", "delonghi", "mhw", "conti", "markibar", "descaling",
-    "descaler", "cleaning tablet", "brush", "basket 58mm", "towel",
+    "descaler", "cleaner", "grouphead", "cleaning tablet", "brush",
+    "basket 58mm", "towel", "coffee press",
     # services / demos / non-coffee drinks-that-are-tea
     "book a demo", "earl grey", "oolong", "pu'er", "puer", "tieguanyin",
     "da hong pao", "tinned",
@@ -197,7 +283,7 @@ HARD_EXCLUDE_KEYWORDS = [
     # services / non-products
     "gift card", "giftcard", "e-gift", "voucher", "subscription",
     "masterclass", "workshop", "class", "course", "cupping", "ticket",
-    "event", "rental", "donation",
+    "event", "rental", "donation", "in-store", "in store", "instore",
     # ready-to-drink / bottled beverages & non-coffee drinks
     "bottled", "canned", "ready to drink", "ready-to-drink", "beverage",
     "chilled", "hojicha", "chai", "masala",
@@ -238,6 +324,7 @@ COFFEE_PRODUCT_TYPES = {
 NON_COFFEE_MARKERS = (
     "accessor", "equipment", "merchandise", "apparel", "giftcard",
     "gift card", "teaware", "brew gear", "education", "service", "wine",
+    "drink", "beverage",
     "pastry", "bakery", "bakes", "hardware", "vessel", "machine", "grinder",
     "glassware", "tableware", "cleaning", "magazine", "seafood", "snack",
     "homeware", "furniture", "stationery", "refractomet",
@@ -246,7 +333,7 @@ NON_COFFEE_MARKERS = (
 # Strong = enough to keep a product even past a soft-exclude word.
 STRONG_COFFEE_KEYWORDS = [
     "beans", "single origin", "single-origin", "whole bean", "decaf",
-    "geisha", "gesha", "arabica", "robusta",
+    "geisha", "gesha", "arabica", "robusta", "liberica",
 ]
 # Weak = keep only when no soft-exclude word is present.
 WEAK_COFFEE_KEYWORDS = ["coffee", "roast", "blend", "espresso"]
@@ -265,6 +352,11 @@ _FORMAT_RE = _compile_wordset(NON_BEAN_FORMAT_KEYWORDS)
 _SOFT_RE = _compile_wordset(SOFT_EXCLUDE_KEYWORDS)
 
 
+def is_non_bean_format(text: str) -> bool:
+    """Return whether text identifies drip bags, capsules, instant, etc."""
+    return bool(_FORMAT_RE.search(text or ""))
+
+
 def is_coffee_product(title: str, context: str = "", *, product_type=None,
                       tags="", strict_beans: bool = True) -> bool:
     """Return True if a product is roasted coffee (whole bean / ground).
@@ -280,7 +372,20 @@ def is_coffee_product(title: str, context: str = "", *, product_type=None,
     # 1. Hard exclusions — outright reject.
     if _HARD_RE.search(t) or _LIQUID_VOL_RE.search(t):
         return False
-    if strict_beans and _FORMAT_RE.search(t):
+    if strict_beans and is_non_bean_format(t):
+        return False
+
+    # Platform category/product-type metadata is authoritative for explicit
+    # non-bean categories such as Drinks. A drink can have an origin or the
+    # word coffee in its title, so check this before title signals rescue it.
+    ptype = (product_type or "").lower().strip()
+    tag_text = tags.lower() if isinstance(tags, str) else " ".join(tags).lower()
+    if any(m in ptype for m in NON_COFFEE_MARKERS):
+        return False
+    # Explicit Drinks/Beverage category tags are definitive. Other noisy tags
+    # (for example "grinder recommended" on real beans) are evaluated only
+    # after strong title signals below.
+    if re.search(r"\b(?:drinks?|beverages?)\b", tag_text):
         return False
 
     # 2. Signals. A real origin (or explicit bean term) is STRONG; "blend" is
@@ -305,13 +410,8 @@ def is_coffee_product(title: str, context: str = "", *, product_type=None,
     # 5. No strong signal: a non-coffee product_type or category tag rejects.
     #    This catches resold gear, teas and food shelved under a non-coffee
     #    category with no keyword in the title ("Ceado Hoop", "De'Longhi ...").
-    ptype = (product_type or "").lower().strip()
-    tag_text = tags.lower() if isinstance(tags, str) else " ".join(tags).lower()
-    if any(m in ptype for m in NON_COFFEE_MARKERS):
-        return False
     if tag_text and any(m in tag_text for m in NON_COFFEE_MARKERS):
         return False
-
     # 6. Positive product_type (e.g. Shopify "Coffee"), then a weak title keyword.
     if ptype in COFFEE_PRODUCT_TYPES:
         return True
@@ -353,7 +453,9 @@ def extract_shopify_coffees(products: list[dict], *, per_variant: bool = True,
                                  strict_beans=strict_beans):
             continue
 
-        # Clean body HTML for text extraction
+        # Convert the product description to readable text before extracting
+        # labeled fields. Shopify themes often split labels and values across
+        # HTML elements, which makes regexes against raw HTML unreliable.
         body_text = BeautifulSoup(body, "lxml").get_text(" ", strip=True) if body else ""
         search_text = f"{title} {body_text} {tags}"
 
@@ -366,16 +468,26 @@ def extract_shopify_coffees(products: list[dict], *, per_variant: bool = True,
         for v in variants:
             if skip_unavailable and v.get("available") is False:
                 continue
+            # A bean product can expose a non-bean format as one of its
+            # variants (Homeground's Vanta/Glow In The Dark include a Drip Bag
+            # alongside 250g/500g/1kg). Apply the format gate at both levels.
+            if strict_beans and is_non_bean_format(str(v.get("title", ""))):
+                continue
             price = parse_price(str(v.get("price", ""))) or parse_price(title)
+            # Shopify's `grams` is sometimes the shipping/packed weight. A
+            # named customer-facing Weight/Size option is authoritative and
+            # can contain multipacks or unitless sibling values.
+            weight, has_weight_option = _shopify_variant_weight(prod, v)
+            if not weight:
+                weight = _parse_pack_weight(v.get("title", ""))
             weight_grams = v.get("grams", 0)
-            if weight_grams and weight_grams > 0:
+            if not weight and weight_grams and weight_grams > 0:
                 if weight_grams % 1000 == 0:
                     weight = f"{weight_grams // 1000}kg"
                 else:
                     weight = f"{weight_grams}g"
-            else:
-                weight = (parse_weight(v.get("title", "")) or parse_weight(title)
-                          or parse_weight(body))
+            if not weight and not has_weight_option:
+                weight = parse_weight(title) or parse_weight(body_text)
             key = (price, weight)
             if key in seen:
                 continue

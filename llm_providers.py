@@ -1,8 +1,9 @@
 """
 LLM provider abstraction for coffee extraction.
 
-Supports three backends:
+Supports four backends:
   - anthropic: Claude Sonnet via Anthropic API (paid)
+  - openai:    OpenAI Responses API (paid)
   - gemini:    Google Gemini via free-tier API
   - ollama:    Local LLMs via Ollama HTTP API
 """
@@ -56,6 +57,43 @@ class AnthropicProvider(LLMProvider):
             return message.content[0].text.strip()
         except anthropic.APIError as e:
             raise LLMError(f"Anthropic API error: {e}")
+
+
+class OpenAIProvider(LLMProvider):
+    name = "openai"
+
+    def __init__(self):
+        import openai
+
+        api_key = os.environ.get("SOCLAAS_API_KEY")
+        if not api_key:
+            raise LLMError(
+                "SOCLAAS_API_KEY not set. Add it to your .env file."
+            )
+        self.client = openai.OpenAI(
+            base_url=os.environ.get(
+                "SOCLAAS_BASE_URL",
+                "https://soclaas-api.comp.nus.edu.sg/v1",
+            ),
+            api_key=api_key,
+        )
+        self.model = os.environ.get("SOCLAAS_MODEL", "default")
+
+    def generate(self, prompt: str, max_tokens: int = 8192) -> str:
+        import openai
+
+        try:
+            response = self.client.chat.completions.create(
+                model=self.model,
+                messages=[{"role": "user", "content": prompt}],
+                max_tokens=max_tokens,
+            )
+            output = response.choices[0].message.content.strip()
+            if not output:
+                raise LLMError("OpenAI API returned an empty response.")
+            return output
+        except openai.APIError as e:
+            raise LLMError(f"OpenAI API error: {e}") from e
 
 
 class GeminiProvider(LLMProvider):
@@ -140,6 +178,7 @@ class OllamaProvider(LLMProvider):
 
 PROVIDERS = {
     "anthropic": AnthropicProvider,
+    "openai": OpenAIProvider,
     "gemini": GeminiProvider,
     "ollama": OllamaProvider,
 }
