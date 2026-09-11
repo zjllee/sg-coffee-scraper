@@ -16,7 +16,7 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin
 
 import httpx
 from bs4 import BeautifulSoup
@@ -30,6 +30,7 @@ from coffee_parsing import (
     guess_roast_level,
     parse_price,
     parse_weight,
+    shopify_products_endpoint,
 )
 
 # Roaster list lives in roasters.json (single source of truth).
@@ -48,9 +49,25 @@ TOTAL_LIMIT = 500_000  # cap total scraped text
 TIMEOUT = 20
 
 
-def get_base_url(url: str) -> str:
-    parsed = urlparse(url)
-    return f"{parsed.scheme}://{parsed.netloc}"
+def get_roaster_urls(bookmark: dict) -> list[str]:
+    """Return the primary URL followed by any optional additional scrape URLs."""
+    return list(dict.fromkeys([bookmark["url"], *bookmark.get("additional_urls", [])]))
+
+
+def deduplicate_coffees(coffees: list[dict]) -> list[dict]:
+    """Deduplicate products collected from overlapping collection pages."""
+    unique = []
+    seen = set()
+    for coffee in coffees:
+        key = (
+            str(coffee.get("name") or "").strip().casefold(),
+            str(coffee.get("weight") or "").strip().casefold(),
+            str(coffee.get("price") or "").strip().casefold(),
+        )
+        if key not in seen:
+            seen.add(key)
+            unique.append(coffee)
+    return unique
 
 
 # Parsing/normalization helpers live in coffee_parsing.py (shared with the
@@ -59,12 +76,13 @@ def get_base_url(url: str) -> str:
 
 # ---------- Shopify products.json scraping ----------
 
-async def try_shopify_json(client: httpx.AsyncClient, base_url: str) -> list[dict] | None:
-    """Try fetching products via Shopify's /products.json endpoint."""
+async def try_shopify_json(client: httpx.AsyncClient, shop_url: str) -> list[dict] | None:
+    """Try Shopify JSON while preserving a collection URL's scope."""
     products = []
+    endpoint = shopify_products_endpoint(shop_url)
     page = 1
     while page <= 10:  # safety cap
-        url = f"{base_url}/products.json?limit=250&page={page}"
+        url = f"{endpoint}?limit=250&page={page}"
         try:
             resp = await client.get(url, timeout=TIMEOUT)
             if resp.status_code != 200:
@@ -166,23 +184,27 @@ async def scrape_roaster(client: httpx.AsyncClient, bookmark: dict, semaphore: a
     """Scrape a single roaster and return structured data."""
     name = bookmark["name"]
     url = bookmark["url"]
-    base_url = get_base_url(url)
+    urls = get_roaster_urls(bookmark)
 
     async with semaphore:
-        print(f"  Scraping {name}...", flush=True)
+        print(f"  Scraping {name} ({len(urls)} URL{'s' if len(urls) != 1 else ''})...", flush=True)
+        coffees = []
+        methods = []
+        for scrape_url in urls:
+            # Strategy 1: Try Shopify JSON
+            products = await try_shopify_json(client, scrape_url)
+            if products:
+                coffees.extend(extract_shopify_coffees(products, name))
+                methods.append("shopify_json")
+            else:
+                # Strategy 2: HTML scraping
+                page_text = await fetch_pages(client, scrape_url)
+                coffees.extend(extract_coffees_from_html(page_text, name, scrape_url))
+                methods.append("html_scrape")
 
-        # Strategy 1: Try Shopify JSON
-        products = await try_shopify_json(client, base_url)
-        if products:
-            coffees = extract_shopify_coffees(products, name)
-            method = "shopify_json"
-            print(f"  OK {name}: {len(coffees)} coffees (Shopify JSON, {len(products)} total products)")
-        else:
-            # Strategy 2: HTML scraping
-            page_text = await fetch_pages(client, url)
-            coffees = extract_coffees_from_html(page_text, name, url)
-            method = "html_scrape"
-            print(f"  OK {name}: {len(coffees)} coffees (HTML scrape)")
+        coffees = deduplicate_coffees(coffees)
+        method = methods[0] if len(set(methods)) == 1 else "mixed"
+        print(f"  OK {name}: {len(coffees)} coffees ({method}, {len(urls)} URL{'s' if len(urls) != 1 else ''})")
 
         return {
             "roaster": name,

@@ -66,11 +66,13 @@ class TestSemanticBatching(unittest.TestCase):
             "variants": [
                 {"title": "250g", "price": "22.00", "grams": 250},
                 {"title": "Drip Bag", "price": "3.60", "grams": 12},
+                {"title": "250g (Corporate)", "price": "17.00", "grams": 250},
             ],
         }])
 
         self.assertIn("Variant: 250g", text)
         self.assertNotIn("Drip Bag", text)
+        self.assertNotIn("Corporate", text)
 
     def test_splits_only_at_complete_product_boundaries(self):
         source = "\n\n".join([

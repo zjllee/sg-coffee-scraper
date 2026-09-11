@@ -25,6 +25,7 @@ from coffee_parsing import (  # noqa: E402
 from local_extractor import (  # noqa: E402
     _tier_jsonld,
     _tier_line_scan,
+    _tier_squarespace,
     _tier_woocommerce,
     build_summary,
 )
@@ -51,9 +52,20 @@ class TestParseWeight(unittest.TestCase):
         cases = [
             ("250g", "250g"),
             ("250 g", "250g"),
+            ("Available only in 200 grams", "200g"),
+            ("Available in 150grams", "150g"),
+            ("200 gram", "200g"),
+            ("200 grammes", "200g"),
+            ("200 gramme", "200g"),
+            ("250 gm", "250g"),
+            ("250 gr.", "250g"),
             ("1kg bag", "1kg"),
+            ("0.5 kilograms", "0.5kg"),
+            ("1 kilogramme", "1kg"),
             ("12 oz", "12oz"),
+            ("12 ounces", "12oz"),
             ("1 lb", "1lb"),
+            ("1 pound", "1lb"),
             ("200G", "200g"),
             ("no weight", None),
             ("", None),
@@ -69,6 +81,9 @@ class TestPricePer100g(unittest.TestCase):
 
     def test_kg_conversion(self):
         self.assertEqual(compute_price_per_100g("$50", "1kg"), "$5.00")
+
+    def test_written_unit_conversion(self):
+        self.assertEqual(compute_price_per_100g("$28", "200 grams"), "$14.00")
 
     def test_oz_conversion(self):
         # 12 oz = 340.194g -> 18 / 340.194 * 100 = 5.29
@@ -145,6 +160,27 @@ class TestShopifyExtraction(unittest.TestCase):
         records = extract_shopify_coffees([product])
         self.assertEqual([(r["weight"], r["price"]) for r in records],
                          [("250g", "$22.00")])
+
+    def test_non_retail_pricing_variants_are_skipped(self):
+        product = {
+            "title": "Daily Driver Blend",
+            "product_type": "Coffee",
+            "body_html": "Roasted coffee beans.",
+            "variants": [
+                {"title": "250g / Whole Beans", "price": "20.50"},
+                {"title": "1kg / Whole Beans", "price": "61.50"},
+                {"title": "250g (Corporate) / Whole Beans (Corporate)", "price": "17.00"},
+                {"title": "250g (Wholesale) / Whole Beans (Wholesale)", "price": "12.44"},
+                {"title": "1kg (Kkreate) / Whole Beans (Kkreate)", "price": "40.00"},
+            ],
+        }
+
+        records = extract_shopify_coffees([product])
+
+        self.assertEqual(
+            [(row["weight"], row["price"]) for row in records],
+            [("250g", "$20.50"), ("1kg", "$61.50")],
+        )
 
     def test_weight_option_infers_units_and_totals_multipacks(self):
         product = {
@@ -346,6 +382,38 @@ class TestLineScanTier(unittest.TestCase):
         names = [r["name"] for r in records]
         self.assertTrue(any("Kenya" in n for n in names))
         self.assertFalse(any("Mug" in n for n in names))
+
+
+class TestSquarespaceTier(unittest.TestCase):
+    def test_extracts_written_gram_weight_from_product_text(self):
+        payload = {
+            "items": [{
+                "title": "Alo Gemechu",
+                "excerpt": "Coffee beans. Available only in 200 grams.",
+                "structuredContent": {
+                    "variants": [{
+                        "attributes": {"Roast": "Filter"},
+                        "priceMoney": {"currency": "SGD", "value": "28.00"},
+                        "weight": 0,
+                    }],
+                },
+            }],
+        }
+
+        class Cache:
+            def get(self, _url):
+                return json.dumps(payload)
+
+        records = _tier_squarespace(
+            "Five Oars Coffee Roasters",
+            "https://www.focr.sg/shop/coffeebeans",
+            None,
+            Cache(),
+        )
+
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["weight"], "200g")
+        self.assertEqual(records[0]["price_per_100g"], "$14.00")
 
 
 class TestBuildSummary(unittest.TestCase):

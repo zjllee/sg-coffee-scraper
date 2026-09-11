@@ -27,6 +27,7 @@ from dotenv import load_dotenv
 from coffee_parsing import (
     is_coffee_product,
     is_non_bean_format,
+    is_non_retail_variant,
     shopify_products_endpoint,
 )
 from http_cache import HttpCache
@@ -247,7 +248,7 @@ def _format_shopify_products(products: list[dict]) -> str:
         variant_lines = []
         for v in variants:
             vt = v.get("title", "")
-            if is_non_bean_format(vt):
+            if is_non_bean_format(vt) or is_non_retail_variant(vt):
                 continue
             price = v.get("price", "")
             grams = v.get("grams", 0)
@@ -445,6 +446,11 @@ def _deduplicate_coffees(coffees: list[dict]) -> list[dict]:
     return unique
 
 
+def get_roaster_urls(bookmark: dict) -> list[str]:
+    """Return the primary URL followed by any optional additional scrape URLs."""
+    return list(dict.fromkeys([bookmark["url"], *bookmark.get("additional_urls", [])]))
+
+
 def extract_coffees_batched(
     provider: LLMProvider,
     roaster_name: str,
@@ -584,7 +590,7 @@ def generate_report(data: dict, provider_name: str = "anthropic"):
     --bg: #0f1114; --surface: #1a1d23; --surface2: #22262e;
     --border: #2d3139; --text: #e4e4e7; --muted: #9ca3af;
     --accent: #c8a97e; --accent2: #a67c52; --green: #6ee7b7;
-    --blue: #93c5fd; --red: #fca5a5; --gold: #fbbf24;
+    --blue: #93c5fd; --red: #fca5a5;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -593,13 +599,13 @@ def generate_report(data: dict, provider_name: str = "anthropic"):
   }
   .container { max-width: 1400px; margin: 0 auto; padding: 2rem 1rem; }
   header {
-    text-align: center; padding: 3rem 1rem;
+    text-align: center; padding: 1.5rem 1rem;
     border-bottom: 1px solid var(--border); margin-bottom: 2rem;
   }
-  header h1 { font-size: 2.5rem; color: var(--accent); margin-bottom: 0.5rem; }
+  header h1 { font-size: 2rem; color: var(--accent); margin-bottom: 0.25rem; }
   header p { color: var(--muted); }
   .stats {
-    display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2rem;
+    display: flex; gap: 1rem; justify-content: flex-start; flex-wrap: wrap; margin-bottom: 2rem;
   }
   .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
     padding: 1.25rem 2rem; text-align: center; }
@@ -607,15 +613,49 @@ def generate_report(data: dict, provider_name: str = "anthropic"):
   .stat .lbl { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
   /* "of N" line, shown only while a filter is narrowing the stat above it */
   .stat .sub { color: var(--muted); font-size: 0.72rem; margin-top: 0.2rem; opacity: 0.75; min-height: 0.95rem; }
-  .highlight-card {
-    background: linear-gradient(135deg, rgba(251,191,36,0.1), rgba(200,169,126,0.1));
-    border: 1px solid var(--gold); border-radius: 12px;
-    padding: 1.5rem; text-align: center; margin-bottom: 2rem;
+  .cost-chart { background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 1.25rem; margin-bottom: 2rem; }
+  .cost-chart h2 { font-size: 1.05rem; margin-bottom: 0.25rem; }
+  .cost-chart-note { color: var(--muted); font-size: 0.78rem; margin-bottom: 1rem; }
+  .cost-chart-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; }
+  .cost-chart-layout.has-details { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); }
+  .cost-row { display: grid; grid-template-columns: minmax(150px, 1fr) 3fr 170px 62px;
+    gap: 0.75rem; align-items: center; margin: 0.45rem 0; font-size: 0.78rem; }
+  .cost-row.selected { background: rgba(200,169,126,0.07); border-radius: 6px; }
+  .cost-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cost-track { height: 10px; position: relative; background: var(--surface2); border-radius: 999px; }
+  .cost-range { position: absolute; top: 2px; height: 6px; background: var(--accent2); border-radius: 999px; }
+  .cost-average { position: absolute; top: -3px; width: 2px; height: 16px; background: var(--accent); }
+  .cost-values { color: var(--muted); white-space: nowrap; text-align: right; }
+  .cost-axis { margin-left: 34%; margin-right: 245px; color: var(--muted); font-size: 0.7rem;
+    display: flex; justify-content: space-between; }
+  .cost-detail-toggle, .cost-detail-close {
+    border: 1px solid var(--border); background: var(--surface2); color: var(--muted);
+    border-radius: 6px; cursor: pointer; font-size: 0.72rem;
   }
-  .highlight-label { color: var(--gold); font-size: 0.8rem; text-transform: uppercase;
-    letter-spacing: 0.1em; font-weight: 600; }
-  .highlight-name { font-size: 1.3rem; font-weight: 700; margin: 0.25rem 0; }
-  .highlight-detail { color: var(--muted); }
+  .cost-detail-toggle { padding: 0.3rem 0.45rem; }
+  .cost-detail-toggle:hover, .cost-detail-toggle.active { border-color: var(--accent); color: var(--accent); }
+  .cost-detail-panel {
+    position: sticky; top: 1rem; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--surface2); padding: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto;
+  }
+  .cost-detail-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+  .cost-detail-header h3 { color: var(--accent); font-size: 0.95rem; line-height: 1.35; }
+  .cost-detail-metric, .cost-detail-note { color: var(--muted); font-size: 0.75rem; }
+  .cost-detail-metric { margin-top: 0.2rem; }
+  .cost-detail-note { margin: 0.75rem 0; }
+  .cost-detail-close { flex: 0 0 auto; padding: 0.15rem 0.45rem; font-size: 1rem; line-height: 1.2; }
+  .cost-detail-list { display: flex; flex-direction: column; gap: 0.5rem; }
+  .cost-detail-empty { color: var(--muted); font-size: 0.78rem; font-style: italic; }
+  .cost-detail-item { border-top: 1px solid var(--border); padding-top: 0.5rem; }
+  .cost-detail-name { font-size: 0.8rem; line-height: 1.35; }
+  .cost-detail-price { color: var(--accent); font-size: 0.78rem; font-weight: 600; }
+  .cost-detail-package { color: var(--muted); font-size: 0.72rem; }
+  .chart-nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    margin-bottom: 1.25rem; }
+  .chart-nav a { color: var(--accent); text-decoration: none; font-size: 0.85rem; }
+  .chart-nav a:hover { text-decoration: underline; }
+  .chart-controls { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; flex-wrap: wrap; }
   .filter-bar {
     background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
     padding: 1rem 1.25rem; margin-bottom: 2rem; display: flex; gap: 1rem; flex-wrap: wrap;
@@ -656,7 +696,6 @@ def generate_report(data: dict, provider_name: str = "anthropic"):
   .roaster-header a { color: var(--accent); text-decoration: none; font-size: 0.85rem; }
   .roaster-header a:hover { text-decoration: underline; }
   .count { color: var(--muted); font-weight: 400; font-size: 0.95rem; }
-  .roaster-summary { color: var(--muted); font-style: italic; margin-bottom: 0.75rem; font-size: 0.9rem; }
   .error-msg { color: var(--red); font-size: 0.9rem; }
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
@@ -664,12 +703,6 @@ def generate_report(data: dict, provider_name: str = "anthropic"):
     color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
   td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
   tr:hover { background: var(--surface2); }
-  .best-value { background: rgba(251,191,36,0.06); }
-  .best-tag {
-    display: inline-block; background: var(--gold); color: #000; font-size: 0.65rem;
-    padding: 0.1rem 0.4rem; border-radius: 4px; font-weight: 700; margin-left: 0.5rem;
-    vertical-align: middle;
-  }
   .notes { max-width: 200px; font-style: italic; color: var(--muted); }
   footer {
     text-align: center; padding: 2rem; border-top: 1px solid var(--border);
@@ -719,84 +752,59 @@ def generate_report(data: dict, provider_name: str = "anthropic"):
   }
   .dropdown-action-btn:hover { border-color: var(--accent); color: var(--accent); }
   /* Archive select */
-  .archive-select {
+  .archive-select, .chart-sort-select {
     padding: 0.4rem 0.85rem; border-radius: 6px; border: 1px solid var(--border);
     background: var(--surface2); color: var(--text); font-size: 0.82rem;
     cursor: pointer; outline: none;
   }
-  .archive-select:focus { border-color: var(--accent); }
+  .archive-select:focus, .chart-sort-select:focus { border-color: var(--accent); }
   .archive-msg {
     color: var(--muted); font-size: 0.8rem; font-style: italic;
     text-align: center; padding: 0.5rem; display: none;
   }
+  @media (max-width: 1050px) {
+    .cost-chart-layout.has-details { grid-template-columns: 1fr; }
+    .cost-detail-panel { position: static; max-height: none; }
+  }
   @media (max-width: 768px) {
     header h1 { font-size: 1.8rem; }
-    .stats { flex-direction: column; align-items: center; }
+    .stats { flex-direction: column; align-items: flex-start; }
     th, td { padding: 0.4rem 0.5rem; font-size: 0.8rem; }
+    .cost-row { grid-template-columns: minmax(120px, 1fr) 2fr 58px; }
+    .cost-values { grid-column: 2; text-align: left; }
+    .cost-detail-toggle { grid-column: 3; grid-row: 1 / span 2; }
+    .cost-axis { margin-left: 34%; margin-right: 70px; }
   }
 </style>
 </head>
 <body>
 <header>
   <h1>Singapore Coffee Report</h1>
-  <p id="subtitle"></p>
-  <p id="scraped-date" style="margin-top:0.3rem; font-size:0.85rem;"></p>
 </header>
 <div class="container">
-  <div class="stats" id="stats"></div>
-  <div id="best-value-container"></div>
-  <div class="filter-bar">
-    <input type="text" id="search" placeholder="Search coffees, origins, tasting notes..." oninput="applyFilters()">
-    <div class="filter-group">
-      <span class="filter-label">Weight</span>
-      <button class="filter-btn active" data-weight="all" onclick="setWeight(this,'all')">All</button>
-      <button class="filter-btn" data-weight="small" onclick="setWeight(this,'small')">&lt; 400g</button>
-      <button class="filter-btn" data-weight="large" onclick="setWeight(this,'large')">&gt; 400g</button>
-    </div>
-    <div class="filter-group">
-      <span class="filter-label">Price / 100g</span>
-      <button class="filter-btn active" data-price="all" onclick="setPriceBand(this,null,null)">All</button>
-      <button class="filter-btn" data-price="b1" onclick="setPriceBand(this,null,5)">&lt; $5</button>
-      <button class="filter-btn" data-price="b2" onclick="setPriceBand(this,5,10)">$5&ndash;10</button>
-      <button class="filter-btn" data-price="b3" onclick="setPriceBand(this,10,20)">$10&ndash;20</button>
-      <button class="filter-btn" data-price="b4" onclick="setPriceBand(this,20,null)">$20+</button>
-      <input class="price-input" type="number" id="priceMin" min="0" step="0.5"
-             placeholder="min" oninput="onPriceInput()" title="Minimum price per 100g">
-      <span class="price-sep">&ndash;</span>
-      <input class="price-input" type="number" id="priceMax" min="0" step="0.5"
-             placeholder="max" oninput="onPriceInput()" title="Maximum price per 100g">
-    </div>
-    <div class="filter-group">
-      <span class="filter-label">Sort rows by</span>
-      <button class="filter-btn active" data-sort="default" onclick="setSort(this,'default')">Default</button>
-      <button class="filter-btn" data-sort="price" onclick="setSort(this,'price')">Price / 100g &#8593;</button>
-      <button class="filter-btn" data-sort="alpha" onclick="setSort(this,'alpha')">A &rarr; Z</button>
-    </div>
-    <div class="filter-group">
-      <span class="filter-label">Roasters</span>
-      <div class="roaster-dropdown-wrap" id="roasterDropdownWrap">
-        <button class="roaster-dropdown-btn" id="roasterDropdownBtn" onclick="toggleRoasterDropdown(event)">
-          <span id="roasterBtnLabel">All roasters</span> &#9660;
-        </button>
-        <div class="roaster-dropdown-panel" id="roasterDropdownPanel">
-          <input class="roaster-dropdown-search" type="text" placeholder="Find roaster..." oninput="filterRoasterList(this)">
-          <div class="roaster-list" id="roasterList"></div>
-          <div class="dropdown-actions">
-            <button class="dropdown-action-btn" onclick="selectAllRoasters()">Select all</button>
-            <button class="dropdown-action-btn" onclick="deselectAllRoasters()">Deselect all</button>
-          </div>
-        </div>
+  <div class="chart-nav">
+    <a href="index.html">&larr; Back to coffee listings</a>
+    <div class="chart-controls">
+      <div class="filter-group">
+        <label class="filter-label" for="chart-sort-select">Sort chart by</label>
+        <select class="chart-sort-select" id="chart-sort-select" onchange="setChartSort(this.value)">
+          <option value="avg">Average price</option>
+          <option value="min">Minimum price</option>
+          <option value="second">2nd-lowest price</option>
+          <option value="third">3rd-lowest price</option>
+        </select>
       </div>
-    </div>
-    <div class="filter-group" id="archive-group">
-      <span class="filter-label">Run</span>
-      <select class="archive-select" id="archive-select">
-        <option value="">Latest</option>
-      </select>
+      <div class="filter-group" id="archive-group">
+        <span class="filter-label">Run</span>
+        <select class="archive-select" id="archive-select">
+          <option value="">Latest</option>
+        </select>
+      </div>
     </div>
   </div>
   <p class="archive-msg" id="archive-msg">Archive browsing requires an HTTP server. Run: python -m http.server 8000</p>
-  <div id="roasters"></div>
+  <div class="stats" id="stats"></div>
+  <div class="cost-chart" id="cost-chart"></div>
 </div>
 <footer id="footer"></footer>
 <script>
@@ -807,6 +815,9 @@ let currentWeight = 'all';
 let currentSort = 'default';
 let priceMin = null;   // inclusive lower bound on price per 100g (null = no bound)
 let priceMax = null;   // exclusive upper bound on price per 100g (null = no bound)
+let chartSort = 'avg';
+let chartDetailName = null;
+let currentChartData = [];
 let totalCoffees = 0;  // unfiltered totals for the current run, for the "of N" line
 let totalRoasters = 0;
 let hiddenRoasters = new Set();
@@ -837,6 +848,7 @@ function parsePricePer100g(str) {
 // ── Data Loading ──
 function loadData(data) {
   currentData = data;
+  chartDetailName = null;
   hiddenRoasters.clear();
   originalOrders = new WeakMap();
   renderAll();
@@ -890,31 +902,117 @@ function renderAll() {
   totalCoffees = roasters.reduce((s, r) => s + (r.coffees || []).length, 0);
   totalRoasters = roasters.filter(r => r.coffees && r.coffees.length > 0).length;
 
-  // Stats. The Coffees/Roasters numbers are filled in by updateStats() so they
-  // track the filters; Attempted is a property of the run, so it stays fixed.
+  // Static run totals; the report page is chart-only.
   document.getElementById('stats').innerHTML =
-    '<div class="stat"><div class="num" id="stat-coffees"></div><div class="lbl">Coffees</div>' +
-      '<div class="sub" id="stat-coffees-sub"></div></div>' +
-    '<div class="stat"><div class="num" id="stat-roasters"></div><div class="lbl">Roasters</div>' +
-      '<div class="sub" id="stat-roasters-sub"></div></div>' +
+    '<div class="stat"><div class="num">' + totalCoffees + '</div><div class="lbl">Coffees</div></div>' +
+    '<div class="stat"><div class="num">' + totalRoasters + '</div><div class="lbl">Roasters</div></div>' +
     '<div class="stat"><div class="num">' + roasters.length + '</div><div class="lbl">Attempted</div>' +
-      '<div class="sub"></div></div>';
-
-  // Roaster cards (best-value highlight is applied by applyFilters, below)
-  const container = document.getElementById('roasters');
-  container.innerHTML = roasters.map((r, i) => renderRoasterCard(r, i)).join('');
+      '</div>';
+  renderCostChart(roasters);
 
   // Header
   const provider = data.provider || 'Claude API';
-  document.getElementById('subtitle').textContent =
-    'Extracted via ' + provider + ' from ' + roasters.length + ' roasters';
-  document.getElementById('scraped-date').textContent = 'Scraped: ' + (data.scraped_at || '');
   document.getElementById('footer').innerHTML =
     '<p>Generated by coffee_agent.py using ' + esc(provider) + '</p>';
 
-  // Rebuild filters
-  buildRoasterDropdown();
-  applyFilters();
+}
+
+function renderCostChart(roasters) {
+  const chart = document.getElementById('cost-chart');
+  const chartData = roasters.map(r => {
+    const items = (r.coffees || []).map(c => {
+      const grams = parseGrams(c.weight);
+      const per100 = parsePricePer100g(c.price_per_100g);
+      if (grams === null || grams < 100 || grams >= 400 || !Number.isFinite(per100) || per100 < 5 || per100 > 30) return null;
+      return {
+        name: c.name || 'Unnamed coffee',
+        price: c.price || null,
+        weight: c.weight || null,
+        per100: per100,
+      };
+    }).filter(Boolean);
+    const values = items.map(item => item.per100);
+    if (!values.length) return null;
+    values.sort((a, b) => a - b);
+    return {
+      name: r.name,
+      items: items,
+      min: values[0],
+      second: values.length >= 2 ? values[1] : null,
+      third: values.length >= 3 ? values[2] : null,
+      max: values[values.length - 1],
+      avg: values.reduce((s, v) => s + v, 0) / values.length,
+    };
+  }).filter(Boolean);
+  const sortValue = d => d[chartSort];
+  chartData.sort((a, b) => {
+    const av = sortValue(a);
+    const bv = sortValue(b);
+    if (av === null && bv === null) return a.name.localeCompare(b.name);
+    if (av === null) return 1;
+    if (bv === null) return -1;
+    return av - bv || a.name.localeCompare(b.name);
+  });
+  currentChartData = chartData;
+  const sortLabels = {
+    avg: 'average price',
+    min: 'minimum price',
+    second: '2nd-lowest price',
+    third: '3rd-lowest price',
+  };
+  let selected = chartData.find(d => d.name === chartDetailName) || null;
+  if (!selected) chartDetailName = null;
+  const pct = value => ((value - 5) / 25 * 100).toFixed(2);
+  const rowsHtml = chartData.map((d, index) => {
+    const isSelected = selected && selected.name === d.name;
+    return '<div class="cost-row' + (isSelected ? ' selected' : '') + '"><div class="cost-name" title="' + esc(d.name) + '">' + esc(d.name) + '</div>' +
+      '<div class="cost-track"><span class="cost-range" style="left:' + pct(d.min) + '%;width:' + (pct(d.max) - pct(d.min)).toFixed(2) + '%"></span>' +
+      '<span class="cost-average" style="left:' + pct(d.avg) + '%"></span></div>' +
+      '<div class="cost-values">$' + d.min.toFixed(2) + ' – $' + d.avg.toFixed(2) + ' – $' + d.max.toFixed(2) + '</div>' +
+      '<button class="cost-detail-toggle' + (isSelected ? ' active' : '') + '" type="button" aria-expanded="' + (isSelected ? 'true' : 'false') + '" onclick="toggleCostItems(' + index + ')">' + (isSelected ? 'Hide' : 'Items') + '</button></div>';
+  }).join('');
+  let detailHtml = '';
+  if (selected) {
+    const selectedValue = selected[chartSort];
+    const hasSelectedValue = selectedValue !== null;
+    const detailItems = (chartSort === 'avg'
+      ? selected.items
+      : hasSelectedValue
+        ? selected.items.filter(item => Math.abs(item.per100 - selectedValue) < 0.005)
+        : [])
+      .slice().sort((a, b) => a.per100 - b.per100 || a.name.localeCompare(b.name));
+    const rankNeeded = chartSort === 'second' ? 2 : 3;
+    const detailNote = !hasSelectedValue
+      ? 'This roaster has fewer than ' + rankNeeded + ' eligible coffee rows.'
+      : chartSort === 'avg'
+      ? 'All eligible coffee rows contributing to this average.'
+      : 'Coffee item(s) at this ranked price; ties are shown together.';
+    const detailList = detailItems.length
+      ? detailItems.map(item => '<div class="cost-detail-item"><div class="cost-detail-name">' + esc(item.name) + '</div>' +
+          '<div class="cost-detail-price">$' + item.per100.toFixed(2) + '/100g</div>' +
+          '<div class="cost-detail-package">' + esc((item.price || 'Price unavailable') + (item.weight ? ' · ' + item.weight : '')) + '</div></div>').join('')
+      : '<p class="cost-detail-empty">No item is available for this rank.</p>';
+    detailHtml = '<aside class="cost-detail-panel"><div class="cost-detail-header"><div><h3>' + esc(selected.name) + '</h3>' +
+      '<p class="cost-detail-metric">' + sortLabels[chartSort] + ': ' + (hasSelectedValue ? '$' + selectedValue.toFixed(2) + '/100g' : 'not available') + '</p></div>' +
+      '<button class="cost-detail-close" type="button" aria-label="Close item details" onclick="toggleCostItems(-1)">&times;</button></div>' +
+      '<p class="cost-detail-note">' + detailNote + '</p><div class="cost-detail-list">' +
+      detailList + '</div></aside>';
+  }
+  chart.innerHTML = '<h2>Cost per 100g by roaster</h2>' +
+    '<p class="cost-chart-note">Sorted by ' + sortLabels[chartSort] + ' (ascending). Eligible rows only: 100g ≤ weight &lt; 400g and $5–$30 per 100g. Range shows min–max; marker shows average. Ranked prices count tied coffee rows separately.</p>' +
+    '<div class="cost-chart-layout' + (selected ? ' has-details' : '') + '"><div class="cost-chart-main">' + rowsHtml +
+    '<div class="cost-axis"><span>$5</span><span>$10</span><span>$15</span><span>$20</span><span>$25</span><span>$30</span></div></div>' + detailHtml + '</div>';
+}
+
+function setChartSort(value) {
+  chartSort = ['avg', 'min', 'second', 'third'].includes(value) ? value : 'avg';
+  renderCostChart((currentData.roasters || []).slice());
+}
+
+function toggleCostItems(index) {
+  const selected = index >= 0 ? currentChartData[index] : null;
+  chartDetailName = selected && chartDetailName !== selected.name ? selected.name : null;
+  renderCostChart((currentData.roasters || []).slice());
 }
 
 function renderRoasterCard(r, index) {
@@ -931,10 +1029,6 @@ function renderRoasterCard(r, index) {
   }
 
   if (!coffees.length) return '';
-
-  const summaryHtml = r.summary
-    ? '<p class="roaster-summary">' + esc(r.summary) + '</p>'
-    : '';
 
   const rows = coffees.map(c => {
     return '<tr>' +
@@ -953,7 +1047,6 @@ function renderRoasterCard(r, index) {
     '<div class="roaster-header">' +
     '<h2>' + esc(name) + ' <span class="count">(' + coffees.length + ' coffees)</span></h2>' +
     '<a href="' + esc(url) + '" target="_blank">Visit Shop</a></div>' +
-    summaryHtml +
     '<div class="table-wrap"><table><thead><tr>' +
     '<th>Name</th><th>Origin</th><th>Process</th><th>Roast</th>' +
     '<th>Tasting Notes</th><th>Price</th><th>Weight</th><th>Per 100g</th>' +
@@ -1160,7 +1253,6 @@ function applyFilters() {
   });
 
   updateStats(shownCoffees, shownRoasters);
-  updateBestValue();
 }
 
 // Coffees/Roasters stats track the visible set; the "of N" line appears only
@@ -1179,53 +1271,6 @@ function updateStats(shownCoffees, shownRoasters) {
   });
 }
 
-// Recompute the Best Value box + row tag over whatever is currently visible
-// (respects the roaster, search, weight and price filters). Reads the rendered DOM
-// directly, so it needs no mapping back to the source data.
-function updateBestValue() {
-  document.querySelectorAll('tr.best-value').forEach(r => r.classList.remove('best-value'));
-  document.querySelectorAll('span.best-tag').forEach(s => s.remove());
-
-  let best = null;
-  let bestVal = Infinity;
-  document.querySelectorAll('.roaster-card').forEach(card => {
-    if (card.style.display === 'none') return;
-    const h2 = card.querySelector('h2');
-    const roaster = (h2 && h2.childNodes[0]) ? h2.childNodes[0].textContent.trim() : '';
-    const tbody = card.querySelector('tbody');
-    if (!tbody) return;
-    Array.from(tbody.rows).forEach(row => {
-      if (row.classList.contains('hidden-row')) return;
-      const per = parsePricePer100g(row.cells[7] ? row.cells[7].textContent : '');
-      if (per > 0 && per < bestVal) {
-        bestVal = per;
-        best = {
-          row: row,
-          roaster: roaster,
-          coffee: row.cells[0] ? row.cells[0].textContent.trim() : '',
-          per100g: row.cells[7] ? row.cells[7].textContent.trim() : ''
-        };
-      }
-    });
-  });
-
-  const bv = document.getElementById('best-value-container');
-  if (best) {
-    best.row.classList.add('best-value');
-    if (best.row.cells[0]) {
-      best.row.cells[0].insertAdjacentHTML('beforeend', ' <span class="best-tag">BEST VALUE</span>');
-    }
-    bv.innerHTML =
-      '<div class="highlight-card">' +
-      '<div class="highlight-label">Best Value</div>' +
-      '<div class="highlight-name">' + esc(best.coffee) + '</div>' +
-      '<div class="highlight-detail">' + esc(best.roaster) + ' &mdash; ' + esc(best.per100g) + '/100g</div>' +
-      '</div>';
-  } else {
-    bv.innerHTML = '';
-  }
-}
-
 // ── Init ──
 loadData(INLINE_DATA);
 loadArchiveList();
@@ -1235,6 +1280,26 @@ loadArchiveList();
 
     out_path = Path(__file__).parent / "coffee_report.html"
     out_path.write_text(html, encoding="utf-8")
+
+
+def update_index_data(data: dict) -> bool:
+    """Refresh index.html's inline dataset without replacing its separate UI."""
+    index_path = Path(__file__).parent / "index.html"
+    if not index_path.exists():
+        return False
+    html = index_path.read_text(encoding="utf-8")
+    inline_json = json.dumps(data, ensure_ascii=False)
+    updated, count = re.subn(
+        r"const INLINE_DATA = .*?;\n\nlet currentData",
+        "const INLINE_DATA = " + inline_json + ";\n\nlet currentData",
+        html,
+        count=1,
+        flags=re.DOTALL,
+    )
+    if count != 1:
+        return False
+    index_path.write_text(updated, encoding="utf-8")
+    return True
 
 
 # ---------- Archive ----------
@@ -1366,15 +1431,38 @@ def main():
     for i, bm in enumerate(roasters, 1):
         name = bm["name"]
         url = bm["url"]
-        print(f"[{i}/{len(BOOKMARKS)}] {name}")
+        urls = get_roaster_urls(bm)
+        print(f"[{i}/{len(BOOKMARKS)}] {name} ({len(urls)} URL{'s' if len(urls) != 1 else ''})")
 
         if provider is None:
             # Local deterministic extraction — no LLM involved
-            coffees, summary, error, method = extract_roaster_local(
-                name, url, session, cache, strict_beans=not args.keep_formats)
+            coffees = []
+            summaries = []
+            errors = []
+            methods = []
+            for scrape_url in urls:
+                found, found_summary, found_error, found_method = extract_roaster_local(
+                    name, scrape_url, session, cache, strict_beans=not args.keep_formats)
+                coffees.extend(found)
+                if found_summary:
+                    summaries.append(found_summary)
+                if found_error:
+                    errors.append(found_error)
+                methods.append(found_method)
+            coffees = _deduplicate_coffees(coffees)
+            summary = summaries[0] if summaries else None
+            error = "; ".join(dict.fromkeys(errors)) if errors and not coffees else None
+            method = methods[0] if len(set(methods)) == 1 else "mixed"
         else:
             # Scrape
-            scraped_text, pages = scrape_roaster_pages(url, session)
+            scraped_parts = []
+            pages = 0
+            for scrape_url in urls:
+                part, part_pages = scrape_roaster_pages(scrape_url, session)
+                if part:
+                    scraped_parts.append(part)
+                pages += part_pages
+            scraped_text = "\n\n".join(scraped_parts)
             print(f"  Fetched {pages} page(s), {len(scraped_text)} chars")
 
             if not scraped_text or len(scraped_text.strip()) < 50:
@@ -1397,12 +1485,20 @@ def main():
             )
             # Second pass: verify the LLM output against platform/HTML
             # extraction, especially variant-specific weight and price.
-            structured, structured_summary, structured_error, structured_method = extract_roaster_local(
-                name, url, session, cache=None, strict_beans=not args.keep_formats
-            )
+            structured = []
+            structured_summary = None
+            for scrape_url in urls:
+                found, found_summary, _, _ = extract_roaster_local(
+                    name, scrape_url, session, cache=None, strict_beans=not args.keep_formats
+                )
+                structured.extend(found)
+                if found_summary and not structured_summary:
+                    structured_summary = found_summary
+            structured = _deduplicate_coffees(structured)
             coffees = reconcile_with_structured_data(
                 coffees, structured, strict_beans=not args.keep_formats
             )
+            coffees = _deduplicate_coffees(coffees)
             if structured and not summary:
                 summary = structured_summary
             method = "llm"
@@ -1443,10 +1539,10 @@ def main():
 
     # Generate HTML report
     generate_report(output, args.provider)
-    report_path = Path(__file__).parent / "coffee_report.html"
-    index_path = Path(__file__).parent / "index.html"
-    shutil.copy2(report_path, index_path)
-    print(f"Generated coffee_report.html + index.html")
+    if update_index_data(output):
+        print("Generated coffee_report.html and refreshed index.html data")
+    else:
+        print("Generated coffee_report.html (index.html data marker not found)")
 
     # Final summary
     print(f"\n{'='*50}")

@@ -12,6 +12,31 @@ from urllib.parse import urlparse
 from bs4 import BeautifulSoup
 
 
+_WEIGHT_UNIT_PATTERN = (
+    r"kilogrammes?|kilograms?|kilos?|kgs?|kg|"
+    r"grammes?|grams?|gms?|grs?|g|"
+    r"ounces?|ozs?|oz|pounds?|lbs?|lb"
+)
+
+
+def _normalise_weight_unit(unit: str) -> str:
+    """Map common written and abbreviated weight units to report units."""
+    value = unit.lower().rstrip(".")
+    if value.startswith("kilogram") or value.startswith("kilo") or value in {"kg", "kgs"}:
+        return "kg"
+    if value.startswith("gram") or value in {"g", "gm", "gms", "gr", "grs"}:
+        return "g"
+    if value.startswith("ounce") or value in {"oz", "ozs"}:
+        return "oz"
+    return "lb"
+
+
+def _format_weight_amount(amount: float, unit: str) -> str:
+    """Format a calculated weight without an unnecessary decimal suffix."""
+    value = int(amount) if amount.is_integer() else amount
+    return f"{value}{unit.lower()}"
+
+
 def parse_price(text: str) -> str | None:
     if not text:
         return None
@@ -22,9 +47,15 @@ def parse_price(text: str) -> str | None:
 def parse_weight(text: str) -> str | None:
     if not text:
         return None
-    m = re.search(r'(\d+)\s*(g|kg|oz|lb)\b', str(text), re.I)
+    m = re.search(
+        rf"(\d+(?:\.\d+)?)[\s-]*({_WEIGHT_UNIT_PATTERN})\b",
+        str(text),
+        re.I,
+    )
     if m:
-        return f"{m.group(1)}{m.group(2).lower()}"
+        return _format_weight_amount(
+            float(m.group(1)), _normalise_weight_unit(m.group(2))
+        )
     return None
 
 
@@ -33,7 +64,8 @@ def compute_price_per_100g(price: str | None, weight: str | None) -> str | None:
         return None
     try:
         p = float(re.search(r'([\d.]+)', price.replace(",", "")).group(1))
-        wm = re.match(r'(\d+)(g|kg|oz|lb)', weight, re.I)
+        normalised_weight = parse_weight(weight)
+        wm = re.fullmatch(r'(\d+(?:\.\d+)?)(g|kg|oz|lb)', normalised_weight or "", re.I)
         if not wm:
             return None
         w = float(wm.group(1))
@@ -90,29 +122,31 @@ def shopify_products_endpoint(shop_url: str) -> str:
     return f"{parsed.scheme}://{parsed.netloc}{path}"
 
 
-def _format_weight_amount(amount: float, unit: str) -> str:
-    """Format a calculated weight without an unnecessary decimal suffix."""
-    value = int(amount) if amount.is_integer() else amount
-    return f"{value}{unit.lower()}"
-
-
 def _parse_pack_weight(text: str) -> str | None:
     """Parse a customer-facing weight, including multipacks such as 150g x 2."""
     if not text:
         return None
     text = str(text)
     weight_then_count = re.search(
-        r'(\d+(?:\.\d+)?)\s*(g|kg|oz|lb)\s*[x×]\s*(\d+)\b', text, re.I
+        rf'(\d+(?:\.\d+)?)[\s-]*({_WEIGHT_UNIT_PATTERN})\s*[x×]\s*(\d+)\b',
+        text,
+        re.I,
     )
     if weight_then_count:
         amount = float(weight_then_count.group(1)) * int(weight_then_count.group(3))
-        return _format_weight_amount(amount, weight_then_count.group(2))
+        return _format_weight_amount(
+            amount, _normalise_weight_unit(weight_then_count.group(2))
+        )
     count_then_weight = re.search(
-        r'(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)\s*(g|kg|oz|lb)\b', text, re.I
+        rf'(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)[\s-]*({_WEIGHT_UNIT_PATTERN})\b',
+        text,
+        re.I,
     )
     if count_then_weight:
         amount = int(count_then_weight.group(1)) * float(count_then_weight.group(2))
-        return _format_weight_amount(amount, count_then_weight.group(3))
+        return _format_weight_amount(
+            amount, _normalise_weight_unit(count_then_weight.group(3))
+        )
     return parse_weight(text)
 
 
@@ -350,11 +384,17 @@ def _compile_wordset(keywords) -> re.Pattern:
 _HARD_RE = _compile_wordset(HARD_EXCLUDE_KEYWORDS)
 _FORMAT_RE = _compile_wordset(NON_BEAN_FORMAT_KEYWORDS)
 _SOFT_RE = _compile_wordset(SOFT_EXCLUDE_KEYWORDS)
+_NON_RETAIL_VARIANT_RE = re.compile(r"\b(?:corporate|wholesale|kkreate)\b", re.I)
 
 
 def is_non_bean_format(text: str) -> bool:
     """Return whether text identifies drip bags, capsules, instant, etc."""
     return bool(_FORMAT_RE.search(text or ""))
+
+
+def is_non_retail_variant(text: str) -> bool:
+    """Return whether a variant is reserved for a non-public pricing channel."""
+    return bool(_NON_RETAIL_VARIANT_RE.search(text or ""))
 
 
 def is_coffee_product(title: str, context: str = "", *, product_type=None,
@@ -468,10 +508,13 @@ def extract_shopify_coffees(products: list[dict], *, per_variant: bool = True,
         for v in variants:
             if skip_unavailable and v.get("available") is False:
                 continue
+            variant_title = str(v.get("title", ""))
+            if is_non_retail_variant(variant_title):
+                continue
             # A bean product can expose a non-bean format as one of its
             # variants (Homeground's Vanta/Glow In The Dark include a Drip Bag
             # alongside 250g/500g/1kg). Apply the format gate at both levels.
-            if strict_beans and is_non_bean_format(str(v.get("title", ""))):
+            if strict_beans and is_non_bean_format(variant_title):
                 continue
             price = parse_price(str(v.get("price", ""))) or parse_price(title)
             # Shopify's `grams` is sometimes the shipping/packed weight. A

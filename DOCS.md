@@ -21,7 +21,7 @@ sg-coffee-scraper/
   DOCS.md               # This file
   coffees.json          # Output: flat coffee list (scrape.py)
   index.html            # Output: interactive HTML report (coffee_agent.py)
-  coffee_report.html    # Output: same as index.html (coffee_agent.py)
+  coffee_report.html    # Output: chart-only price report (coffee_agent.py)
   roaster_data.json     # Output: grouped coffee data (coffee_agent.py)
   .cache/               # Cached HTTP bodies, 24h TTL (git-ignored)
   archives/             # Archived previous runs
@@ -245,7 +245,7 @@ The extraction prompt instructs the LLM to:
 
 | Function | Description |
 |----------|-------------|
-| `generate_report(data, provider_name)` | Generates `coffee_report.html` as a dynamic JS-driven page. Embeds current data inline (file:// compatible) with client-side rendering of stats, best-value card, roaster tables, and all filters (search, weight, **price per 100g**, sort, roaster dropdown). Includes archive picker for browsing previous runs. The **Best Value** card (`updateBestValue()`) recomputes from the currently-visible rows on every filter change, so it reflects the active roaster + search + weight + price selection rather than a fixed global minimum. |
+| `generate_report(data, provider_name)` | Generates the chart-only `coffee_report.html`. The horizontal min–average–max chart uses eligible 100g–399g rows priced from S$5–S$30 per 100g and can be ordered by average, minimum, second-lowest, or third-lowest price. Each roaster has an Items toggle that shows the coffee rows behind the active sorting criterion, including ties. Roasters without enough eligible rows sort last for ranked-price modes. Includes an archive picker for browsing previous runs. |
 
 ### Price / 100g filter (frontend)
 
@@ -393,7 +393,7 @@ it exists for debugging extraction quality per roaster.
 
 ## Adding a new roaster
 
-1. Add a `{"name": ..., "url": ...}` entry to `roasters.json` (both scrapers load it at startup)
+1. Add a `{"name": ..., "url": ...}` entry to `roasters.json` (both scrapers load it at startup). For multiple collection pages, add `"additional_urls": [...]`; `url` remains the primary shop link.
 2. Optionally add it to the human-readable `sg_roasters.md`
 3. The URL should point to the roaster's coffee/beans collection page
 4. Shopify stores work best (auto-detected via `/products.json`); WooCommerce and Squarespace stores are also extracted via their public JSON endpoints

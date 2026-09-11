@@ -2269,8 +2269,8 @@
           "tasting_notes": "Roselle, Boysenberry, Tangerine Suitable for filter Available only in 200 grams Recommended to rest beans for 7-10 days",
           "roast_level": "Filter",
           "price": "$25.69",
-          "weight": null,
-          "price_per_100g": null
+          "weight": "200g",
+          "price_per_100g": "$12.85"
         },
         {
           "name": "Ipanema Black H38",
@@ -2279,8 +2279,8 @@
           "tasting_notes": null,
           "roast_level": "Filter",
           "price": "$22.94",
-          "weight": null,
-          "price_per_100g": null
+          "weight": "200g",
+          "price_per_100g": "$11.47"
         },
         {
           "name": "El Borbollon",
@@ -2289,8 +2289,8 @@
           "tasting_notes": null,
           "roast_level": "Espresso",
           "price": "$18.35",
-          "weight": null,
-          "price_per_100g": null
+          "weight": "200g",
+          "price_per_100g": "$9.18"
         },
         {
           "name": "Kagumo NH",
@@ -2299,8 +2299,8 @@
           "tasting_notes": null,
           "roast_level": "Filter",
           "price": "$25.69",
-          "weight": null,
-          "price_per_100g": null
+          "weight": "200g",
+          "price_per_100g": "$12.85"
         },
         {
           "name": "Nkira",
@@ -2309,8 +2309,8 @@
           "tasting_notes": "Poached Apple, Fig, Toffee Suitable for filter Available only in 200 grams Recommended to rest beans for 7-10 days from",
           "roast_level": "Filter",
           "price": "$24.77",
-          "weight": null,
-          "price_per_100g": null
+          "weight": "200g",
+          "price_per_100g": "$12.38"
         },
         {
           "name": "Waliki",
@@ -2319,8 +2319,8 @@
           "tasting_notes": "Honeysuckle, Apricot, Apple",
           "roast_level": "Filter",
           "price": "$25.69",
-          "weight": null,
-          "price_per_100g": null
+          "weight": "200g",
+          "price_per_100g": "$12.85"
         },
         {
           "name": "Aponte",
@@ -2329,8 +2329,8 @@
           "tasting_notes": "Orange, Apricot, Dark",
           "roast_level": "Dark",
           "price": "$22.02",
-          "weight": null,
-          "price_per_100g": null
+          "weight": "200g",
+          "price_per_100g": "$11.01"
         },
         {
           "name": "Cajarmaca",
@@ -2339,8 +2339,8 @@
           "tasting_notes": null,
           "roast_level": "Espresso",
           "price": "$20.18",
-          "weight": null,
-          "price_per_100g": null
+          "weight": "200g",
+          "price_per_100g": "$10.09"
         },
         {
           "name": "La Montanita",
@@ -2349,8 +2349,8 @@
           "tasting_notes": "Blackberry, Orange",
           "roast_level": "Filter",
           "price": "$24.77",
-          "weight": null,
-          "price_per_100g": null
+          "weight": "150g",
+          "price_per_100g": "$16.51"
         },
         {
           "name": "San Sebastian",
@@ -2359,8 +2359,8 @@
           "tasting_notes": "Plum, Raisin, Black",
           "roast_level": "Espresso",
           "price": "$20.18",
-          "weight": null,
-          "price_per_100g": null
+          "weight": "200g",
+          "price_per_100g": "$10.09"
         },
         {
           "name": "El Morito",
@@ -2369,8 +2369,8 @@
           "tasting_notes": "Yellow Plum, Orange, Cane Sugar Suitable for filter Available only in 200 grams Recommended to rest beans for 7-10 days",
           "roast_level": "Filter",
           "price": "$23.85",
-          "weight": null,
-          "price_per_100g": null
+          "weight": "200g",
+          "price_per_100g": "$11.93"
         },
         {
           "name": "Mahogany",
@@ -2393,7 +2393,7 @@
           "price_per_100g": "$9.63"
         }
       ],
-      "summary": "The provided content only lists the names and prices of single-origin coffees and blends without offering specific details on origin, process, tasting notes, roast level, or available weights for each item.",
+      "summary": "13 coffees · S$8.26–S$16.51 per 100g · origins: Colombia, El Salvador, Peru · mostly Washed · roasts: Filter, Espresso, Dark",
       "error": null,
       "method": "llm"
     },
@@ -9357,26 +9357,6 @@
           "price_per_100g": "$6.60"
         },
         {
-          "name": "Atunkaa Decaf, Colombia",
-          "origin": "Colombia",
-          "process": "Sugarcane Decaf",
-          "tasting_notes": "Black Tea, Plum, Caramel",
-          "roast_level": null,
-          "price": "$18.50",
-          "weight": "250g",
-          "price_per_100g": "$7.40"
-        },
-        {
-          "name": "Atunkaa Decaf, Colombia",
-          "origin": "Colombia",
-          "process": "Sugarcane Decaf",
-          "tasting_notes": "Black Tea, Plum, Caramel",
-          "roast_level": null,
-          "price": "$54.00",
-          "weight": "1kg",
-          "price_per_100g": "$5.40"
-        },
-        {
           "name": "Muje Mesina, Ethiopia",
           "origin": "Ethiopia",
           "process": "Washed",
@@ -9397,166 +9377,6 @@
           "price_per_100g": "$6.60"
         },
         {
-          "name": "Daily Driver Blend",
-          "origin": "Blend",
-          "process": null,
-          "tasting_notes": null,
-          "roast_level": null,
-          "price": "$51.00",
-          "weight": "1kg",
-          "price_per_100g": "$5.10"
-        },
-        {
-          "name": "Daily Driver Blend",
-          "origin": "Blend",
-          "process": null,
-          "tasting_notes": null,
-          "roast_level": null,
-          "price": "$17.00",
-          "weight": "250g",
-          "price_per_100g": "$6.80"
-        },
-        {
-          "name": "Easy Rider Blend",
-          "origin": "Blend",
-          "process": null,
-          "tasting_notes": null,
-          "roast_level": null,
-          "price": "$51.00",
-          "weight": "1kg",
-          "price_per_100g": "$5.10"
-        },
-        {
-          "name": "Easy Rider Blend",
-          "origin": "Blend",
-          "process": null,
-          "tasting_notes": null,
-          "roast_level": null,
-          "price": "$17.00",
-          "weight": "250g",
-          "price_per_100g": "$6.80"
-        },
-        {
-          "name": "22 Martin Blend",
-          "origin": "Blend",
-          "process": null,
-          "tasting_notes": null,
-          "roast_level": "Dark",
-          "price": "$17.00",
-          "weight": "250g",
-          "price_per_100g": "$6.80"
-        },
-        {
-          "name": "22 Martin Blend",
-          "origin": "Blend",
-          "process": null,
-          "tasting_notes": null,
-          "roast_level": "Dark",
-          "price": "$12.44",
-          "weight": "250g",
-          "price_per_100g": "$4.98"
-        },
-        {
-          "name": "22 Martin Blend",
-          "origin": "Blend",
-          "process": null,
-          "tasting_notes": null,
-          "roast_level": "Dark",
-          "price": "$51.00",
-          "weight": "1kg",
-          "price_per_100g": "$5.10"
-        },
-        {
-          "name": "22 Martin Blend",
-          "origin": "Blend",
-          "process": null,
-          "tasting_notes": null,
-          "roast_level": "Dark",
-          "price": "$40.00",
-          "weight": "1kg",
-          "price_per_100g": "$4.00"
-        },
-        {
-          "name": "CMCR Espresso Blend",
-          "origin": "Blend",
-          "process": null,
-          "tasting_notes": null,
-          "roast_level": "Espresso",
-          "price": "$51.00",
-          "weight": "1kg",
-          "price_per_100g": "$5.10"
-        },
-        {
-          "name": "CMCR Espresso Blend",
-          "origin": "Blend",
-          "process": null,
-          "tasting_notes": null,
-          "roast_level": "Espresso",
-          "price": "$17.00",
-          "weight": "250g",
-          "price_per_100g": "$6.80"
-        },
-        {
-          "name": "Lucky Basterd Blend",
-          "origin": "Blend",
-          "process": null,
-          "tasting_notes": null,
-          "roast_level": null,
-          "price": "$51.00",
-          "weight": "1kg",
-          "price_per_100g": "$5.10"
-        },
-        {
-          "name": "Lucky Basterd Blend",
-          "origin": "Blend",
-          "process": null,
-          "tasting_notes": null,
-          "roast_level": null,
-          "price": "$17.00",
-          "weight": "250g",
-          "price_per_100g": "$6.80"
-        },
-        {
-          "name": "Santo Antonio, Brazil",
-          "origin": "Brazil",
-          "process": "Natural",
-          "tasting_notes": "Dark Chocolate, Cacao and Nougat COFFEE INFORMATION Country Brazil Farm / Farms Sul de Minas Gerais",
-          "roast_level": "Dark",
-          "price": "$51.00",
-          "weight": "1kg",
-          "price_per_100g": "$5.10"
-        },
-        {
-          "name": "Santo Antonio, Brazil",
-          "origin": "Brazil",
-          "process": "Natural",
-          "tasting_notes": "Dark Chocolate, Cacao and Nougat COFFEE INFORMATION Country Brazil Farm / Farms Sul de Minas Gerais",
-          "roast_level": "Dark",
-          "price": "$17.00",
-          "weight": "250g",
-          "price_per_100g": "$6.80"
-        },
-        {
-          "name": "São Paulo, Brazil",
-          "origin": "Brazil",
-          "process": "Natural",
-          "tasting_notes": "Toffee, Walnut, and Brown Sugar COFFEE INFORMATION",
-          "roast_level": null,
-          "price": "$51.00",
-          "weight": "1kg",
-          "price_per_100g": "$5.10"
-        },
-        {
-          "name": "São Paulo, Brazil",
-          "origin": "Brazil",
-          "process": "Natural",
-          "tasting_notes": "Toffee, Walnut, and Brown Sugar COFFEE INFORMATION",
-          "roast_level": null,
-          "price": "$17.00",
-          "weight": "250g",
-          "price_per_100g": "$6.80"
-        },
-        {
           "name": "Cascara by Finca El Porvenir, Colombia",
           "origin": "Colombia",
           "process": "Natural",
@@ -9567,7 +9387,7 @@
           "price_per_100g": "$13.60"
         }
       ],
-      "summary": "48 coffees · S$4.00–S$32.80 per 100g · origins: Blend, Brazil, Colombia · roasts: Espresso, Dark, Filter",
+      "summary": "30 coffees · S$6.15–S$32.80 per 100g · origins: Blend, Colombia, Brazil · roasts: Espresso, Espresso Roast, Dark",
       "error": null,
       "method": "llm"
     },

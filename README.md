@@ -128,12 +128,12 @@ run, so it never changes.
 | `coffees.json` | `scrape.py` | Flat list of all coffees with roaster metadata |
 | `index.html` | `coffee_agent.py` | Interactive HTML report with search, filters, and archive picker |
 | `roaster_data.json` | `coffee_agent.py` | Coffees grouped by roaster, with summaries and error logging |
-| `coffee_report.html` | `coffee_agent.py` | Same as `index.html` |
+| `coffee_report.html` | `coffee_agent.py` | Chart-only price-per-100g report with average/minimum/ranked-price sorting and toggleable per-roaster item details |
 | `archives/` | `coffee_agent.py` | Archived previous runs (git-ignored) |
 
 ## Roasters
 
-The canonical list of 43 roasters and their URLs is `roasters.json` — both scrapers load it at startup. To add a roaster, add one `{"name": ..., "url": ...}` entry there (and optionally to the human-readable `sg_roasters.md`).
+The canonical roaster list is `roasters.json` — both scrapers load it at startup. To add a roaster, add one `{"name": ..., "url": ...}` entry there (and optionally to the human-readable `sg_roasters.md`). When a roaster needs multiple collection pages, keep `url` as the primary shop link and add an optional `"additional_urls": [...]` array. Results from all URLs are merged and deduplicated.
 
 ## Archives
 
