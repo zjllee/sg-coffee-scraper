@@ -34,6 +34,10 @@ if ($Publish) {
 }
 git fetch --quiet origin main
 Stop-OnFailure 'Reading the live version'
+if ($Publish -and (git rev-parse HEAD) -ne (git rev-parse origin/main)) {
+    Write-Host 'main differs from the live version. Push or pull those commits yourself first; this only publishes data.' -ForegroundColor Red
+    exit 1
+}
 
 # -Publish never fetches prices: it ships exactly what was previewed.
 if (-not $Publish -and -not $NoFetch) {
@@ -63,6 +67,7 @@ if (-not $Publish) {
 }
 
 git add -- $outputs
+Stop-OnFailure 'Stage'
 git diff --cached --quiet
 if ($LASTEXITCODE -ne 0) {
     git commit -m "Refresh coffee data ($(Get-Date -Format 'yyyy-MM-dd HH:mm') SGT)"

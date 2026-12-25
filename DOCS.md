@@ -161,6 +161,8 @@ sort, Best Value, each archive, a 390 px screen, injected HTML and console error
 | `-NoPreview` | Do not start the preview server |
 | `-MaxAge HOURS`, `-Port N` | Refresh age (24) and preview port (8017) |
 
+`-Publish` only ships data: it stops if `main` has commits that are not live yet.
+
 It expects the virtual environment at `.venv` and needs `node` and `git` on the path.
 
 ## Finding sellers: `discover.py`

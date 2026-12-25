@@ -45,6 +45,9 @@ def parse_price(text: str) -> str | None:
     return f"${match.group(1)}" if match else None
 
 
+CURRENCIES = "SGD|USD|AUD|NZD|HKD|EUR|GBP|MYR|IDR|JPY|KRW|CNY|TWD|THB|CAD|CHF"
+
+
 def currency_code(value):
     code = str(value or "").upper().strip()
     return code if re.fullmatch(r"[A-Z]{3}", code) else None
@@ -52,7 +55,7 @@ def currency_code(value):
 
 def price_currency(text):
     text = str(text or "")
-    match = re.search(r"\b([A-Z]{3})(?=\s*\$?\s*\d)|(?<=\d)\s*([A-Z]{3})\b", text)
+    match = re.search(rf"\b({CURRENCIES})(?=\s*\$?\s*\d)|(?<=\d)\s*({CURRENCIES})\b", text)
     if match:
         return match.group(1) or match.group(2)
     for symbol, code in (("US$", "USD"), ("HK$", "HKD"), ("AU$", "AUD"),
@@ -91,12 +94,13 @@ def _plain_multipacks(text):
     """Rewrite "2 bags of 250g", "20pkt x 500g" and "250g x 2 bags" as "2 x 250g"."""
     text = re.sub(r"(\d+)\s*(?:packets?|pkts?|packs?|bags?|box(?:es)?|tins?)\s*(?:of|x|×)\s*(?=\d)",
                   r"\1 x ", text, flags=re.I)
-    return re.sub(r"(?<![\w.])(\d+(?:\.\d+)?\s*(?:kg|g|grams?))\s*[x×]\s*(\d+)\s*(?:packets?|pkts?|packs?|bags?|tins?)?\b(?!\s*(?:g|kg|grams?)\b)",
+    return re.sub(r"(?<![\w.])(\d+(?:\.\d+)?\s*(?:kgs?|g|gr|gms?|grams?|oz|lbs?))\s*[x×]\s*(\d+)\s*(?:packets?|pkts?|packs?|bags?|tins?)?\b(?!\s*(?:gr?|kgs?|gms?|grams?|oz|lbs?)\b)",
                   r"\2 x \1", text, flags=re.I)
 
 
 def parse_weight(text: str) -> str | None:
     text = _plain_multipacks(str(text or ""))
+    text = re.sub(r"([A-Za-z]\s+)\d{1,2}\s+[-–]\s+(?=\d)", r"\1", text)  # "Lot 4 - 200g" is not a range
     if _WEIGHT_RANGE_RE.search(text):
         return None
     weights = {}  # grams -> label, so "1kg (1000g)" counts as one size
@@ -124,7 +128,7 @@ def product_weight(option_text, title, description, shipping_grams=None):
     description = re.sub(r"(?<=[a-z])(?=Weight\s*:)", "\n", description or "")
     explicit = []
     for first, second in _NET_WEIGHT_RE.findall(description or ""):
-        label = first or second
+        label = _plain_multipacks(first or second)
         match = _WEIGHT_RE.match(label)
         if match:
             following = label[match.end():]
@@ -206,7 +210,7 @@ def make_record(name, price_raw, weight_raw, context_text, *, product_type=None,
     option_values = weight_raw or ""
     if _PREPAID_RE.search(option_values):
         return None
-    if _GREEN_FORM_RE.fullmatch(option_values.strip()) or is_green_coffee(context_text):
+    if any(_GREEN_FORM_RE.fullmatch(part.strip()) for part in re.split(r"[/,:]", option_values)) or is_green_coffee(context_text):
         return None
     non_bean_option = bool(_FORMAT_RE.search(option_values))
     if strict_beans and non_bean_option:
@@ -223,6 +227,7 @@ def make_record(name, price_raw, weight_raw, context_text, *, product_type=None,
     weight_options = size_options or option_values
     weight = (parse_weight(weight_options) if non_bean_option else
               product_weight(weight_options, name, context_text, shipping_grams))
+    weight = _times_packs(weight, option_values)
     kind = (product_type or "").lower().strip()
     listed_as_coffee = kind in COFFEE_PRODUCT_TYPES or in_coffee_category(categories)
     # A passing mention of coffee in the description is not enough on its own.
@@ -271,14 +276,34 @@ def confirmed_beans(records, beans_only=False):
     return [{k: v for k, v in r.items() if k != "unconfirmed"} for r in kept]
 
 
+def tidy_size(name, value):
+    """Read sizes written as "300", "1k" or "150 x 2 kinds" under a Weight or Size option."""
+    text = str(value or "").strip()
+    if not re.search(r"\b(?:weight|size)\b", name or "", re.I):
+        return value
+    text = re.sub(r"^(\d{2,4})\s*x\s*(\d)\b(?!\s*k?g).*", r"\2 x \1g", text, flags=re.I)
+    if re.fullmatch(r"\d{3,4}", text):
+        return text + "g"
+    return re.sub(r"^(\d+)k$", r"\1kg", text, flags=re.I)
+
+
+def _times_packs(weight, option_values):
+    """Multiply the bag size by a separate "2-Pack" option."""
+    packs = re.search(r"(?:^|/)\s*(\d{1,2})[\s-]*packs?\s*(?:/|$)", option_values, re.I)
+    match = _WEIGHT_RE.fullmatch(weight or "")
+    if not packs or not match:
+        return weight
+    return _number(int(packs[1]) * Decimal(match[2])) + match[3]
+
+
 def product_variant_label(options):
     """Keep variants for different coffees or roast profiles visible."""
     labels = []
     for name, value in options.items():
-        value = str(value or "")
+        name, value = name.strip(), str(value or "")
         if re.fullmatch(r"roast(?: profile)?|flavou?r|origin|process", name, re.I):
             labels.append(value)
-        elif (re.fullmatch(r"options?|variants?|single origins?|coffees?|beans?|blends?", name, re.I)
+        elif (re.fullmatch(r"options?|types?|variants?|single origins?|coffees?|beans?|blends?", name, re.I)
                 and (guess_origin(value) or re.search(r"\bdecaf\b", value, re.I))):
             # Multi-brand shops list a roaster as the product and its coffees as options.
             labels.append(re.sub(r"\s*\(?\b\d+(?:\.\d+)?\s*(?:kg|g|oz)\b\)?\s*$", "", value, flags=re.I))
@@ -297,7 +322,23 @@ def dedupe_variants(records):
         if previous is not record:
             stock = (previous["available"], record["available"])
             previous["available"] = True if True in stock else False if stock == (False, False) else None
-    return _drop_unpriced_sizes(list(merged.values()))
+    return _cheapest_grind(_drop_unpriced_sizes(list(merged.values())))
+
+
+def _cheapest_grind(records):
+    """Keep one price a bag size: the lowest in stock. Some shops charge extra for grinding."""
+    best = {}
+    for index, record in enumerate(records):
+        amount = _amount(record["price"])
+        if not record["weight"] or amount is None:
+            best[index] = record
+            continue
+        key = record["url"], record["name"], record["weight"]
+        rank = record["available"] is False, amount
+        if key not in best or rank < best[key][0]:
+            best[key] = rank, record
+    chosen = {id(value[1]) if isinstance(value, tuple) else id(value) for value in best.values()}
+    return [record for record in records if id(record) in chosen]
 
 
 def _drop_unpriced_sizes(records):
@@ -420,10 +461,10 @@ HARD_EXCLUDE_KEYWORDS = [
     "vacuum storage", "storage canister", "orea", "3d printed", "rsvp",
     "descaling", "descaler", "cleaning tablet", "brush", "basket 58mm", "towel",
     # services / demos / non-coffee drinks-that-are-tea
-    "book a demo", "earl grey", "oolong", "pu'er", "puer", "tieguanyin",
+    "book a demo", "pu'er", "puer", "tieguanyin",
     "da hong pao", "tinned",
     # merch / apparel / other goods
-    "t-shirt", "tshirt", "tee shirt", "shirt", "tee", "cotton tee", "cotton",
+    "t-shirt", "tshirt", "tee shirt", "shirt", "tee", "cotton tee",
     "sweatshirt", "crewneck", "hoodie", "long sleeve", "tote", "beanie",
     "sticker", "poster", "notebook", "keychain", "enamel pin", "badge",
     "candle", "tape", "apparel", "merch", "packaging", "socks", "magazine",
@@ -446,7 +487,7 @@ HARD_EXCLUDE_KEYWORDS = [
     "detergent", "cleaner", "espresso clean", "grease", "softener", "burr", "filter holder",
     "coffee machine", "water dispenser", "warranty", "courier",
     # bakery and other drinks
-    "doughnut", "cruffin", "escargot", "shortbread", "tea bag", "tea blend", "matcha",
+    "doughnut", "cruffin", "escargot", "shortbread", "tea bag", "tea blend", "body scrub", "storage jar",
     "cocoa powder", "totebag", "subscribe", "analyzer", "analyser", "lighttells", "greem beans", "custom blend",
 ]
 
@@ -470,7 +511,7 @@ SOFT_EXCLUDE_KEYWORDS = [
     "iced", "latte", "mocha", "cappuccino", "americano", "flat white",
     # prepared cafe drinks (a real origin in the title still rescues these)
     "long black", "macchiato", "cortado", "piccolo", "babycino", "affogato",
-    "cascara", "craft cola",
+    "cascara", "craft cola", "earl grey", "oolong", "cotton",
 ]
 
 # Shopify product_type signals.
@@ -618,6 +659,10 @@ def is_coffee_product(title: str, context: str = "", *, product_type=None,
         return False
 
     strong = has_bean_title(title)
+    if (re.search(r"\b(?:earl grey|oolong|matcha)\s*(?:tea|powder|blend|\d|$)", title, re.I)
+            or (guess_origin(title) in (None, "Blend") and not re.search(r"\b(?:coffee|beans?)\b", title, re.I)
+                and re.search(r"\b(?:(?:hot|drinking) chocolate|matcha)\b", title, re.I))):
+        return False  # a tea or cocoa product, not a coffee with that tasting note
     blend = bool(re.search(r"\bblend\b", title, re.I))
     if _DRINK_RE.search(title) and not (blend or re.search(r"\bbeans?\b", title, re.I)
                                        or title.lower() == "mocha java"):

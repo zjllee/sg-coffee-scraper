@@ -28,6 +28,7 @@ NOT_BEANS = re.compile(
     r"capsules?|drip bags?|detergent|cleaner|matcha|doughnuts?|tote|t-?shirt|green beans?|unroasted|in-store|wholesale)\b", re.I)
 SECRETS = re.compile(r"sk-ant-[\w-]{10,}|AIza[\w-]{30,}|sk-[A-Za-z0-9]{32,}")
 
+FLOOR = 1.0                     # S$/100g below this is a misread weight or price
 LOW, HIGH = 1.5, 300.0          # S$/100g outside this needs a look
 MAX_STALE_SHARE = 0.25
 MIN_SELLER_SHARE, MIN_ROW_SHARE = 0.9, 0.75
@@ -92,12 +93,18 @@ def check_data(data, now=None):
             if not str(c["url"] or "").startswith(("https://", "http://")):
                 errors.append(f"{at}: no product link")
             per, price, weight = number(c["price_per_100g"]), number(c["price"]), grams(c["weight"])
+            if c["price"] and (not price or "-" in c["price"]):
+                errors.append(f"{at}: price is {c['price']}")
             if per is None:
+                if price and weight:
+                    errors.append(f"{at}: no price per 100g for {c['price']} and {c['weight']}")
                 continue
             if not price or not weight:
                 errors.append(f"{at}: price per 100g without a price and weight")
             elif abs(price / weight * 100 - per) > 0.02:
                 errors.append(f"{at}: {c['price']} for {c['weight']} is not {c['price_per_100g']}/100g")
+            elif per < FLOOR:
+                errors.append(f"{at}: too cheap to be right, {c['price']} for {c['weight']}")
             elif not LOW <= per <= HIGH:
                 warnings.append(f"{at}: unusual price, {c['price']} for {c['weight']} "
                                 f"({c['price_per_100g']}/100g)")
@@ -147,12 +154,16 @@ def check_files(data, root=ROOT):
         runs = json.loads((root / "archives/manifest.json").read_text(encoding="utf-8"))["runs"]
         errors += [f"archive missing: {r['filename']}" for r in runs
                    if not (root / "archives" / r["filename"]).exists()]
+        listed = {r["filename"] for r in runs} | {"manifest.json"}
+        errors += [f"archives/{p.name} is not in the manifest" for p in (root / "archives").iterdir()
+                   if p.name not in listed]
     except (OSError, ValueError, KeyError) as e:
         errors.append(f"archives/manifest.json unreadable: {e}")
     # Pages serves every tracked file, so look for keys in all of them.
     tracked = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True,
                              text=True, encoding="utf-8", check=True).stdout.split("\0")
-    for name in filter(None, tracked):
+    new = {p.relative_to(root).as_posix() for p in (root / "archives").glob("*")}
+    for name in sorted({*filter(None, tracked), *new}):
         path = root / name
         if path.is_file() and SECRETS.search(path.read_text(encoding="utf-8", errors="ignore")):
             errors.append(f"{name} seems to contain an API key")

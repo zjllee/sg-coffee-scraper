@@ -40,9 +40,17 @@ class TestData(unittest.TestCase):
         self.assertEqual(errors(price="$1,050.00", weight="1.5kg", price_per_100g="$70.00"), [])
 
     def test_odd_price_is_a_warning(self):
-        bad = row(price="$3.20", weight="350g", price_per_100g="$0.91")
-        found = check_data({"roasters": [seller(coffees=[bad])]}, NOW)
+        odd = row(price="$4.20", weight="350g", price_per_100g="$1.20")
+        found = check_data({"roasters": [seller(coffees=[odd])]}, NOW)
         self.assertEqual((len(found[0]), len(found[1])), (0, 1))
+
+    def test_impossible_prices_are_blocked(self):
+        for fields in ({"price": "$3.20", "weight": "350g", "price_per_100g": "$0.91"},
+                       {"price": "$24.00", "weight": "250g", "price_per_100g": None},
+                       {"price": "-$5.00", "weight": None, "price_per_100g": None},
+                       {"price": "$0.00", "weight": None, "price_per_100g": None}):
+            with self.subTest(fields):
+                self.assertEqual(len(errors(**fields)), 1)
 
     def test_mostly_stale_run_is_blocked(self):
         s = [seller("A", status="stale"), seller("B"), seller("C")]

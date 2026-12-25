@@ -11,11 +11,12 @@ from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 from bs4 import BeautifulSoup
 
 from coffee_parsing import (
+    CURRENCIES,
     TRADE_ONLY_RE,
     confirmed_beans,
     COFFEE_PRODUCT_TYPES, dedupe_variants, extract_shopify_coffees, has_bean_title,
     is_coffee_product, is_green_coffee, make_record, minor_amount, option_text,
-    parse_weight, product_variant_label, weight_in_grams,
+    parse_weight, product_variant_label, tidy_size, weight_in_grams,
 )
 from fetcher import FetchStatus
 
@@ -26,7 +27,7 @@ _VARIANT_CAP = 10  # variants Shopify returns per product
 _MAX_PAGES = 100
 _HTML_ACCEPT = {"Accept": "text/html,application/xhtml+xml"}
 _JSON_ACCEPT = {"Accept": "application/json"}
-_PRICE_RE = re.compile(r"(?:[A-Z]{1,3}\s*\$|[A-Z]{3}\s+|[$€£])\s*\d[\d,]*\.?\d*")
+_PRICE_RE = re.compile(rf"(?:\b(?:{CURRENCIES})\s*\$?|(?:\b(?:S|US|AU?|HK|NZ|CA?))?\$|[€£])\s*\d[\d,]*\.?\d*")
 
 
 class CatalogueError(Exception):
@@ -132,6 +133,9 @@ def _size_options(options, variant_title):
     if not size_labels:
         size_labels = [label for label in options.values() if label and has_bean_title(label)
                        and parse_weight(label)]
+    if not size_labels:  # a bare "250g" under a generic option name
+        size_labels = [label for label in options.values() if label and re.fullmatch(
+            r"\s*(?:\d+\s*[x×]\s*)?\d+(?:\.\d+)?\s*(?:g|kg|gm|oz|lb)\s*", label, re.I)]
     if size_labels:
         return option_text(size_labels)
     return variant_title if re.fullmatch(
@@ -174,7 +178,8 @@ def _ucp_product_rows(products, base, strict_beans):
             link = f"/products/{product['handle']}"
         for variant in _items(product, "variants"):
             options = variant.get("options") or []
-            option_pairs = {o.get("name") or "": o.get("label") or o.get("value") for o in options}
+            option_pairs = {o.get("name") or "": tidy_size(o.get("name"), o.get("label") or o.get("value"))
+                            for o in options}
             option_labels = option_text(option_pairs)
             option_names = option_text(list(option_pairs))
             variant_title = variant.get("title") or ""
@@ -253,7 +258,10 @@ def _with_missing_variants(fetcher, url, product):
             }},
         }, headers={"Accept": "application/json, text/event-stream"})
         _require(response)
-        result = _rpc_response(response.body).get("result") or {}
+        message = _rpc_response(response.body)
+        result = message.get("result") or {}
+        if message.get("error") or result.get("isError"):
+            raise CatalogueError("Shopify Storefront Catalog could not return a product's other sizes")
         found = (result.get("structuredContent") or {}).get("product") or {}
         product["variants"] += [v for v in found.get("variants") or []
                                 if {"name": choice["name"], "label": choice["label"]} in
@@ -414,12 +422,15 @@ def _woo_products(fetcher, base, strict_beans):
             if not variants or not expected.issubset({v.get("id") for v in variants}):
                 raise CatalogueError(f"WooCommerce variation data is incomplete for {title}")
         for variant in variants:
+            variation = unescape(variant.get("variation") or "")
+            pairs = dict(part.split(":", 1) for part in re.split(r",\s*(?=[^,:]+:)", variation) if ":" in part)
             prices = variant.get("prices") or {}
             sale = prices.get("sale_price") if variant.get("on_sale") else None
             price = sale if sale not in (None, "") else prices.get("price")
             rows.append(make_record(
                 title, minor_amount(price, prices.get("currency_minor_unit", 2)),
-                unescape(variant.get("variation") or ""), context, tags=tags,
+                variation, context, tags=tags,
+                variant_label=product_variant_label({k: v.strip() for k, v in pairs.items()}),
                 categories=categories, product_type=kind, strict_beans=strict_beans, base=base,
                 url=item.get("permalink") or variant.get("permalink"),
                 available=variant.get("is_in_stock"), currency=prices.get("currency_code"),
@@ -501,11 +512,11 @@ def _squarespace(fetcher, url, strict_beans):
 
 def _fetch_html(fetcher, url, shopify=False, first=None):
     response = first or fetcher.fetch(url, headers=_HTML_ACCEPT, shopify=shopify)
-    pages, seen = [], set()
+    pages, seen, previous = [], set(), None
     for _ in range(_MAX_PAGES):
         _require(response)
-        if response.url in seen:
-            raise CatalogueError(f"{response.url}: repeated HTML page")
+        if response.url in seen or response.body == previous:
+            return pages  # the shop repeats its last page
         seen.add(response.url)
         soup = BeautifulSoup(response.body, "lxml")
         title = soup.title.get_text(" ", strip=True).lower() if soup.title else ""
@@ -517,7 +528,10 @@ def _fetch_html(fetcher, url, shopify=False, first=None):
         next_page = soup.select_one('a[rel~="next"], link[rel~="next"], a.next.page-numbers')
         if not next_page or not next_page.get("href"):
             return pages
-        url = urljoin(response.url, next_page["href"])
+        url = urljoin(response.url, next_page["href"]).split("#")[0]
+        if url in seen:
+            return pages
+        previous = response.body
         response = fetcher.fetch(url, headers=_HTML_ACCEPT, shopify=shopify)
     raise CatalogueError("HTML listing exceeded the pagination limit")
 
@@ -551,13 +565,18 @@ def _tier_jsonld(pages, strict_beans=True):
                 continue
             for product in _iter_jsonld_products(data):
                 offers = product.get("offers") or {}
+                if isinstance(offers, dict) and isinstance(offers.get("offers"), list):
+                    offers = offers["offers"]
                 if not isinstance(offers, list):
                     offers = [offers]
                 for offer in offers:
                     if not isinstance(offer, dict):
                         continue
+                    price = offer.get("price")
+                    if not price and offer.get("lowPrice") == offer.get("highPrice"):
+                        price = offer.get("lowPrice")  # otherwise a "from" price for an unknown size
                     rows.append(make_record(
-                        product.get("name"), offer.get("price") or offer.get("lowPrice"),
+                        product.get("name"), price,
                         product.get("size"), _text(product.get("description")),
                         strict_beans=strict_beans, base=base,
                         url=offer.get("url") or product.get("url"),
@@ -608,8 +627,12 @@ def _wix_products(node):
             yield from _wix_products(child)
 
 
+def _first(*values):
+    return next((value for value in values if value not in (None, "")), None)
+
+
 def _wix_options(product):
-    base_price = product.get("price", product.get("formattedPrice"))
+    base_price = _first(product.get("discountedPrice"), product.get("price"), product.get("formattedPrice"))
     base_stock = product.get("isInStock")
     variants = product.get("productItems") or product.get("variants") or []
     if variants:
@@ -622,9 +645,9 @@ def _wix_options(product):
             inventory = variant.get("inventory") or {}
             yield (option_text([values[i] for i in variant.get("optionsSelections") or [] if values.get(i)]
                                or variant.get("choices") or variant.get("options") or variant.get("name")),
-                   detail.get("discountedPrice", detail.get("price", detail.get("formattedPrice"))),
-                   variant.get("isInStock", variant.get(
-                       "inStock", detail.get("inStock", inventory.get("status")))))
+                   _first(detail.get("discountedPrice"), detail.get("price"), detail.get("formattedPrice")),
+                   _first(variant.get("isInStock"), variant.get("inStock"), detail.get("inStock"),
+                          inventory.get("status")))
         return
     for option in product.get("options") or []:
         if re.search(r"\b(?:weight|size)\b", option.get("key") or option.get("title") or "", re.I):
@@ -632,8 +655,9 @@ def _wix_options(product):
                           if s.get("visible") is not False]
             if not selections:
                 continue
+            surcharges = any(s.get("addedPrice") is not None for s in selections)
             for selection in selections:
-                delta = selection.get("addedPrice")
+                delta = _first(selection.get("addedPrice"), 0 if surcharges else None)
                 price = selection.get("price")
                 if price is None and delta is not None and isinstance(base_price, (int, float)):
                     price = base_price + delta
@@ -702,10 +726,14 @@ def _tier_css_platform(pages, strict_beans=True):
                 if name is None:
                     continue
                 price = container.select_one(f"{price_sel} ins") or container.select_one(price_sel)
-                match = _PRICE_RE.search(price.get_text(" ", strip=True)) if price else None
+                for old in price.select("del, s, strike, .was") if price else []:
+                    old.extract()
+                amounts = _PRICE_RE.findall(price.get_text(" ", strip=True)) if price else []
+                # A "$18 - $65" range cannot be matched to one bag size.
+                amount = amounts[0] if len(set(amounts)) == 1 else None
                 anchor = name.find_parent("a", href=True) or container.find("a", href=True)
                 rows.append(make_record(
-                    name.get_text(" ", strip=True), match[0] if match else None, None,
+                    name.get_text(" ", strip=True), amount, None,
                     container.get_text(" ", strip=True)[:800], strict_beans=strict_beans,
                     base=base, url=anchor.get("href") if anchor else None,
                 ))

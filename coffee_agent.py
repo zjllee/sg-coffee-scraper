@@ -98,7 +98,7 @@ def refresh(bookmarks, previous, fetcher, *, now, max_age=24, force=False, only=
                     results[name] = prior
                 continue
             checked = _timestamp(prior["checked_at"]) if prior else None
-            if checked and not force and 0 <= (now - checked).total_seconds() / 3600 < max_age:
+            if checked and prior.get("status") == "fresh" and not force and 0 <= (now - checked).total_seconds() / 3600 < max_age:
                 results[name] = prior
                 continue
             queue = shopify if bookmark.get("platform") == "shopify" else other
