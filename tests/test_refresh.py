@@ -153,6 +153,27 @@ class TestFetcher(TestCase):
 
 
 class TestShopify(TestCase):
+    def test_sizes_beyond_the_ten_variant_cap_are_requested(self):
+        def variant(size, grind, amount):
+            return {"options": [{"name": "Size", "label": size}, {"name": "Grind", "label": grind}],
+                    "price": {"amount": amount, "currency": "SGD"}, "availability": {"available": True}}
+        grinds = [f"Grind {n}" for n in range(9)]
+        product = {"id": "7", "title": "Brazil Ipanema", "handle": "ipanema",
+                   "options": [{"name": "Size", "values": [{"label": x} for x in ("250g", "500g", "1kg", "5kg")]},
+                               {"name": "Grind", "values": [{"label": g} for g in grinds]}],
+                   "variants": [variant("250g", g, 2900) for g in grinds] + [variant("500g", "Grind 0", 5400)]}
+        detail = lambda *v: response({"result": {"structuredContent": {"product": {**product, "variants": list(v)}}}})
+        fetcher, session, _ = fetcher_for({UCP: [
+            response(ucp_page([product])),
+            detail(variant("1kg", "Grind 0", 9000)),
+            detail(variant("250g", "Grind 0", 2900)),  # 5kg is listed but not sold
+        ]})
+        rows, _, error, _ = extract_roaster_local("Store", SHOP, fetcher, platform="shopify")
+        self.assertIsNone(error)
+        self.assertEqual([(r["weight"], r["price"]) for r in rows],
+                         [("250g", "$29.00"), ("500g", "$54.00"), ("1kg", "$90.00")])
+        self.assertEqual(len(session.calls), 3)
+
     def test_ucp_protocol_cursors_taxonomy_per_variant_currency_and_stock(self):
         first = fixture("shopify_ucp.json")
         second = ucp_page([{"id": "5", "title": "India Coffee Beans 1.5 kg", "handle": "india",

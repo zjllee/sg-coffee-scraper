@@ -16,7 +16,7 @@ _WEIGHT_RE = re.compile(
     re.I,
 )
 _NET_WEIGHT_RE = re.compile(
-    r"\b(?:net\s*(?:weight|wt\.?)|bag (?:weight|size)|pack weight|"
+    r"\b(?:net\s*(?:weight|wt\.?)|bag (?:weight|size)|pack (?:weight|size)|packing|packaging|"
     r"(?<!shipping )(?<!gross )weight)\s*[:=–-]\s*"
     r"([^\n]{1,60})|\b(?:each bag contains|net content|available only in)\s*:?\s*([^\n]{1,60})", re.I,
 )
@@ -120,6 +120,8 @@ def product_weight(option_text, title, description, shipping_grams=None):
         weight = parse_weight(text)
         if weight or _WEIGHT_RE.search(text or ""):
             return weight
+    # Some descriptions run the label into the previous word: "LavenderWeight: 200 Grams".
+    description = re.sub(r"(?<=[a-z])(?=Weight\s*:)", "\n", description or "")
     explicit = []
     for first, second in _NET_WEIGHT_RE.findall(description or ""):
         label = first or second
@@ -129,8 +131,9 @@ def product_weight(option_text, title, description, shipping_grams=None):
             if re.match(r"\s*(?:/|or\b|to\b|–|-)\s*\d", following, re.I):
                 return None
             explicit.append(match[0])
-    standalone = [line.strip() for line in (description or "").splitlines()
-                  if _WEIGHT_RE.fullmatch(line.strip())]
+    standalone = [part.strip() for part in re.split(r"\n|\.(?:\s|$)", description)
+                  if _WEIGHT_RE.fullmatch(part.strip())
+                  and (weight_in_grams(parse_weight(part)) or 0) >= 50]
     if explicit or standalone:
         weights = {parse_weight(label) for label in explicit + standalone}
         return next(iter(weights)) if len(weights) == 1 else None

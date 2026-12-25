@@ -21,6 +21,7 @@ from fetcher import FetchStatus
 
 _CATALOG_PROFILE = "https://shopify.dev/ucp/agent-profiles/examples/2026-08-25/valid-with-capabilities.json"
 _WOO_PATH = "/wp-json/wc/store/v1/products"
+_VARIANT_CAP = 10  # variants Shopify returns per product
 _MAX_PAGES = 100
 _HTML_ACCEPT = {"Accept": "text/html,application/xhtml+xml"}
 _JSON_ACCEPT = {"Accept": "application/json"}
@@ -224,6 +225,45 @@ def _rpc_response(body):
     raise CatalogueError("Shopify Storefront Catalog returned no JSON-RPC response")
 
 
+def _missing_choices(product):
+    """Sizes and roasts that Shopify left out: it returns at most 10 variants a product."""
+    variants = _items(product, "variants")
+    if len(variants) < _VARIANT_CAP:
+        return []
+    shown = {(o.get("name"), o.get("label")) for v in variants for o in v.get("options") or []}
+    return [{"name": option["name"], "label": value["label"]}
+            for option in product.get("options") or [] for value in option.get("values") or []
+            if (option.get("name"), value.get("label")) not in shown and value.get("label")
+            and (parse_weight(value["label"]) or product_variant_label({option["name"]: value["label"]}))]
+
+
+def _with_missing_variants(fetcher, url, product):
+    """Ask for each missing size or roast, so a long grind list cannot hide the 1kg bag."""
+    product = {**product, "variants": list(_items(product, "variants"))}
+    while missing := _missing_choices(product):
+        choice = missing[0]
+        response = fetcher.fetch(url, method="POST", shopify=True, payload={
+            "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+            "params": {"name": "get_product", "arguments": {
+                "meta": {"ucp-agent": {"profile": _CATALOG_PROFILE}},
+                "catalog": {"id": product["id"], "selected": [choice],
+                            "context": {"address_country": "SG", "currency": "SGD"}},
+            }},
+        }, headers={"Accept": "application/json, text/event-stream"})
+        _require(response)
+        result = _rpc_response(response.body).get("result") or {}
+        found = (result.get("structuredContent") or {}).get("product") or {}
+        product["variants"] += [v for v in found.get("variants") or []
+                                if {"name": choice["name"], "label": choice["label"]} in
+                                [{"name": o.get("name"), "label": o.get("label")} for o in v.get("options") or []]]
+        if choice in _missing_choices(product):  # not sold: stop asking for it
+            product["options"] = [
+                {**o, "values": [v for v in o.get("values") or []
+                                 if (o.get("name"), v.get("label")) != (choice["name"], choice["label"])]}
+                for o in product["options"]]
+    return product
+
+
 def _ucp(fetcher, base, strict_beans):
     url = f"{base}/api/ucp/mcp"
     pagination = {"limit": 250}
@@ -259,7 +299,12 @@ def _ucp(fetcher, base, strict_beans):
             return None, base
         if not products:
             raise CatalogueError("Shopify Storefront Catalog returned an empty page during pagination")
-        rows.extend(_ucp_product_rows(products, base, strict_beans))
+        for product in products:
+            found = list(_ucp_product_rows([product], base, strict_beans))
+            if any(found) and _missing_choices(product):
+                product = _with_missing_variants(fetcher, url, product)
+                found = list(_ucp_product_rows([product], base, strict_beans))
+            rows.extend(found)
         if not paging["has_next_page"]:
             return dedupe_variants(rows), base
         cursor = paging.get("cursor")

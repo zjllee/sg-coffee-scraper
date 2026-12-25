@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from coffee_parsing import confirmed_beans, dedupe_variants, make_record, parse_weight, product_variant_label
+from coffee_parsing import confirmed_beans, dedupe_variants, make_record, parse_weight, product_variant_label, product_weight, weight_in_grams
 
 
 def rec(name, price="20.00", option="250g", **kw):
@@ -22,6 +22,14 @@ class TestWeights(unittest.TestCase):
                              "2 x 200g": "400g", "200g / 500g": None}.items():
             with self.subTest(text):
                 self.assertEqual(parse_weight(text), weight)
+
+
+    def test_weights_in_descriptions(self):
+        for text in ("Roast level: Medium, Packing: 500G Beans", "Red Fruits / LavenderWeight: 500 Grams",
+                     "Vanilla and cream. 500g. Free shipping"):
+            with self.subTest(text):
+                self.assertEqual(weight_in_grams(product_weight("", "House Blend", text)), 500)
+        self.assertIsNone(product_weight("", "House Blend", "Dose. 18g. Yield 36g."))
 
 
 class TestNotBeans(unittest.TestCase):
