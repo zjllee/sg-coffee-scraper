@@ -207,6 +207,8 @@ def make_record(name, price_raw, weight_raw, context_text, *, product_type=None,
     non_bean_option = bool(_FORMAT_RE.search(option_values))
     if strict_beans and non_bean_option:
         return None
+    if _MERCH_OPTION_RE.search(option_values):
+        return None
     drink_options = _DRINK_OPTIONS_RE.search(option_names) and not parse_weight(option_values)
     if (drink_options or _SINGLE_DOSE_RE.search(option_values)
             or _LIQUID_VOL_RE.search(option_values)
@@ -245,7 +247,7 @@ def make_record(name, price_raw, weight_raw, context_text, *, product_type=None,
     search_text = f"{name} {context_text}"
     return {
         "name": (f"{name} — {variant_label}" if variant_label else name)[:150],
-        "origin": guess_origin(name, context_text),
+        "origin": guess_origin(variant_label or "") or guess_origin(name, context_text),
         "process": guess_process(search_text),
         "tasting_notes": extract_tasting_notes(search_text),
         "roast_level": guess_roast_level(variant_label or "") or guess_roast_level(search_text),
@@ -267,9 +269,16 @@ def confirmed_beans(records, beans_only=False):
 
 def product_variant_label(options):
     """Keep variants for different coffees or roast profiles visible."""
-    return " / ".join(str(value) for name, value in options.items()
-                      if value and re.fullmatch(r"roast(?: profile)?|flavou?r|origin|process",
-                                                name, re.I))
+    labels = []
+    for name, value in options.items():
+        value = str(value or "")
+        if re.fullmatch(r"roast(?: profile)?|flavou?r|origin|process", name, re.I):
+            labels.append(value)
+        elif (re.fullmatch(r"options?|variants?|single origins?|coffees?|beans?|blends?", name, re.I)
+                and (guess_origin(value) or re.search(r"\bdecaf\b", value, re.I))):
+            # Multi-brand shops list a roaster as the product and its coffees as options.
+            labels.append(re.sub(r"\s*\(?\b\d+(?:\.\d+)?\s*(?:kg|g|oz)\b\)?\s*$", "", value, flags=re.I))
+    return " / ".join(label for label in labels if label)
 
 
 def dedupe_variants(records):
@@ -521,6 +530,7 @@ _PLACEHOLDER_RE = re.compile(
     r"|^\s*test\s*(?:\d+|coffee)?\s*$|\(in-?store\)|\bsame-day delivery\b|\d%\s*cocoa\b"
     r"|\bdisplay unit\b|\bcustomer.s listing\b", re.I,
 )
+_MERCH_OPTION_RE = re.compile(r"\b(?:tote bag|mug|nalgene|t-?shirt|tumbler)\b", re.I)
 # Prepaid deliveries, such as WooCommerce's "Duration: 6 X".
 _PREPAID_RE = re.compile(r"\bduration:\s*\d+\s*x\b|\bsubscri(?:be|ption)\b|\bprepaid\b", re.I)
 _CAFE_TITLE_RE = re.compile(

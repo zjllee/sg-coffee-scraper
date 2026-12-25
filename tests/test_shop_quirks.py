@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from coffee_parsing import confirmed_beans, dedupe_variants, make_record, parse_weight
+from coffee_parsing import confirmed_beans, dedupe_variants, make_record, parse_weight, product_variant_label
 
 
 def rec(name, price="20.00", option="250g", **kw):
@@ -60,6 +60,22 @@ class TestBeansOnlyShops(unittest.TestCase):
 
     def test_machine_with_a_coffee_category_is_dropped(self):
         self.assertIsNone(rec("Daiohs KREA Touch", "550.00", "", categories=["Coffee"], beans_only=True))
+
+
+class TestMultiBrandShops(unittest.TestCase):
+    def test_coffee_named_in_the_option(self):
+        options = {"Option": "Pom Pom - Finca Schuler Washed Pacamara, Peru 250g"}
+        label = product_variant_label(options)
+        row = rec("Dak Coffee", option=options["Option"], variant_label=label)
+        self.assertEqual((row["name"], row["origin"], row["weight"]),
+                         ("Dak Coffee — Pom Pom - Finca Schuler Washed Pacamara, Peru", "Peru", "250g"))
+
+    def test_plain_options_add_no_label(self):
+        for options in ({"Option": "Whole Bean"}, {"Variant": "250g"}, {"Grind": "Espresso"}):
+            self.assertEqual(product_variant_label(options), "")
+
+    def test_merchandise_option_is_dropped(self):
+        self.assertIsNone(rec("Friedhats Coffee", option="Friedhats 10 Year Tote Bag - Green"))
 
 
 class TestForgottenPrices(unittest.TestCase):

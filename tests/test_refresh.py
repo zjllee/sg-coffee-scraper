@@ -274,7 +274,8 @@ class TestShopifyBeanEvidence(TestCase):
             self.product("Morning Roast", variants=[(2300, {"Bag Size": "250g"})]),
             self.product("Varietal Selection", variants=[(1100, {"Coffee": "Hassan Al Amer (Yemen) (50g)"})]),
         ]
-        self.assertEqual([row["name"] for row in self.rows(*products)], ["Morning Roast", "Varietal Selection"])
+        self.assertEqual([row["name"] for row in self.rows(*products)], [
+            "Morning Roast", "Varietal Selection — Hassan Al Amer (Yemen)"])
         self.assertIsNone(product_weight("", "Basket 19/22g", ""))
 
     def test_drink_servings_even_in_the_coffee_category_and_in_store_bags(self):
