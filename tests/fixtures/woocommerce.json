@@ -1,0 +1,80 @@
+{
+  "page_one": [
+    {
+      "id": 10,
+      "name": "Kenya Peaberry",
+      "permalink": "https://woo.test/product/kenya/?utm_source=x",
+      "type": "variable",
+      "variations": [
+        {
+          "id": 101
+        },
+        {
+          "id": 102
+        },
+        {
+          "id": 103
+        }
+      ],
+      "categories": [
+        {
+          "name": "Coffee Beans"
+        }
+      ]
+    }
+  ],
+  "page_two": [
+    {
+      "id": 20,
+      "name": "Coffee Based",
+      "type": "simple",
+      "categories": [
+        {
+          "name": "Drinks"
+        }
+      ]
+    }
+  ],
+  "variation_page_one": [
+    {
+      "id": 101,
+      "parent": 10,
+      "variation": "size: 2 x 200g, grind: Whole Bean",
+      "on_sale": true,
+      "is_in_stock": false,
+      "prices": {
+        "price": "2000",
+        "sale_price": "1800",
+        "regular_price": "2000",
+        "currency_code": "SGD",
+        "currency_minor_unit": 2
+      }
+    },
+    {
+      "id": 102,
+      "parent": 10,
+      "variation": "size: 400g, grind: Ground",
+      "on_sale": true,
+      "is_in_stock": true,
+      "prices": {
+        "price": "1800",
+        "sale_price": "1800",
+        "currency_code": "SGD",
+        "currency_minor_unit": 2
+      }
+    }
+  ],
+  "variation_page_two": [
+    {
+      "id": 103,
+      "parent": 10,
+      "variation": "size: 1 KG",
+      "is_in_stock": false,
+      "prices": {
+        "price": "4200",
+        "currency_code": "SGD",
+        "currency_minor_unit": 2
+      }
+    }
+  ]
+}

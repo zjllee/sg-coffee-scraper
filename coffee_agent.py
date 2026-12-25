@@ -1,305 +1,26 @@
 #!/usr/bin/env python3
-"""
-Scrape Singapore coffee roaster websites and extract bean offerings using Claude API.
-
-1. Fetch each roaster's collection page (+ pagination).
-2. For Shopify sites, also try /products.json for richer data.
-3. Pass scraped text to Claude API to extract structured coffee data.
-4. Save results to roaster_data.json and generate coffee_report.html.
-"""
+"""Refresh the Singapore coffee price catalogue and render its report."""
 
 import argparse
-import json
-import os
-import re
-import shutil
-import sys
-import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+import json
+import math
 from pathlib import Path
-from urllib.parse import urlparse
+import shutil
+from tempfile import NamedTemporaryFile
 
-import requests
-from bs4 import BeautifulSoup
-from dotenv import load_dotenv
-
-from coffee_parsing import is_coffee_product
-from http_cache import HttpCache
-from llm_providers import LLMError, LLMProvider, get_provider
+from fetcher import Fetcher, clean_url
 from local_extractor import extract_roaster_local
 
-load_dotenv()
 
-# Roaster list lives in roasters.json (single source of truth).
-BOOKMARKS = json.loads(
-    (Path(__file__).parent / "roasters.json").read_text(encoding="utf-8")
-)
-
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                  "(KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-    "Accept-Language": "en-US,en;q=0.9",
-}
-
-TIMEOUT = 20
-PAGE_CHAR_LIMIT = 15_000  # per-page text cap sent to Claude
-TOTAL_CHAR_LIMIT = int(os.environ.get("TOTAL_CHAR_LIMIT", 50_000))  # total text cap per roaster
-
-EXTRACTION_PROMPT = """You are extracting coffee bean product listings from a roaster's website content.
-
-RULES:
-- Extract ONLY coffee beans / roasted coffee. Ignore equipment, merchandise, accessories, gift cards, subscriptions, brew gear.
-- If a product lists multiple sizes/prices (e.g. 200g and 1kg), create one entry per size.
-- Calculate price_per_100g from price and weight if both are present: (price / weight_in_grams) * 100, formatted as "$X.XX". Otherwise null.
-- All fields except "name" can be null if not found on the page.
-- Return raw JSON only. No markdown fences, no explanation, no extra text.
-
-Return a JSON object with this exact shape:
-{
-  "coffees": [
-    {
-      "name": "Ethiopia Yirgacheffe",
-      "origin": "Ethiopia",
-      "process": "Washed",
-      "tasting_notes": "Blueberry, jasmine, lemon",
-      "roast_level": "Light",
-      "price": "$28",
-      "weight": "200g",
-      "price_per_100g": "$14.00"
-    }
-  ],
-  "summary": "One sentence about what this roaster offers or what stands out."
-}
-
-Here is the website content to extract from:
-
-"""
+BASE = Path(__file__).parent
 
 
-# ---------- Web fetching ----------
 
-def get_base_url(url: str) -> str:
-    parsed = urlparse(url)
-    return f"{parsed.scheme}://{parsed.netloc}"
-
-
-def fetch_page(url: str, session: requests.Session) -> str | None:
-    """Fetch a single page and return cleaned text, or None on failure."""
-    try:
-        resp = session.get(url, headers=HEADERS, timeout=TIMEOUT)
-        resp.raise_for_status()
-        soup = BeautifulSoup(resp.text, "lxml")
-        for tag in soup(["script", "style", "noscript", "svg", "iframe"]):
-            tag.decompose()
-        return soup.get_text(" ", strip=True)
-    except requests.RequestException as e:
-        print(f"    Error fetching {url}: {e}")
-        return None
-
-
-def _is_likely_coffee(product: dict) -> bool:
-    """Pre-filter for the LLM path: True if a Shopify product is likely coffee.
-
-    Delegates to the shared title-first classifier so both the local and LLM
-    paths agree on what counts as coffee.
-    """
-    tags = product.get("tags", [])
-    tags_str = " ".join(tags) if isinstance(tags, list) else str(tags)
-    body = product.get("body_html", "") or ""
-    return is_coffee_product(
-        product.get("title", ""),
-        f"{tags_str} {body}",
-        product_type=product.get("product_type"),
-        tags=tags_str,
-    )
-
-
-def fetch_shopify_json(base_url: str, session: requests.Session) -> str | None:
-    """Try Shopify /products.json and return a text summary of products."""
-    products = []
-    for page in range(1, 6):
-        url = f"{base_url}/products.json?limit=250&page={page}"
-        try:
-            resp = session.get(url, headers=HEADERS, timeout=TIMEOUT)
-            if resp.status_code != 200:
-                return None if page == 1 else _format_shopify_products(products)
-            data = resp.json()
-            batch = data.get("products", [])
-            if not batch:
-                break
-            products.extend(batch)
-        except Exception:
-            return None if page == 1 else _format_shopify_products(products)
-
-    # Pre-filter to likely coffee products before sending to Claude
-    filtered = [p for p in products if _is_likely_coffee(p)]
-    if products and not filtered:
-        # If filtering removed everything, send all (let Claude decide)
-        filtered = products
-    elif products:
-        print(f"    Pre-filtered: {len(products)} -> {len(filtered)} likely coffee products")
-
-    # Cap at 30 products to keep Claude input manageable
-    if len(filtered) > 30:
-        print(f"    Capped from {len(filtered)} to 30 products")
-        filtered = filtered[:30]
-
-    return _format_shopify_products(filtered) if filtered else None
-
-
-def _format_shopify_products(products: list[dict]) -> str:
-    """Convert Shopify product JSON into a text summary suitable for Claude."""
-    lines = []
-    for p in products:
-        title = p.get("title", "")
-        product_type = p.get("product_type", "")
-        tags = ", ".join(p.get("tags", [])) if isinstance(p.get("tags"), list) else str(p.get("tags", ""))
-        body = p.get("body_html", "") or ""
-        body_text = BeautifulSoup(body, "lxml").get_text(" ", strip=True) if body else ""
-        # Truncate long descriptions
-        if len(body_text) > 300:
-            body_text = body_text[:300] + "..."
-
-        variants = p.get("variants", [])
-        variant_lines = []
-        for v in variants:
-            vt = v.get("title", "")
-            price = v.get("price", "")
-            grams = v.get("grams", 0)
-            weight_str = f"{grams}g" if grams else ""
-            variant_lines.append(f"  Variant: {vt} | Price: ${price} | Weight: {weight_str}")
-
-        lines.append(
-            f"PRODUCT: {title}\n"
-            f"  Type: {product_type}\n"
-            f"  Tags: {tags}\n"
-            f"  Description: {body_text}\n"
-            + "\n".join(variant_lines)
-        )
-    return "\n\n".join(lines)
-
-
-def scrape_roaster_pages(url: str, session: requests.Session) -> tuple[str, int]:
-    """
-    Fetch a roaster's collection pages with pagination.
-    Returns (combined_text, pages_fetched).
-    """
-    base_url = get_base_url(url)
-
-    # Try Shopify JSON first — much richer data
-    shopify_text = fetch_shopify_json(base_url, session)
-    if shopify_text:
-        # Trim to limit — keep under 30K to avoid Claude output truncation
-        char_limit = min(TOTAL_CHAR_LIMIT, 30_000)
-        if len(shopify_text) > char_limit:
-            shopify_text = shopify_text[:char_limit] + "\n... (truncated)"
-        return shopify_text, 1
-
-    # Fallback: HTML scraping with pagination
-    all_text = []
-    total_len = 0
-    pages_fetched = 0
-    prev_text = None
-
-    for page_num in range(1, 6):
-        if page_num == 1:
-            page_url = url
-        else:
-            sep = "&" if "?" in url else "?"
-            page_url = f"{url}{sep}page={page_num}"
-
-        text = fetch_page(page_url, session)
-        if text is None:
-            break
-
-        # Stop if page is empty or identical to previous
-        if len(text.strip()) < 100:
-            break
-        if prev_text and text.strip() == prev_text.strip():
-            break
-
-        # Cap per page
-        trimmed = text[:PAGE_CHAR_LIMIT]
-        header = f"--- PAGE {page_num}: {page_url} ---\n"
-        all_text.append(header + trimmed)
-        total_len += len(header) + len(trimmed)
-        pages_fetched += 1
-        prev_text = text
-
-        if total_len >= TOTAL_CHAR_LIMIT:
-            break
-
-    return "\n\n".join(all_text), pages_fetched
-
-
-# ---------- LLM extraction ----------
-
-def extract_coffees(
-    provider: LLMProvider,
-    roaster_name: str,
-    scraped_text: str,
-) -> tuple[list[dict], str | None, str | None]:
-    """
-    Send scraped text to an LLM provider for coffee extraction.
-    Returns (coffees_list, summary_string, error_string).
-    """
-    if not scraped_text or len(scraped_text.strip()) < 50:
-        return [], None, "Input text too short for extraction."
-
-    prompt = EXTRACTION_PROMPT + f"Roaster: {roaster_name}\n\n{scraped_text}"
-
-    try:
-        raw = provider.generate(prompt)
-
-        # Strip thinking tags (qwen3, deepseek-r1, gemma4, etc.)
-        raw = re.sub(r'<think>.*?</think>\s*', '', raw, flags=re.DOTALL)
-
-        # Strip markdown fences if LLM added them despite instructions
-        raw = re.sub(r'^```(?:json)?\s*', '', raw.strip())
-        raw = re.sub(r'\s*```$', '', raw)
-
-        # Extract first JSON object from response (models may add preamble text)
-        match = re.search(r'\{', raw)
-        if match:
-            raw = raw[match.start():]
-        # Find matching closing brace
-        depth = 0
-        end = 0
-        for i, ch in enumerate(raw):
-            if ch == '{':
-                depth += 1
-            elif ch == '}':
-                depth -= 1
-                if depth == 0:
-                    end = i + 1
-                    break
-        if end:
-            raw = raw[:end]
-
-        data = json.loads(raw)
-        # Handle model returning a list instead of an object
-        if isinstance(data, list):
-            data = {"coffees": data}
-        coffees = data.get("coffees", [])
-        summary = data.get("summary")
-        return coffees, summary, None
-
-    except json.JSONDecodeError as e:
-        err = f"JSON parse error: {e}"
-        print(f"    {err}")
-        return [], None, err
-    except LLMError as e:
-        err = str(e)
-        print(f"    {err}")
-        return [], None, err
-
-
-# ---------- HTML report generation ----------
-
-def generate_report(data: dict, provider_name: str = "anthropic"):
+def generate_report(data: dict):
     """Generate coffee_report.html with dynamic JS rendering and archive support."""
-    inline_json = json.dumps(data, ensure_ascii=False)
+    inline_json = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
 
     html = """<!DOCTYPE html>
 <html lang="en">
@@ -961,207 +682,158 @@ loadArchiveList();
 </body>
 </html>"""
 
-    out_path = Path(__file__).parent / "coffee_report.html"
+    out_path = BASE / "coffee_report.html"
     out_path.write_text(html, encoding="utf-8")
 
 
-# ---------- Archive ----------
 
-def archive_previous_run():
-    """Archive the current roaster_data.json before overwriting."""
-    base = Path(__file__).parent
-    data_path = base / "roaster_data.json"
-    archive_dir = base / "archives"
-    manifest_path = archive_dir / "manifest.json"
-
-    if not data_path.exists():
-        return
-
+def _read_json(path, default):
     try:
-        current = json.loads(data_path.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, IOError):
-        return
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return default
 
-    scraped_at = current.get("scraped_at", "unknown")
-    roasters = current.get("roasters", [])
-    total_coffees = sum(len(r.get("coffees", [])) for r in roasters)
-    roaster_count = len(roasters)
-    provider = current.get("provider", "anthropic")
 
-    safe_ts = scraped_at.replace(":", "-")
-    archive_filename = f"{safe_ts}.json"
-    archive_dir.mkdir(exist_ok=True)
-    archive_path = archive_dir / archive_filename
-
-    if archive_path.exists():
-        return
-
-    shutil.copy2(data_path, archive_path)
-
-    manifest = {"runs": []}
-    if manifest_path.exists():
+def _write_json(path, data):
+    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
+                            prefix=f".{path.name}.", suffix=".tmp", delete=False) as stream:
+        temporary = Path(stream.name)
         try:
-            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, IOError):
-            pass
+            json.dump(data, stream, indent=2, ensure_ascii=False)
+            stream.write("\n")
+            stream.close()
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
 
-    manifest["runs"].append({
-        "filename": archive_filename,
-        "scraped_at": scraped_at,
-        "coffee_count": total_coffees,
-        "roaster_count": roaster_count,
-        "provider": provider,
-    })
-    manifest["runs"].sort(key=lambda r: r["scraped_at"], reverse=True)
 
-    manifest_path.write_text(
-        json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8"
+def _legacy_roaster(roaster):
+    rows = [{"url": None, "available": None, "currency": None, **row}
+            for row in roaster.get("coffees", [])]
+    default_status = ("stale" if rows else "failed") if roaster.get("error") else (
+        "fresh" if rows else "failed")
+    return {"checked_at": None, "status": default_status, **roaster, "coffees": rows}
+
+
+def _timestamp(value):
+    if not value:
+        return None
+    try:
+        stamp = datetime.fromisoformat(value)
+    except (TypeError, ValueError):
+        return None
+    return stamp if stamp.tzinfo else stamp.replace(tzinfo=timezone.utc)
+
+
+def _refresh_one(bookmark, old, fetcher, now, strict_beans):
+    name, url = bookmark["name"], clean_url(bookmark["url"])
+    coffees, summary, error, method = extract_roaster_local(
+        name, url, fetcher, platform=bookmark.get("platform"), strict_beans=strict_beans,
     )
-    print(f"Archived previous run ({scraped_at}) to archives/{archive_filename}")
-
-
-# ---------- Main ----------
-
-def main():
-    parser = argparse.ArgumentParser(
-        description="Scrape SG coffee roasters (local deterministic extraction by default, "
-                    "or LLM extraction via --provider)"
-    )
-    parser.add_argument(
-        "--provider",
-        choices=["local", "anthropic", "gemini", "ollama"],
-        default="local",
-        help="Extraction provider (default: local = deterministic, no API key, no LLM). "
-             "The LLM_PROVIDER env var is intentionally NOT used as the default so a "
-             "plain run can never consume API tokens.",
-    )
-    parser.add_argument(
-        "--no-cache", action="store_true",
-        help="Disable the on-disk HTTP cache (local provider only)",
-    )
-    parser.add_argument(
-        "--cache-ttl", type=float, default=24, metavar="HOURS",
-        help="HTTP cache freshness in hours (default: 24; local provider only)",
-    )
-    parser.add_argument(
-        "--keep-formats", action="store_true",
-        help="Also keep drip bags, capsules and instant coffee as products "
-             "(local provider only). Default: strict — whole-bean/ground only.",
-    )
-    args = parser.parse_args()
-
-    if args.provider == "local":
-        provider = None  # no LLM, no key checks, zero token usage
-        print("Using local deterministic extraction (no LLM, no API tokens)")
-    else:
-        try:
-            provider = get_provider(args.provider)
-        except LLMError as e:
-            print(f"ERROR: {e}")
-            sys.exit(1)
-        print(f"Using LLM provider: {args.provider}")
-
-    cache = None
-    if args.provider == "local" and not args.no_cache:
-        cache = HttpCache(Path(__file__).parent / ".cache",
-                          ttl_seconds=int(args.cache_ttl * 3600))
-
-    # Archive previous run before starting new one
-    archive_previous_run()
-
-    session = requests.Session()
-
-    print(f"Starting scrape of {len(BOOKMARKS)} roasters...\n")
-
-    results = []
-    total_coffees = 0
-    failed = []
-
-    for i, bm in enumerate(BOOKMARKS, 1):
-        name = bm["name"]
-        url = bm["url"]
-        print(f"[{i}/{len(BOOKMARKS)}] {name}")
-
-        if provider is None:
-            # Local deterministic extraction — no LLM involved
-            coffees, summary, error, method = extract_roaster_local(
-                name, url, session, cache, strict_beans=not args.keep_formats)
-        else:
-            # Scrape
-            scraped_text, pages = scrape_roaster_pages(url, session)
-            print(f"  Fetched {pages} page(s), {len(scraped_text)} chars")
-
-            if not scraped_text or len(scraped_text.strip()) < 50:
-                print(f"  No content retrieved, skipping LLM extraction")
-                results.append({
-                    "name": name,
-                    "url": url,
-                    "coffees": [],
-                    "summary": None,
-                    "error": "No content could be fetched from the site.",
-                    "method": "llm",
-                })
-                failed.append(name)
-                continue
-
-            # Extract via LLM
-            coffees, summary, error = extract_coffees(provider, name, scraped_text)
-            method = "llm"
-        if not coffees and not error:
-            error = "No coffees found on page."
-
-        print(f"  Extracted {len(coffees)} coffees ({method})")
-        if summary:
-            print(f"  Summary: {summary}")
-
-        results.append({
-            "name": name,
-            "url": url,
-            "coffees": coffees,
-            "summary": summary,
-            "error": error,
-            "method": method,
-        })
-        total_coffees += len(coffees)
-
-        if not coffees:
-            failed.append(name)
-
-        # Small delay to be polite to both sites and API
-        time.sleep(0.5)
-
-    # Build output
-    output = {
-        "scraped_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"),
-        "provider": args.provider,
-        "roasters": results,
+    if old and old["coffees"] and (error or not coffees):
+        return {**old, "url": url, "status": "stale",
+                "error": error or "Shop returned zero coffees after previously listing coffees"}
+    checked_at = now.astimezone(timezone.utc).isoformat(timespec="seconds") if error is None else (old or {}).get("checked_at")
+    return {
+        "name": name, "url": url, "coffees": coffees, "summary": summary,
+        "error": error, "method": method, "status": "failed" if error else "fresh",
+        "checked_at": checked_at,
     }
 
-    # Save JSON
-    out_path = Path(__file__).parent / "roaster_data.json"
-    out_path.write_text(json.dumps(output, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"\nSaved to {out_path}")
 
-    # Generate HTML report
-    generate_report(output, args.provider)
-    report_path = Path(__file__).parent / "coffee_report.html"
-    index_path = Path(__file__).parent / "index.html"
-    shutil.copy2(report_path, index_path)
-    print(f"Generated coffee_report.html + index.html")
+def refresh(bookmarks, previous, fetcher, *, now, max_age=24, force=False, only=None,
+            strict_beans=True):
+    """Return refreshed catalogue data, retaining usable previous rows on failure."""
+    old = {roaster["name"]: _legacy_roaster(roaster) for roaster in previous.get("roasters", [])}
+    results = {}
+    with (ThreadPoolExecutor(max_workers=1) as shopify,
+          ThreadPoolExecutor(max_workers=8) as other):
+        for bookmark in bookmarks:
+            name = bookmark["name"]
+            prior = old.get(name)
+            if only is not None and name not in only:
+                if prior:
+                    results[name] = prior
+                continue
+            checked = _timestamp(prior["checked_at"]) if prior else None
+            if checked and not force and 0 <= (now - checked).total_seconds() / 3600 < max_age:
+                results[name] = prior
+                continue
+            queue = shopify if bookmark.get("platform") == "shopify" else other
+            results[name] = queue.submit(_refresh_one, bookmark, prior, fetcher, now, strict_beans)
 
-    # Final summary
-    print(f"\n{'='*50}")
-    print(f"SUMMARY")
-    print(f"  Provider: {args.provider}")
-    print(f"  Roasters scraped: {len(BOOKMARKS)}")
-    print(f"  Roasters with coffees: {len(BOOKMARKS) - len(failed)}")
-    print(f"  Total coffees found: {total_coffees}")
-    if failed:
-        print(f"  Failed/empty ({len(failed)}):")
-        for f in failed:
-            print(f"    - {f}")
-    print(f"{'='*50}")
+        roasters = [result if isinstance(result, dict) else result.result() for result in results.values()]
+    return {"scraped_at": now.astimezone(timezone.utc).isoformat(timespec="seconds"), "provider": "local", "roasters": roasters}
+
+
+def _coffee_data(data):
+    return {roaster["name"]: sorted(json.dumps(row, sort_keys=True, ensure_ascii=False)
+                                    for row in _legacy_roaster(roaster)["coffees"])
+            for roaster in data.get("roasters", []) if roaster.get("coffees")}
+
+
+def archive_previous_run(base, previous):
+    scraped_at = previous.get("scraped_at") or "unknown"
+    directory = base / "archives"
+    filename = f"{scraped_at.replace(':', '-')}.json"
+    directory.mkdir(exist_ok=True)
+    archive = directory / filename
+    manifest_path = directory / "manifest.json"
+    manifest = _read_json(manifest_path, {"runs": []})
+    if not archive.exists():
+        _write_json(archive, previous)
+    if any(run.get("filename") == filename for run in manifest["runs"]):
+        return
+    roasters = previous.get("roasters", [])
+    manifest["runs"].append({
+        "filename": filename, "scraped_at": scraped_at,
+        "coffee_count": sum(len(roaster.get("coffees", [])) for roaster in roasters),
+        "roaster_count": len(roasters), "provider": previous.get("provider", "unknown"),
+    })
+    manifest["runs"].sort(key=lambda run: run["scraped_at"], reverse=True)
+    _write_json(manifest_path, manifest)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Refresh the Singapore coffee price catalogue.")
+    parser.add_argument("--max-age", type=float, default=24, metavar="HOURS")
+    parser.add_argument("--force", action="store_true")
+    parser.add_argument("--only", action="append", metavar="NAME",
+                        help="Refresh a named roaster. Repeat for multiple roasters.")
+    parser.add_argument("--keep-formats", action="store_true",
+                        help="Include drip bags, capsules and instant coffee.")
+    args = parser.parse_args(argv)
+    if not math.isfinite(args.max_age) or args.max_age < 0:
+        parser.error("--max-age must be a finite, non-negative duration")
+    bookmarks = _read_json(BASE / "roasters.json", [])
+    names = {bookmark["name"].casefold(): bookmark["name"] for bookmark in bookmarks}
+    only = None
+    if args.only:
+        unknown = [name for name in args.only if name.casefold() not in names]
+        if unknown:
+            parser.error(f"unknown roaster(s): {', '.join(unknown)}")
+        only = {names[name.casefold()] for name in args.only}
+    data_path = BASE / "roaster_data.json"
+    previous = _read_json(data_path, {})
+    output = refresh(bookmarks, previous, Fetcher(), now=datetime.now(timezone.utc),
+                     max_age=args.max_age, force=args.force, only=only,
+                     strict_beans=not args.keep_formats)
+    if previous and _coffee_data(previous) != _coffee_data(output):
+        archive_previous_run(BASE, previous)
+    _write_json(data_path, output)
+    generate_report(output)
+    shutil.copy2(BASE / "coffee_report.html", BASE / "index.html")
+
+    total = 0
+    for roaster in output["roasters"]:
+        count = len(roaster["coffees"])
+        total += count
+        error = f" ({roaster['error']})" if roaster.get("error") else ""
+        print(f"{roaster['name']}: {count} rows, {roaster['status']}{error}")
+    print(f"{total} coffee rows across {len(output['roasters'])} roasters")
+    return 0 if total else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
+

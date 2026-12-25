@@ -1,0 +1,49 @@
+{
+  "items": [
+    {
+      "title": "Ethiopia Kochere",
+      "fullUrl": "/shop/p/kochere?_gsid=foo",
+      "excerpt": "<p>Available only in 200 grams</p>",
+      "structuredContent": {
+        "variants": [
+          {
+            "attributes": {
+              "Grind": "Whole Bean"
+            },
+            "onSale": true,
+            "priceMoney": {
+              "value": "32",
+              "currency": "AUD"
+            },
+            "salePriceMoney": {
+              "value": "27",
+              "currency": "AUD"
+            },
+            "unlimited": false,
+            "qtyInStock": 0
+          },
+          {
+            "attributes": {
+              "Grind": "Ground"
+            },
+            "onSale": true,
+            "priceMoney": {
+              "value": "32",
+              "currency": "AUD"
+            },
+            "salePriceMoney": {
+              "value": "27",
+              "currency": "AUD"
+            },
+            "unlimited": true,
+            "qtyInStock": 0
+          }
+        ]
+      }
+    }
+  ],
+  "pagination": {
+    "nextPage": true,
+    "nextPageUrl": "/shop?offset=20"
+  }
+}
