@@ -1,0 +1,71 @@
+{
+  "scraped_at": "2026-12-25T06:00:00+00:00",
+  "provider": "local",
+  "roasters": [
+    {
+      "name": "Fresh Shop",
+      "url": "https://fresh.test/collections/coffee",
+      "status": "fresh",
+      "checked_at": "2026-12-24T20:00:00+00:00",
+      "summary": "7 coffees",
+      "error": null,
+      "method": "shopify_ucp",
+      "coffees": [
+        {"name": "Sold Out Cheapest Blend 1kg", "origin": "Blend", "process": null, "tasting_notes": "Cocoa", "roast_level": "Espresso",
+         "price": "$20.00", "weight": "1kg", "price_per_100g": "$2.00", "url": "https://fresh.test/p/sold", "available": false, "currency": "SGD"},
+        {"name": "Ethiopia Guji", "origin": "Ethiopia", "process": "Washed", "tasting_notes": "Jasmine, Lemon", "roast_level": "Light",
+         "price": "$24.00", "weight": "200g", "price_per_100g": "$12.00", "url": "https://fresh.test/p/guji", "available": true, "currency": "SGD"},
+        {"name": "Brazil Santos", "origin": "Brazil", "process": "Natural", "tasting_notes": null, "roast_level": "Medium",
+         "price": "$45.00", "weight": "1kg", "price_per_100g": "$4.50", "url": "https://fresh.test/p/santos", "available": null, "currency": "SGD"},
+        {"name": "Peru Ten Ounce", "origin": "Peru", "process": null, "tasting_notes": null, "roast_level": null,
+         "price": "$40.00", "weight": "10oz", "price_per_100g": "$14.11", "url": "https://fresh.test/p/oz", "available": true, "currency": "SGD"},
+        {"name": "Peru Five Pound", "origin": "Peru", "process": null, "tasting_notes": null, "roast_level": null,
+         "price": "$200.00", "weight": "5lb", "price_per_100g": "$8.82", "url": "https://fresh.test/p/lb", "available": true, "currency": "SGD"},
+        {"name": "Peru Exactly 400", "origin": "Peru", "process": null, "tasting_notes": null, "roast_level": null,
+         "price": "$40.00", "weight": "400g", "price_per_100g": "$10.00", "url": "https://fresh.test/p/400", "available": true, "currency": "SGD"},
+        {"name": "Mystery Lot", "origin": null, "process": null, "tasting_notes": null, "roast_level": null,
+         "price": null, "weight": null, "price_per_100g": null, "url": null, "available": null, "currency": null}
+      ]
+    },
+    {
+      "name": "Stale Shop",
+      "url": "https://stale.test/shop",
+      "status": "stale",
+      "checked_at": "2026-11-03T02:00:00+00:00",
+      "summary": null,
+      "error": "HTTP 429",
+      "method": "woocommerce_api",
+      "coffees": [
+        {"name": "Kenya AA", "origin": "Kenya", "process": "Washed", "tasting_notes": "Blackcurrant", "roast_level": "Filter",
+         "price": "$30.00", "weight": "250g", "price_per_100g": "$12.00", "url": "https://stale.test/p/kenya", "available": true, "currency": "SGD"},
+        {"name": "Colombia Huila", "origin": "Colombia", "process": "Honey", "tasting_notes": "Caramel", "roast_level": "Medium",
+         "price": "$18.00", "weight": "100g", "price_per_100g": "$18.00", "url": "https://stale.test/p/huila", "available": false, "currency": "SGD"},
+        {"name": "Panama Geisha", "origin": "Panama", "process": "Natural", "tasting_notes": "Peach", "roast_level": "Light",
+         "price": "$36.00", "weight": "100g", "price_per_100g": "$36.00", "url": "https://stale.test/p/geisha", "available": true, "currency": "SGD"}
+      ]
+    },
+    {
+      "name": "Failed Shop",
+      "url": "https://failed.test",
+      "status": "failed",
+      "checked_at": null,
+      "summary": null,
+      "error": "HTTP 403",
+      "method": "html",
+      "coffees": []
+    },
+    {
+      "name": "Sold Through Shop",
+      "url": "https://gone.test",
+      "status": "fresh",
+      "checked_at": "2026-12-25T01:00:00+00:00",
+      "summary": "1 coffee",
+      "error": null,
+      "method": "shopify_ucp",
+      "coffees": [
+        {"name": "Rwanda Last Bag", "origin": "Rwanda", "process": "Washed", "tasting_notes": null, "roast_level": null,
+         "price": "$22.00", "weight": "250g", "price_per_100g": "$8.80", "url": "https://gone.test/p/rwanda", "available": false, "currency": "SGD"}
+      ]
+    }
+  ]
+}

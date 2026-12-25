@@ -457,6 +457,7 @@ class TestRefresh(TestCase):
 
     def test_atomic_replace_failure_leaves_previous_json_and_cleans_temporary_file(self):
         scratch = Path(__file__).resolve().parent.parent / "_local"
+        scratch.mkdir(exist_ok=True)
         with TemporaryDirectory(dir=scratch) as temp:
             root = Path(temp)
             target = root / "data.json"
@@ -469,6 +470,7 @@ class TestRefresh(TestCase):
 
     def test_normal_cli_writes_archives_only_for_coffee_changes_and_exits_on_empty(self):
         scratch = Path(__file__).resolve().parent.parent / "_local"
+        scratch.mkdir(exist_ok=True)
         with TemporaryDirectory(dir=scratch) as temp:
             root = Path(temp)
             previous = {"scraped_at": "2026-12-24T00:00:00", "roasters": [self.prior]}
