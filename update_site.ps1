@@ -1,40 +1,73 @@
-# Update the sg-coffee-scraper site: scrape (zero-token local provider),
-# then commit + push the regenerated outputs so GitHub Pages refreshes.
+# Refresh the site on demand. Nothing is published unless you ask.
 #
-# Run:            powershell -File update_site.ps1
-# Skip the push:  powershell -File update_site.ps1 -NoPush
+#   pwsh -File update_site.ps1               fetch shops older than 24 h, check, open a local preview
+#   pwsh -File update_site.ps1 -Force        re-fetch every shop
+#   pwsh -File update_site.ps1 -NoFetch      only re-check and preview what is already here
+#   pwsh -File update_site.ps1 -Publish      re-check what you previewed, then commit and push it
+#
+# -AcceptDrop allows a fall in sellers or rows that you have reviewed.
 param(
-    [switch]$NoPush
+    [switch]$Publish,
+    [switch]$Force,
+    [switch]$NoFetch,
+    [switch]$AcceptDrop,
+    [switch]$NoPreview,
+    [double]$MaxAge = 24,
+    [int]$Port = 8017
 )
 
-$ErrorActionPreference = "Stop"
-$repo = $PSScriptRoot
-Set-Location $repo
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $false
+Set-Location $PSScriptRoot
+$python = "$PSScriptRoot\.venv\Scripts\python.exe"
+$outputs = 'index.html', 'coffee_report.html', 'roaster_data.json', 'archives'
 
-# 1. Scrape with the local deterministic provider (no LLM, no API tokens)
-& "$repo\.venv\Scripts\python.exe" "$repo\coffee_agent.py"
-if ($LASTEXITCODE -ne 0) {
-    Write-Error "Scrape failed (exit $LASTEXITCODE); nothing committed."
-    exit 1
+function Stop-OnFailure([string]$What) {
+    if ($LASTEXITCODE -ne 0) { Write-Host "$What failed. Nothing was published." -ForegroundColor Red; exit 1 }
 }
 
-# 2. Commit only if the outputs actually changed
-git add coffees.json index.html coffee_report.html roaster_data.json archives/
-git diff --cached --quiet
-if ($LASTEXITCODE -eq 0) {
-    Write-Output "No changes since last run; nothing to commit."
+if ($Publish) {
+    $branch = git branch --show-current
+    if ($branch -ne 'main') { Write-Host "Publish from main, not '$branch'." -ForegroundColor Red; exit 1 }
+    git diff --cached --quiet
+    if ($LASTEXITCODE -ne 0) { Write-Host 'Other changes are already staged; commit or unstage them first.' -ForegroundColor Red; exit 1 }
+}
+git fetch --quiet origin main
+Stop-OnFailure 'Reading the live version'
+
+# -Publish never fetches prices: it ships exactly what was previewed.
+if (-not $Publish -and -not $NoFetch) {
+    $scrape = @("$PSScriptRoot\coffee_agent.py", '--max-age', $MaxAge)
+    if ($Force) { $scrape += '--force' }
+    & $python -X utf8 @scrape
+    Stop-OnFailure 'Refresh'
+}
+
+& $python -X utf8 -m unittest discover -s tests
+Stop-OnFailure 'Tests'
+$check = @("$PSScriptRoot\check_site.py")
+if ($AcceptDrop) { $check += '--accept-drop' }
+& $python -X utf8 @check
+Stop-OnFailure 'Data check'
+node "$PSScriptRoot\tests\page_check.mjs"
+Stop-OnFailure 'Page check'
+
+if (-not $Publish) {
+    Write-Host "`nAll checks passed. To publish: pwsh -File update_site.ps1 -Publish" -ForegroundColor Green
+    if (-not $NoPreview) {
+        Write-Host "Preview: http://localhost:$Port  (Ctrl+C to stop)"
+        Start-Process "http://localhost:$Port"
+        & $python -m http.server $Port --bind 127.0.0.1
+    }
     exit 0
 }
 
-$stamp = Get-Date -Format "yyyy-MM-dd HH:mm"
-git commit -m "Refresh coffee data ($stamp SGT, local provider)"
-if ($LASTEXITCODE -ne 0) { Write-Error "Commit failed."; exit 1 }
-
-# 3. Push so GitHub Pages redeploys
-if ($NoPush) {
-    Write-Output "Committed; push skipped (-NoPush)."
-} else {
-    git push origin main
-    if ($LASTEXITCODE -ne 0) { Write-Error "Push failed; commit is local only."; exit 1 }
-    Write-Output "Pushed. GitHub Pages will refresh in a minute or two."
+git add -- $outputs
+git diff --cached --quiet
+if ($LASTEXITCODE -ne 0) {
+    git commit -m "Refresh coffee data ($(Get-Date -Format 'yyyy-MM-dd HH:mm') SGT)"
+    Stop-OnFailure 'Commit'
 }
+git push origin main
+Stop-OnFailure 'Push'
+Write-Host 'Published. GitHub Pages will refresh in a minute or two.' -ForegroundColor Green
