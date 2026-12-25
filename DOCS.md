@@ -49,6 +49,16 @@ If a platform source is missing, the HTML methods are tried. An incomplete catal
 merchandise, gift cards, subscriptions, classes, drinks, green coffee and, unless
 `--keep-formats` is given, drip bags, capsules and instant coffee.
 
+Without a coffee category, a product needs a bean word, an origin or a bag size to count.
+Shops that sell nothing but beans can skip that rule with `"beans_only": true` in
+`roasters.json`; use it where coffees are listed by farm name alone.
+
+Shopify returns at most 10 variants a product. When a size or roast is missing because of
+that, `_with_missing_variants` asks for it by name.
+
+A bigger bag priced no higher than a smaller bag of the same coffee is left out as a
+shop pricing slip, and prepaid multi-delivery options are skipped.
+
 `fetcher.py` identifies itself as `sg-coffee-price-list/1.0`. It sends Shopify requests one
 at a time, at least 1.5 s apart; other hosts get one request each at a time, eight in all.
 It retries HTTP 429 and 5xx twice and waits as `Retry-After` asks, up to 120 s.

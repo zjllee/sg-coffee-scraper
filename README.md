@@ -41,6 +41,6 @@ Opening `index.html` directly shows the latest run. Browsing earlier runs needs 
 ## Sellers
 
 `roasters.json` is the list the scraper reads. Add an entry with `name`, `url` and,
-if known, `platform` (`shopify`, `woocommerce`, `squarespace` or `wix`).
+if known, `platform` (`shopify`, `woocommerce`, `squarespace` or `wix`). Add `"beans_only": true` if the shop sells only beans and lists them by farm name.
 
 See [DOCS.md](DOCS.md) for how it works, the data format and the checks.
