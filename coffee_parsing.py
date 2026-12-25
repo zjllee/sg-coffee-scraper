@@ -16,9 +16,9 @@ _WEIGHT_RE = re.compile(
     re.I,
 )
 _NET_WEIGHT_RE = re.compile(
-    r"\b(?:net\s*(?:weight|wt\.?)|bag (?:weight|size)|pack (?:weight|size)|packing|packaging|"
-    r"(?<!shipping )(?<!gross )weight)\s*[:=–-]\s*"
-    r"([^\n]{1,60})|\b(?:each bag contains|net content|available only in)\s*:?\s*([^\n]{1,60})", re.I,
+    r"\b(?:net\s*(?:weight|wt\.?)|bag (?:weight|size)|pack (?:weight|size)|packing(?: size)?|packaging|"
+    r"(?<!shipping )(?<!gross )weight)\s*[:;=–-]\s*"
+    r"([^\n]{1,60})|\b(?:each bag contains|net content|available(?: only)? in)\s*:?\s*([^\n]{1,60})", re.I,
 )
 _WEIGHT_RANGE_RE = re.compile(
     r"(?<![\w./-])\d+(?:\.\d+)?\s*(?:/|-|–|to)\s*\d+(?:\.\d+)?\s*(?:g(?:rams?|ms?|r)?|kg|oz|lbs?)\b",
@@ -91,7 +91,7 @@ def _plain_multipacks(text):
     """Rewrite "2 bags of 250g", "20pkt x 500g" and "250g x 2 bags" as "2 x 250g"."""
     text = re.sub(r"(\d+)\s*(?:packets?|pkts?|packs?|bags?|box(?:es)?|tins?)\s*(?:of|x|×)\s*(?=\d)",
                   r"\1 x ", text, flags=re.I)
-    return re.sub(r"(?<![\w.])(\d+(?:\.\d+)?\s*(?:kg|g|grams?))\s*[x×]\s*(\d+)\b(?!\s*(?:g|kg|grams?)\b)",
+    return re.sub(r"(?<![\w.])(\d+(?:\.\d+)?\s*(?:kg|g|grams?))\s*[x×]\s*(\d+)\s*(?:packets?|pkts?|packs?|bags?|tins?)?\b(?!\s*(?:g|kg|grams?)\b)",
                   r"\2 x \1", text, flags=re.I)
 
 
@@ -128,9 +128,10 @@ def product_weight(option_text, title, description, shipping_grams=None):
         match = _WEIGHT_RE.match(label)
         if match:
             following = label[match.end():]
-            if re.match(r"\s*(?:/|or\b|to\b|–|-)\s*\d", following, re.I):
+            if re.match(r"\s*(?:/|,|&|or\b|and\b|to\b|–|-)\s*\d", following, re.I):
                 return None
             explicit.append(match[0])
+    explicit += re.findall(r"\b\d+\s?g(?= packs?\s*(?:[.\n]|$))", description, re.I)
     standalone = [part.strip() for part in re.split(r"\n|\.(?:\s|$)", description)
                   if _WEIGHT_RE.fullmatch(part.strip())
                   and (weight_in_grams(parse_weight(part)) or 0) >= 50]
@@ -210,7 +211,7 @@ def make_record(name, price_raw, weight_raw, context_text, *, product_type=None,
     non_bean_option = bool(_FORMAT_RE.search(option_values))
     if strict_beans and non_bean_option:
         return None
-    if _MERCH_OPTION_RE.search(option_values):
+    if _MERCH_OPTION_RE.search(option_values) or TRADE_ONLY_RE.search(option_values):
         return None
     drink_options = _DRINK_OPTIONS_RE.search(option_names) and not parse_weight(option_values)
     if (drink_options or _SINGLE_DOSE_RE.search(option_values)
@@ -300,7 +301,7 @@ def dedupe_variants(records):
 
 
 def _drop_unpriced_sizes(records):
-    """Drop a bigger bag that costs no more than a smaller one of the same coffee.
+    """Drop unpriced rows of a priced coffee, and a bigger bag that costs no more than a smaller one.
 
     Shops leave a default price on options they forgot to price, which would
     otherwise win Best Value.
@@ -310,8 +311,10 @@ def _drop_unpriced_sizes(records):
     for record, grams, price in sized:
         if grams and price:
             smallest.setdefault((record["url"], record["name"]), []).append((grams, price))
+    priced = {(r["url"], r["name"]) for r, _, price in sized if price}
     return [record for record, grams, price in sized
-            if not (grams and price and any(
+            if (price or (record["url"], record["name"]) not in priced)
+            and not (grams and price and any(
                 g < grams and p >= price for g, p in smallest[record["url"], record["name"]]))]
 
 
@@ -533,6 +536,7 @@ _PLACEHOLDER_RE = re.compile(
     r"|^\s*test\s*(?:\d+|coffee)?\s*$|\(in-?store\)|\bsame-day delivery\b|\d%\s*cocoa\b"
     r"|\bdisplay unit\b|\bcustomer.s listing\b", re.I,
 )
+TRADE_ONLY_RE = re.compile(r"\b(?:wholesale|corporate)\b", re.I)
 _MERCH_OPTION_RE = re.compile(r"\b(?:tote bag|mug|nalgene|t-?shirt|tumbler)\b", re.I)
 # Prepaid deliveries, such as WooCommerce's "Duration: 6 X".
 _PREPAID_RE = re.compile(r"\bduration:\s*\d+\s*x\b|\bsubscri(?:be|ption)\b|\bprepaid\b", re.I)

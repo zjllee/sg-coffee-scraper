@@ -11,6 +11,7 @@ from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 from bs4 import BeautifulSoup
 
 from coffee_parsing import (
+    TRADE_ONLY_RE,
     confirmed_beans,
     COFFEE_PRODUCT_TYPES, dedupe_variants, extract_shopify_coffees, has_bean_title,
     is_coffee_product, is_green_coffee, make_record, minor_amount, option_text,
@@ -234,6 +235,7 @@ def _missing_choices(product):
     return [{"name": option["name"], "label": value["label"]}
             for option in product.get("options") or [] for value in option.get("values") or []
             if (option.get("name"), value.get("label")) not in shown and value.get("label")
+            and not TRADE_ONLY_RE.search(value["label"])
             and (parse_weight(value["label"]) or product_variant_label({option["name"]: value["label"]}))]
 
 
@@ -611,10 +613,15 @@ def _wix_options(product):
     base_stock = product.get("isInStock")
     variants = product.get("productItems") or product.get("variants") or []
     if variants:
+        values = {s.get("id"): s.get("value") for o in product.get("options") or []
+                  for s in o.get("selections") or []}
         for variant in variants:
+            if variant.get("isVisible") is False:
+                continue
             detail = variant.get("variant") or variant
             inventory = variant.get("inventory") or {}
-            yield (option_text(variant.get("choices") or variant.get("options") or variant.get("name")),
+            yield (option_text([values[i] for i in variant.get("optionsSelections") or [] if values.get(i)]
+                               or variant.get("choices") or variant.get("options") or variant.get("name")),
                    detail.get("discountedPrice", detail.get("price", detail.get("formattedPrice"))),
                    variant.get("isInStock", variant.get(
                        "inStock", detail.get("inStock", inventory.get("status")))))
@@ -661,6 +668,21 @@ def _tier_wix(pages, strict_beans=True):
                     base=base, url=link, available=stock, currency=product.get("currency"),
                 ))
     return dedupe_variants(rows)
+
+
+def _wix_prices(fetcher, rows, strict_beans):
+    """Read product pages for coffees whose listing hides prices that vary by size."""
+    result = []
+    for link in dict.fromkeys(row["url"] for row in rows):
+        own = [row for row in rows if row["url"] == link]
+        if link and any(row["price"] is None for row in own):
+            response = fetcher.fetch(link, headers=_HTML_ACCEPT)
+            if response.status is FetchStatus.OK:
+                page = (BeautifulSoup(response.body, "lxml"), response.url)
+                detail = [row for row in _tier_wix([page], strict_beans) if row["price"]]
+                own = [{**row, "url": link} for row in detail] or own
+        result.extend(own)
+    return result
 
 
 _CSS_PACKS = [
@@ -762,6 +784,8 @@ def extract_roaster_local(name, url, fetcher, *, platform=None, strict_beans=Tru
                                 ("microdata_og", _tier_microdata_og),
                                 ("css_platform", _tier_css_platform), ("line_scan", _tier_line_scan)):
             rows = confirmed_beans(tier(pages, strict_beans), beans_only)
+            if tier_name == "wix":
+                rows = confirmed_beans(_wix_prices(fetcher, rows, strict_beans), True)
             linked = [row for row in rows if row["url"]]
             if linked and len(linked) == len(rows):
                 return linked, build_summary(linked), None, tier_name

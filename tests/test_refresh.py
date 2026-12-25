@@ -384,12 +384,20 @@ class TestOtherPlatforms(TestCase):
     def test_wix_variants_links_and_unassigned_from_price(self):
         url = "https://wix.test/coffee?Category=ESPRESSO"
         body = (FIXTURES / "wix.html").read_text(encoding="utf-8")
-        fetcher, session, _ = fetcher_for({url: (200, body, {})})
+        guji = {"name": "Ethiopia Guji", "urlPart": "ethiopia-guji", "price": 10, "currency": "SGD",
+                "options": [{"title": "weight", "selections": [{"id": 1, "value": "70g"}, {"id": 2, "value": "250g"}]}],
+                "productItems": [
+                    {"price": 10, "optionsSelections": [1], "isVisible": True, "inventory": {"status": "in_stock"}},
+                    {"price": 26, "optionsSelections": [2], "isVisible": True, "inventory": {"status": "in_stock"}}]}
+        detail = f'<script id="wix-warmup-data" type="application/json">{json.dumps({"product": guji})}</script>'
+        guji_url = "https://wix.test/product-page/ethiopia-guji"
+        fetcher, session, _ = fetcher_for({url: (200, body, {}), guji_url: (200, detail, {})})
         rows, _, error, _ = extract_roaster_local("Wix", url, fetcher, platform="wix")
         self.assertIsNone(error)
-        self.assertEqual(len(session.calls), 1)
+        self.assertEqual(len(session.calls), 2)
         self.assertEqual([(r["price"], r["weight"], r["available"]) for r in rows],
-                         [("$18.00", "250g", False), ("$55.00", "1kg", True), (None, None, True)])
+                         [("$18.00", "250g", False), ("$55.00", "1kg", True),
+                          ("$10.00", "70g", True), ("$26.00", "250g", True)])
         self.assertEqual({r["url"] for r in rows}, {
             "https://wix.test/product-page/kenya-aa", "https://wix.test/product-page/ethiopia-guji",
         })

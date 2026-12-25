@@ -19,17 +19,20 @@ class TestWeights(unittest.TestCase):
         for text, weight in {"1 Carton 20 x 500G": "10000g", "1ctn x 20pkt x 500G": "10000g",
                              "500g (250g x 2 bags) Parcel": "500g", "1 kg (1000g)": "1kg",
                              "500g (Whole Bean, 2 bags of 250g)": "500g", "250 Gram Parcel": "250g",
-                             "2 x 200g": "400g", "200g / 500g": None}.items():
+                             "2 x 200g": "400g", "500g x 2pkts": "1000g", "200g / 500g": None}.items():
             with self.subTest(text):
                 self.assertEqual(parse_weight(text), weight)
 
 
     def test_weights_in_descriptions(self):
         for text in ("Roast level: Medium, Packing: 500G Beans", "Red Fruits / LavenderWeight: 500 Grams",
-                     "Vanilla and cream. 500g. Free shipping"):
+                     "Vanilla and cream. 500g. Free shipping", "Roast; Medium ,Packing size; 500G Beans",
+                     "Natural Available in 500g.", "One-way valve for freshness. 500g pack."):
             with self.subTest(text):
                 self.assertEqual(weight_in_grams(product_weight("", "House Blend", text)), 500)
-        self.assertIsNone(product_weight("", "House Blend", "Dose. 18g. Yield 36g."))
+        for text in ("Dose. 18g. Yield 36g.", "Available in 250g, 500g and 1kg", "Whole bean (250g or 1kg): grind"):
+            with self.subTest(text):
+                self.assertIsNone(product_weight("", "House Blend", text))
 
 
 class TestNotBeans(unittest.TestCase):
@@ -43,6 +46,8 @@ class TestNotBeans(unittest.TestCase):
             ("Vanta (In-store)", "250g", {"product_type": "coffee"}),
             ("Bali Single Origin Arabica", "6 Bag Drip Filter Coffee (54g only) / 54g", {}),
             ("Brasil Cerrado", "ground: Fine, weight: 1 kg, Duration: 6 X", {}),
+            ("Daily Driver Blend", "250g / Espresso Roast (Corporate)", {}),
+            ("22 Martin Blend", "Espresso Roast (Wholesale) / 1kg", {}),
         ]:
             with self.subTest(name):
                 self.assertIsNone(rec(name, option=option, **kw))
@@ -92,6 +97,11 @@ class TestForgottenPrices(unittest.TestCase):
                 [("15.80", "250g"), ("32.50", "500g"), ("54.00", "1kg"), ("15.80", "500g"), ("15.80", "1kg")]]
         self.assertEqual([(r["price"], r["weight"]) for r in dedupe_variants(rows)],
                          [("$15.80", "250g"), ("$32.50", "500g"), ("$54.00", "1kg")])
+
+    def test_blank_row_is_dropped_only_beside_a_priced_one(self):
+        rows = [rec("Stella Blend", "25.00", "250g"), rec("Stella Blend", None, ""), rec("Kenya AA", None, "")]
+        self.assertEqual([(r["name"], r["price"]) for r in dedupe_variants(rows)],
+                         [("Stella Blend", "$25.00"), ("Kenya AA", None)])
 
 
 if __name__ == "__main__":
