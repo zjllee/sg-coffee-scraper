@@ -11,6 +11,7 @@ from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 from bs4 import BeautifulSoup
 
 from coffee_parsing import (
+    confirmed_beans,
     COFFEE_PRODUCT_TYPES, dedupe_variants, extract_shopify_coffees, has_bean_title,
     is_coffee_product, is_green_coffee, make_record, minor_amount, option_text,
     parse_weight, product_variant_label, weight_in_grams,
@@ -679,7 +680,8 @@ def _detect_platform(html):
     return None
 
 
-def extract_roaster_local(name, url, fetcher, *, platform=None, strict_beans=True):
+def extract_roaster_local(name, url, fetcher, *, platform=None, strict_beans=True,
+                          beans_only=False):
     """Return coffees, summary, error and the method used to read the catalogue."""
     method = "none"
     first_html = None
@@ -704,6 +706,7 @@ def extract_roaster_local(name, url, fetcher, *, platform=None, strict_beans=Tru
             rows = _squarespace(fetcher, url, strict_beans)
 
         if rows is not None:
+            rows = confirmed_beans(rows, beans_only)
             if any(not row["url"] for row in rows):
                 raise CatalogueError(f"{method}: a coffee product is missing its product URL")
             return rows, build_summary(rows), None, method
@@ -713,7 +716,7 @@ def extract_roaster_local(name, url, fetcher, *, platform=None, strict_beans=Tru
         for tier_name, tier in (("wix", _tier_wix), ("jsonld", _tier_jsonld),
                                 ("microdata_og", _tier_microdata_og),
                                 ("css_platform", _tier_css_platform), ("line_scan", _tier_line_scan)):
-            rows = tier(pages, strict_beans)
+            rows = confirmed_beans(tier(pages, strict_beans), beans_only)
             linked = [row for row in rows if row["url"]]
             if linked and len(linked) == len(rows):
                 return linked, build_summary(linked), None, tier_name

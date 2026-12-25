@@ -277,7 +277,7 @@ class TestShopifyBeanEvidence(TestCase):
         self.assertEqual([row["name"] for row in self.rows(*products)], ["Morning Roast", "Varietal Selection"])
         self.assertIsNone(product_weight("", "Basket 19/22g", ""))
 
-    def test_drink_servings_even_in_the_coffee_category_and_true_in_store_bag(self):
+    def test_drink_servings_even_in_the_coffee_category_and_in_store_bags(self):
         products = [
             self.product("House Roast (In-store)", category="fb-1-3", collections=["In-store"],
                          variants=[(600, {"Size": "Single Dose"}), (2500, {"Size": "250g"})]),
@@ -293,7 +293,7 @@ class TestShopifyBeanEvidence(TestCase):
             self.product("Coffee Bar", variants=[(2500, {"Style": "Cherry"})]),
         ]
         self.assertEqual([(row["name"], row["weight"]) for row in self.rows(*products)],
-                         [("House Roast (In-store)", "250g")])
+                         [])  # in-store listings are not online prices
 
     def test_unroasted_collections_and_description_exclude_lots_regardless_of_size(self):
         large_bags = [(5400, {"Size": "1kg"}), (20000, {"Size": "5kg"})]
