@@ -70,6 +70,7 @@ def _refresh_one(bookmark, old, fetcher, now, strict_beans):
     name, url = bookmark["name"], clean_url(bookmark["url"])
     coffees, summary, error, method = extract_roaster_local(
         name, url, fetcher, platform=bookmark.get("platform"), strict_beans=strict_beans,
+        beans_only=bookmark.get("beans_only", False),
     )
     if old and old["coffees"] and (error or not coffees):
         return {**old, "url": url, "status": "stale",

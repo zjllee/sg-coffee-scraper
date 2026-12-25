@@ -153,6 +153,27 @@ class TestFetcher(TestCase):
 
 
 class TestShopify(TestCase):
+    def test_sizes_beyond_the_ten_variant_cap_are_requested(self):
+        def variant(size, grind, amount):
+            return {"options": [{"name": "Size", "label": size}, {"name": "Grind", "label": grind}],
+                    "price": {"amount": amount, "currency": "SGD"}, "availability": {"available": True}}
+        grinds = [f"Grind {n}" for n in range(9)]
+        product = {"id": "7", "title": "Brazil Ipanema", "handle": "ipanema",
+                   "options": [{"name": "Size", "values": [{"label": x} for x in ("250g", "500g", "1kg", "5kg")]},
+                               {"name": "Grind", "values": [{"label": g} for g in grinds]}],
+                   "variants": [variant("250g", g, 2900) for g in grinds] + [variant("500g", "Grind 0", 5400)]}
+        detail = lambda *v: response({"result": {"structuredContent": {"product": {**product, "variants": list(v)}}}})
+        fetcher, session, _ = fetcher_for({UCP: [
+            response(ucp_page([product])),
+            detail(variant("1kg", "Grind 0", 9000)),
+            detail(variant("250g", "Grind 0", 2900)),  # 5kg is listed but not sold
+        ]})
+        rows, _, error, _ = extract_roaster_local("Store", SHOP, fetcher, platform="shopify")
+        self.assertIsNone(error)
+        self.assertEqual([(r["weight"], r["price"]) for r in rows],
+                         [("250g", "$29.00"), ("500g", "$54.00"), ("1kg", "$90.00")])
+        self.assertEqual(len(session.calls), 3)
+
     def test_ucp_protocol_cursors_taxonomy_per_variant_currency_and_stock(self):
         first = fixture("shopify_ucp.json")
         second = ucp_page([{"id": "5", "title": "India Coffee Beans 1.5 kg", "handle": "india",
@@ -274,10 +295,11 @@ class TestShopifyBeanEvidence(TestCase):
             self.product("Morning Roast", variants=[(2300, {"Bag Size": "250g"})]),
             self.product("Varietal Selection", variants=[(1100, {"Coffee": "Hassan Al Amer (Yemen) (50g)"})]),
         ]
-        self.assertEqual([row["name"] for row in self.rows(*products)], ["Morning Roast", "Varietal Selection"])
+        self.assertEqual([row["name"] for row in self.rows(*products)], [
+            "Morning Roast", "Varietal Selection — Hassan Al Amer (Yemen)"])
         self.assertIsNone(product_weight("", "Basket 19/22g", ""))
 
-    def test_drink_servings_even_in_the_coffee_category_and_true_in_store_bag(self):
+    def test_drink_servings_even_in_the_coffee_category_and_in_store_bags(self):
         products = [
             self.product("House Roast (In-store)", category="fb-1-3", collections=["In-store"],
                          variants=[(600, {"Size": "Single Dose"}), (2500, {"Size": "250g"})]),
@@ -293,7 +315,7 @@ class TestShopifyBeanEvidence(TestCase):
             self.product("Coffee Bar", variants=[(2500, {"Style": "Cherry"})]),
         ]
         self.assertEqual([(row["name"], row["weight"]) for row in self.rows(*products)],
-                         [("House Roast (In-store)", "250g")])
+                         [])  # in-store listings are not online prices
 
     def test_unroasted_collections_and_description_exclude_lots_regardless_of_size(self):
         large_bags = [(5400, {"Size": "1kg"}), (20000, {"Size": "5kg"})]

@@ -24,8 +24,8 @@ GRAMS = {"g": 1, "kg": 1000, "oz": 28.3495, "lb": 453.592}
 # Deliberately independent of the scraper's own filter, so one bug cannot hide in both.
 NOT_BEANS = re.compile(
     r"\b(jura|santoker|roaster machine|production roaster|sample roaster|grinder|kettle|"
-    r"espresso machine|coffee machine|tumbler|mug|gift card|voucher|workshop|subscription|"
-    r"capsules?|drip bags?|tote|t-?shirt|green beans?|unroasted|in-store|wholesale)\b", re.I)
+    r"espresso machine|coffee machine|tumbler|mug(?!.*\bblend)|gift card|voucher|workshop|subscription|"
+    r"capsules?|drip bags?|detergent|cleaner|matcha|doughnuts?|tote|t-?shirt|green beans?|unroasted|in-store|wholesale)\b", re.I)
 SECRETS = re.compile(r"sk-ant-[\w-]{10,}|AIza[\w-]{30,}|sk-[A-Za-z0-9]{32,}")
 
 LOW, HIGH = 1.5, 300.0          # S$/100g outside this needs a look
