@@ -1,0 +1,146 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "structuredContent": {
+      "products": [
+        {
+          "id": "1",
+          "title": "Colombia Vanilla Blend",
+          "description": {
+            "html": "Also see our coffee from Ethiopia. Net weight: 300g."
+          },
+          "url": "https://shop.test/products/vanilla?utm_source=catalog&_gsid=foo&view=beans",
+          "categories": [
+            {
+              "value": "gid://shopify/TaxonomyCategory/fb-1-3-1",
+              "taxonomy": "shopify"
+            }
+          ],
+          "variants": [
+            {
+              "title": "1kg / Whole Bean",
+              "options": [
+                {
+                  "name": "Size",
+                  "label": "0.5kg"
+                }
+              ],
+              "grams": 1000,
+              "price": {
+                "amount": 2700,
+                "currency": "USD"
+              },
+              "availability": {
+                "available": false
+              }
+            },
+            {
+              "title": "0.5kg / Ground",
+              "options": [
+                {
+                  "name": "Size",
+                  "label": "0.5kg"
+                },
+                {
+                  "name": "Grind",
+                  "label": "Ground"
+                }
+              ],
+              "price": {
+                "amount": 2700,
+                "currency": "USD"
+              },
+              "availability": {
+                "available": true
+              }
+            },
+            {
+              "title": "Drip Bag",
+              "options": [
+                {
+                  "name": "Bag Size",
+                  "label": "Drip Bag"
+                }
+              ],
+              "price": {
+                "amount": 320,
+                "currency": "SGD"
+              },
+              "availability": {
+                "available": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "title": "Sample Production Roaster Q20",
+          "categories": [
+            {
+              "value": "gid://shopify/TaxonomyCategory/bi-8",
+              "taxonomy": "shopify"
+            }
+          ],
+          "variants": [
+            {
+              "title": "100g capacity",
+              "price": {
+                "amount": 400000,
+                "currency": "SGD"
+              }
+            }
+          ]
+        },
+        {
+          "id": "3",
+          "title": "Jura E8",
+          "collections": [
+            {
+              "title": "All Equipment Brands"
+            },
+            {
+              "title": "Shop"
+            }
+          ],
+          "description": {
+            "html": "Brew espresso from fresh coffee beans."
+          },
+          "variants": [
+            {
+              "title": "Default Title",
+              "price": {
+                "amount": 300000,
+                "currency": "SGD"
+              }
+            }
+          ]
+        },
+        {
+          "id": "4",
+          "title": "Coffee Based",
+          "variants": [
+            {
+              "title": "Iced White",
+              "options": [
+                {
+                  "name": "Coffee Type",
+                  "label": "Iced White"
+                }
+              ],
+              "grams": 350,
+              "price": {
+                "amount": 320,
+                "currency": "SGD"
+              }
+            }
+          ]
+        }
+      ],
+      "pagination": {
+        "has_next_page": true,
+        "cursor": "page-two"
+      }
+    }
+  }
+}

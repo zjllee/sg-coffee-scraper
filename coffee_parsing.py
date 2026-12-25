@@ -1,73 +1,266 @@
 #!/usr/bin/env python3
-"""
-Shared pure parsing/normalization helpers for the SG coffee scrapers.
+"""Shared parsing and product normalisation for the coffee catalogue."""
 
-This is a leaf module: stdlib + bs4 only, no project imports, no network.
-Both scrape.py (async pipeline) and the local extractor import from here.
-"""
-
+from decimal import Decimal, InvalidOperation
 import re
+from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
+
+from fetcher import clean_url
+
+
+_WEIGHT_RE = re.compile(
+    r"(?<![\w.])(?:(\d+)\s*[x×]\s*)?(\d+(?:\.\d+)?)\s*"
+    r"(kilograms?|kgs?|grams?|gms?|gr|g|ounces?|oz|pounds?|lbs?)\b",
+    re.I,
+)
+_NET_WEIGHT_RE = re.compile(
+    r"\b(?:net\s*(?:weight|wt\.?)|bag (?:weight|size)|pack weight|"
+    r"(?<!shipping )(?<!gross )weight)\s*[:=–-]\s*"
+    r"([^\n]{1,60})|\b(?:each bag contains|net content|available only in)\s*:?\s*([^\n]{1,60})", re.I,
+)
+_WEIGHT_RANGE_RE = re.compile(
+    r"(?<![\w./-])\d+(?:\.\d+)?\s*(?:/|-|–|to)\s*\d+(?:\.\d+)?\s*(?:g(?:rams?|ms?|r)?|kg|oz|lbs?)\b",
+    re.I,
+)
+_WEIGHT_UNITS = {
+    "kilogram": "kg", "kg": "kg", "gram": "g", "gm": "g", "gr": "g", "g": "g",
+    "ounce": "oz", "oz": "oz", "pound": "lb", "lb": "lb",
+}
+_UNIT_GRAMS = {"kg": Decimal(1000), "g": Decimal(1),
+               "oz": Decimal("28.3495"), "lb": Decimal("453.592")}
+_COMMON_BAGS = {100, 150, 200, 227, 250, 300, 340, 454, 500, 750, 1000, 2000}
+_SAMPLE_RE = re.compile(r"\b(?:samples?|sampler|taster|trial|tasting)\b", re.I)
+
+
+def _number(value):
+    return format(value.normalize(), "f")
 
 
 def parse_price(text: str) -> str | None:
     if not text:
         return None
-    m = re.search(r'\$?\s*([\d,]+\.?\d*)', str(text))
-    return f"${m.group(1)}" if m else None
+    match = re.search(r'\$?\s*([\d,]+\.?\d*)', str(text))
+    return f"${match.group(1)}" if match else None
 
 
-def parse_weight(text: str) -> str | None:
-    if not text:
-        return None
-    m = re.search(r'(\d+)\s*(g|kg|oz|lb)\b', str(text), re.I)
-    if m:
-        return f"{m.group(1)}{m.group(2).lower()}"
+def currency_code(value):
+    code = str(value or "").upper().strip()
+    return code if re.fullmatch(r"[A-Z]{3}", code) else None
+
+
+def price_currency(text):
+    text = str(text or "")
+    match = re.search(r"\b([A-Z]{3})(?=\s*\$?\s*\d)|(?<=\d)\s*([A-Z]{3})\b", text)
+    if match:
+        return match.group(1) or match.group(2)
+    for symbol, code in (("US$", "USD"), ("HK$", "HKD"), ("AU$", "AUD"),
+                         ("A$", "AUD"), ("S$", "SGD"), ("€", "EUR"), ("£", "GBP")):
+        if symbol in text:
+            return code
     return None
 
 
-def compute_price_per_100g(price: str | None, weight: str | None) -> str | None:
-    if not price or not weight:
+def minor_amount(raw, exponent=2):
+    if raw in (None, ""):
         return None
+    return Decimal(str(raw)).scaleb(-int(exponent))
+
+
+def _price_label(amount, currency):
+    prefix = "$" if currency in (None, "SGD") else f"{currency} "
+    return f"{prefix}{amount:.2f}"
+
+
+def _amount(raw):
+    if isinstance(raw, (Decimal, int, float)) and not isinstance(raw, bool):
+        text = str(raw)
+    else:
+        text = str(raw or "").strip()
+        text = re.sub(r"^(?:[A-Z]{1,3}\s*\$|[A-Z]{3}\s+|[$€£])\s*", "", text)
+        text = re.sub(r"\s+[A-Z]{3}$", "", text)
     try:
-        p = float(re.search(r'([\d.]+)', price.replace(",", "")).group(1))
-        wm = re.match(r'(\d+)(g|kg|oz|lb)', weight, re.I)
-        if not wm:
-            return None
-        w = float(wm.group(1))
-        unit = wm.group(2).lower()
-        if unit == 'kg':
-            w *= 1000
-        elif unit == 'oz':
-            w *= 28.3495
-        elif unit == 'lb':
-            w *= 453.592
-        if w == 0:
-            return None
-        per100 = (p / w) * 100
-        return f"${per100:.2f}"
-    except Exception:
+        amount = Decimal(text.replace(",", ""))
+    except InvalidOperation:
         return None
+    return amount if amount.is_finite() and amount > 0 else None
 
 
-def sanitize_price_fields(price: str | None, weight: str | None) -> tuple[str | None, str | None]:
-    """Drop zero prices and implausible per-100g values.
+def parse_weight(text: str) -> str | None:
+    text = str(text or "")
+    if _WEIGHT_RANGE_RE.search(text):
+        return None
+    weights = set()
+    for count, amount, unit in _WEIGHT_RE.findall(text):
+        size = int(count or 1) * Decimal(amount)
+        if size > 0:
+            weights.add(_number(size) + _WEIGHT_UNITS[unit.lower().rstrip("s")])
+    return next(iter(weights)) if len(weights) == 1 else None
 
-    Returns (price, price_per_100g). A $0 price is a placeholder, not a price;
-    a computed per-100g outside S$0.50-S$1000 is almost always a mis-parsed
-    weight and would corrupt the report's best-value comparison.
-    """
-    if price:
-        m = re.search(r'([\d.]+)', price.replace(",", ""))
-        if not m or float(m.group(1)) == 0:
-            return None, None
-    per100 = compute_price_per_100g(price, weight)
-    if per100:
-        val = float(re.search(r'([\d.]+)', per100).group(1))
-        if val < 0.5 or val > 1000:
-            per100 = None
-    return price, per100
+
+def weight_in_grams(weight):
+    match = _WEIGHT_RE.fullmatch(weight or "")
+    if match:
+        return Decimal(match[2]) * _UNIT_GRAMS[match[3].lower()]
+    return None
+
+
+def product_weight(option_text, title, description, shipping_grams=None):
+    for text in (option_text, title):
+        weight = parse_weight(text)
+        if weight or _WEIGHT_RE.search(text or ""):
+            return weight
+    explicit = []
+    for first, second in _NET_WEIGHT_RE.findall(description or ""):
+        label = first or second
+        match = _WEIGHT_RE.match(label)
+        if match:
+            following = label[match.end():]
+            if re.match(r"\s*(?:/|or\b|to\b|–|-)\s*\d", following, re.I):
+                return None
+            explicit.append(match[0])
+    standalone = [line.strip() for line in (description or "").splitlines()
+                  if _WEIGHT_RE.fullmatch(line.strip())]
+    if explicit or standalone:
+        weights = {parse_weight(label) for label in explicit + standalone}
+        return next(iter(weights)) if len(weights) == 1 else None
+    if (isinstance(shipping_grams, (int, float)) and shipping_grams in _COMMON_BAGS
+            and not (_SAMPLE_RE.search(title) or _SOFT_RE.search(title)
+                     or _FORMAT_RE.search(title) or _DRINK_RE.search(title))):
+        return "1kg" if shipping_grams == 1000 else f"{int(shipping_grams)}g"
+    return None
+
+
+def compute_price_per_100g(price: str | None, weight: str | None, currency=None) -> str | None:
+    amount = _amount(price)
+    grams = weight_in_grams(weight)
+    if amount is None or not grams:
+        return None
+    return _price_label(amount * 100 / grams, currency or price_currency(price))
+
+
+def sanitize_price_fields(price, weight, currency=None):
+    amount = _amount(price)
+    if amount is None:
+        return None, None
+    per100 = compute_price_per_100g(amount, weight, currency)
+    if per100 and currency in (None, "SGD") and not Decimal("0.50") <= _amount(per100) <= 1000:
+        per100 = None
+    return _price_label(amount, currency), per100
+
+
+def product_url(base, link):
+    if not isinstance(link, str) or not link.strip():
+        return None
+    url = urljoin(base, link.strip())
+    parts = urlsplit(url)
+    if parts.scheme not in {"http", "https"} or not parts.netloc:
+        return None
+    return clean_url(url)
+
+
+def stock_value(value):
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        value = value.rsplit("/", 1)[-1].lower()
+        if value in {"instock", "in_stock", "in stock", "limitedavailability", "preorder"}:
+            return True
+        if value in {"outofstock", "out_of_stock", "out of stock", "soldout", "discontinued"}:
+            return False
+    return None
+
+
+def option_text(options):
+    if isinstance(options, dict):
+        return " / ".join(option_text(value) for value in options.values())
+    if isinstance(options, list):
+        return " / ".join(option_text(value) for value in options)
+    if isinstance(options, str):
+        return options
+    return ""
+
+
+def make_record(name, price_raw, weight_raw, context_text, *, product_type=None,
+                tags="", categories="", strict_beans=True, base="", url=None,
+                available=None, currency=None, shipping_grams=None, option_names="",
+                variant_label=None, size_options=None):
+    name = (name or "").strip()
+    if not is_coffee_product(name, context_text, product_type=product_type, tags=tags,
+                             categories=categories, strict_beans=strict_beans):
+        return None
+    option_values = weight_raw or ""
+    if _GREEN_FORM_RE.fullmatch(option_values.strip()) or is_green_coffee(context_text):
+        return None
+    non_bean_option = bool(_FORMAT_RE.search(option_values))
+    if strict_beans and non_bean_option:
+        return None
+    drink_options = _DRINK_OPTIONS_RE.search(option_names) and not parse_weight(option_values)
+    if (drink_options or _SINGLE_DOSE_RE.search(option_values)
+            or _LIQUID_VOL_RE.search(option_values)
+            or re.search(r"\b(?:iced|(?:hot|ice) filter|(?:single|double) shot)\b", option_values, re.I)
+            or re.search(r"\b(?:served (?:hot|iced|double ristretto)|for events only|espresso shot\s*\+\s*water)\b",
+                         context_text, re.I)):
+        return None
+    weight_options = size_options or option_values
+    weight = (parse_weight(weight_options) if non_bean_option else
+              product_weight(weight_options, name, context_text, shipping_grams))
+    currency = currency_code(currency) or price_currency(price_raw)
+    price, per100 = sanitize_price_fields(price_raw, weight, currency)
+    if not weight and not non_bean_option and not _FORMAT_RE.search(name):
+        amount = _amount(price)
+        has_bean_signal = has_bean_title(name)
+        if (_CAFE_TITLE_RE.search(name)
+                or (amount and currency == "SGD" and amount < 5 and not has_bean_signal)
+                or (re.match(r"^filter\s*[-–]", name, re.I) and not product_type
+                    and not _STRONG_RE.search(context_text))):
+            return None
+    if (re.search(r"\b(?:espresso|coffee) grounds\b", name, re.I)
+            and price and currency == "SGD" and _amount(price) < 5):
+        return None
+    if weight and per100 is None and price and currency in (None, "SGD"):
+        # Implausible unit prices are weak evidence for an inferred bag size.
+        if _amount(price) * 100 / weight_in_grams(weight) < Decimal("0.50"):
+            return None
+        weight = None
+    search_text = f"{name} {context_text}"
+    return {
+        "name": (f"{name} — {variant_label}" if variant_label else name)[:150],
+        "origin": guess_origin(name, context_text),
+        "process": guess_process(search_text),
+        "tasting_notes": extract_tasting_notes(search_text),
+        "roast_level": guess_roast_level(variant_label or "") or guess_roast_level(search_text),
+        "price": price,
+        "weight": weight,
+        "price_per_100g": per100,
+        "url": product_url(base, url),
+        "available": stock_value(available),
+        "currency": currency,
+    }
+
+
+def product_variant_label(options):
+    """Keep variants for different coffees or roast profiles visible."""
+    return " / ".join(str(value) for name, value in options.items()
+                      if value and re.fullmatch(r"roast(?: profile)?|flavou?r|origin|process",
+                                                name, re.I))
+
+
+def dedupe_variants(records):
+    merged = {}
+    for record in records:
+        if record is None:
+            continue
+        weight = record["weight"]
+        key = (record["url"], record["name"], record["price"],
+               weight_in_grams(weight), record["currency"])
+        previous = merged.setdefault(key, record)
+        if previous is not record:
+            stock = (previous["available"], record["available"])
+            previous["available"] = True if True in stock else False if stock == (False, False) else None
+    return list(merged.values())
+
 
 
 def guess_roast_level(text: str) -> str | None:
@@ -95,7 +288,7 @@ def guess_process(text: str) -> str | None:
     return None
 
 
-def guess_origin(text: str) -> str | None:
+def guess_origin(title: str, description: str = "") -> str | None:
     origins = [
         "Ethiopia", "Kenya", "Colombia", "Brazil", "Guatemala", "Costa Rica",
         "Honduras", "El Salvador", "Panama", "Peru", "Mexico", "Rwanda",
@@ -104,14 +297,12 @@ def guess_origin(text: str) -> str | None:
         "Vietnam", "Myanmar", "Laos", "Thailand", "China", "Yunnan",
         "Yemen", "Nepal", "Bolivia", "Ecuador", "Nicaragua", "Haiti",
         "Jamaica", "Hawaii", "Malawi", "Zambia", "Zimbabwe",
-        "Geisha", "Gesha",
     ]
-    for o in origins:
-        if o.lower() in text.lower():
-            return o
-    # Check for blends
-    if re.search(r'\bblend\b', text, re.I):
-        return "Blend"
+    pattern = r"\b(?:" + "|".join(origins) + r"|blend)\b"
+    for text in (title, description):
+        match = re.search(pattern, text or "", re.I)
+        if match:
+            return next((origin for origin in origins if origin.lower() == match[0].lower()), "Blend")
     return None
 
 
@@ -170,16 +361,7 @@ HARD_EXCLUDE_KEYWORDS = [
     "shaker", "container", "canister", "multiboiler", "tamping",
     "packing mat", "replacement parts", "brew bags", "refractometer",
     "vacuum storage", "storage canister", "orea", "3d printed", "rsvp",
-    # espresso-machine / grinder / gear brands that roasters resell (these are
-    # model-named appliances with no generic keyword, e.g. "Breville Bambino",
-    # "Ceado Hoop", "Timemore Chestnut X", "notNeutral Vero Cortado" cups)
-    "breville", "ceado", "eureka", "astoria", "porlex", "difluid",
-    "notneutral", "timemore", "hario", "comandante", "1zpresso", "kinu",
-    "acaia", "wacaco", "mazzer", "niche", "la marzocco", "rocket espresso",
-    "gaggia", "rancilio", "kruve", "varia", "brewista", "flair", "lelit",
-    "df64", "kingrinder", "loveramics", "kalita", "moccamaster", "fellow",
-    "de'longhi", "delonghi", "mhw", "conti", "markibar", "descaling",
-    "descaler", "cleaning tablet", "brush", "basket 58mm", "towel",
+    "descaling", "descaler", "cleaning tablet", "brush", "basket 58mm", "towel",
     # services / demos / non-coffee drinks-that-are-tea
     "book a demo", "earl grey", "oolong", "pu'er", "puer", "tieguanyin",
     "da hong pao", "tinned",
@@ -190,17 +372,19 @@ HARD_EXCLUDE_KEYWORDS = [
     "candle", "tape", "apparel", "merch", "packaging", "socks", "magazine",
     "resealable", "coffee bag", "kraft bag", "empty bag", "bowl",
     # prepared food
-    "grain bowl", "teriyaki", "tofu", "sandwich", "salad",
+    "grain bowl", "teriyaki", "tofu", "sandwich", "salad", "smoked salmon",
     # alt-milk / dairy grocery (never beans; "milk" alone stays a soft word
     # so tasting notes like "Milk Chocolate" survive)
     "oat milk", "almond milk", "soy milk", "condensed milk", "milk powder",
     # services / non-products
     "gift card", "giftcard", "e-gift", "voucher", "subscription",
     "masterclass", "workshop", "class", "course", "cupping", "ticket",
-    "event", "rental", "donation",
+    "event", "rental", "donation", "auto renew", "auto-renew",
     # ready-to-drink / bottled beverages & non-coffee drinks
     "bottled", "canned", "ready to drink", "ready-to-drink", "beverage",
-    "chilled", "hojicha", "chai", "masala",
+    "chilled", "hojicha", "houjicha", "chai", "masala", "green coffee", "green beans",
+    "unroasted", "espresso machine", "shot glass", "non coffee", "non-coffee",
+    "milkshake", "nitro brew", "handbook", "book", "basket", "puck screen",
 ]
 
 # Beans are sold by weight (g/kg); a liquid volume in the title means milk,
@@ -211,7 +395,7 @@ _LIQUID_VOL_RE = re.compile(r"\b\d+\s?(?:ml|l)\b", re.I)
 NON_BEAN_FORMAT_KEYWORDS = [
     "drip bag", "drip bags", "drip pack", "drip coffee bag", "capsule",
     "pod", "coffee pod", "nespresso", "sachet", "instant", "soluble",
-    "freeze dried", "freeze-dried", "steeped", "steep bag",
+    "freeze dried", "freeze-dried", "steeped", "steep bag", "dripbag", "coffeepod",
 ]
 
 # Flavour / beverage words that double as standalone products. These drop a
@@ -260,151 +444,160 @@ def _compile_wordset(keywords) -> re.Pattern:
         "|".join(r"\b" + re.escape(k) + r"(?:es|s)?\b" for k in keywords), re.I)
 
 
+# Model names without a clear product noun can indicate equipment. Give
+# structured coffee data and explicit bean titles priority over these names.
+_GEAR_BRANDS = [
+    "breville", "ceado", "eureka", "astoria", "porlex", "difluid",
+    "notneutral", "timemore", "hario", "comandante", "1zpresso", "kinu",
+    "acaia", "wacaco", "mazzer", "niche", "la marzocco", "rocket espresso",
+    "gaggia", "rancilio", "kruve", "varia", "brewista", "flair", "lelit",
+    "df64", "kingrinder", "loveramics", "kalita", "moccamaster", "fellow",
+    "de'longhi", "delonghi", "mhw", "conti", "markibar",
+]
+_GEAR_BRAND_RE = _compile_wordset(_GEAR_BRANDS)
 _HARD_RE = _compile_wordset(HARD_EXCLUDE_KEYWORDS)
 _FORMAT_RE = _compile_wordset(NON_BEAN_FORMAT_KEYWORDS)
 _SOFT_RE = _compile_wordset(SOFT_EXCLUDE_KEYWORDS)
+_STRONG_RE = _compile_wordset(STRONG_COFFEE_KEYWORDS)
+_WEAK_RE = _compile_wordset(WEAK_COFFEE_KEYWORDS)
+
+
+_DRINK_RE = re.compile(
+    r"\b(?:long black|flat white|babycino|cold brew|iced|latte|macchiato|"
+    r"cappuccino|americano|cortado|piccolo|affogato|mocha)\b", re.I,
+)
+_PLACEHOLDER_RE = re.compile(
+    r"\b(?:test(?:ing)? (?:product|item|order)|dummy|placeholder|"
+    r"wholesale|custom (?:order|invoice|listing|product|price|payment))\b|^\s*custom\s*:"
+    r"|^\s*test\s*(?:\d+)?\s*$", re.I,
+)
+_CAFE_TITLE_RE = re.compile(
+    r"^\s*(?:coffee based|hand brew(?:ed)?(?: filter)?(?: coffee)?|"
+    r"(?:\+\s*)?(?:(?:single|double|premium) )?espresso|"
+    r"(?:[\w-]+\s+){0,2}(?:normal|premium) filter|scw filter)\s*[!]*\s*$", re.I,
+)
+_DRINK_OPTIONS_RE = re.compile(
+    r"\b(?:non.coffee type|coffee type|milk(?: type)?|ice level|sugar level|shots?|temperature)\b",
+    re.I,
+)
+_SINGLE_DOSE_RE = re.compile(r"\bsingle dose\b", re.I)
+_GREEN_FORM_RE = re.compile(r"(?:raw|green|unroasted)(?:\s+(?:coffee|beans?))*", re.I)
+_GREEN_DESCRIPTION_RE = re.compile(
+    r"^(?:green coffee(?: beans?)?|raw (?:coffee|beans?)|unroasted(?: coffee| beans?)?)"
+    r"\s*(?:[|:–-]|$)|\b(?:sold|supplied|ships?|available)\s+(?:as\s+)?"
+    r"(?:green coffee|raw (?:coffee|beans?)|unroasted)\b|"
+    r"\b(?:these|our|the)\s+(?:coffee\s+)?beans?\s+(?:are|is)\s+(?:sold\s+)?unroasted\b"
+    r"|^these are (?:green|raw|unroasted) (?:coffee(?: beans?)?|beans?)\b",
+    re.I,
+)
+_DRINK_TITLE_RE = re.compile(
+    r"\b(?:espresso|coffee)\s+(?:concentrate|traveller box)\b"
+    r"|^\s*(?:espresso|coffee) (?:bar|traveller box)\s*$", re.I,
+)
+
+
+def is_green_coffee(description):
+    return bool(_GREEN_DESCRIPTION_RE.search(description.strip()))
+
+
+def has_bean_title(title):
+    return bool(_STRONG_RE.search(title) or guess_origin(title)
+                or re.search(r"\broasted coffee\b", title, re.I))
+
+
+_ROASTER_RE = re.compile(
+    r"\b(?:coffee|sample|drum|electric|gas) roasters?\b"
+    r"|\broasters?\s+(?=[a-z]*\d)", re.I,
+)
 
 
 def is_coffee_product(title: str, context: str = "", *, product_type=None,
-                      tags="", strict_beans: bool = True) -> bool:
-    """Return True if a product is roasted coffee (whole bean / ground).
-
-    Title-first classification; see the module comment above for the hard vs
-    soft exclusion model. `context` (description/tags) only ever rescues a
-    signal-less title, never overrides an exclusion.
-    """
-    t = (title or "").lower().strip()
-    if not t:
+                      tags="", categories="", strict_beans: bool = True) -> bool:
+    """Classify roasted coffee using its title and structured catalogue fields."""
+    title = (title or "").strip()
+    if not title:
+        return False
+    kind = (product_type or "").lower().strip()
+    structured_coffee = kind in COFFEE_PRODUCT_TYPES
+    # Phrases describing the experience of drinking a named blend can mention
+    # a vessel without making the vessel the product being sold.
+    title_without_vessel_phrase = (
+        re.sub(r"\b(?:in|from) (?:a|the|your) (?:mug|cup)\b", "", title, flags=re.I)
+        if structured_coffee and re.search(r"\bblend\b", title, re.I) else title
+    )
+    if (_HARD_RE.search(title_without_vessel_phrase)
+            or any(pattern.search(title) for pattern in
+                   (_LIQUID_VOL_RE, _PLACEHOLDER_RE, _ROASTER_RE, _DRINK_TITLE_RE))):
+        return False
+    if any(marker in kind for marker in NON_COFFEE_MARKERS):
+        return False
+    if re.search(r"\b(?:green beans|green coffee|unroasted|wholesale|drinks?|beverages?|"
+                 r"test products?|custom orders?)\b", kind):
+        return False
+    category = option_text(categories).lower()
+    if re.search(r"\b(?:coffee machines?|coffee makers?|coffee roasters?|espresso machines?|"
+                 r"equipment|appliances|accessories|drinkware|green coffee|green beans|"
+                 r"ready.to.drink|prepared drinks?)\b", category):
         return False
 
-    # 1. Hard exclusions — outright reject.
-    if _HARD_RE.search(t) or _LIQUID_VOL_RE.search(t):
-        return False
-    if strict_beans and _FORMAT_RE.search(t):
+    tag_text = option_text(tags).lower()
+    if strict_beans and (_FORMAT_RE.search(title) or _FORMAT_RE.search(kind)):
         return False
 
-    # 2. Signals. A real origin (or explicit bean term) is STRONG; "blend" is
-    #    only weak — it must not rescue a soft-exclude, or an oat-milk / matcha
-    #    "Barista Blend" would sail through. guess_origin returns "Blend" for any
-    #    blend, so exclude that value from the strong test.
-    origin = guess_origin(title)
-    has_strong = _has_kw(t, STRONG_COFFEE_KEYWORDS) or (bool(origin) and origin != "Blend")
-    has_weak = _has_kw(t, WEAK_COFFEE_KEYWORDS)
-
-    # 3. Soft exclusions — a flavour/drink word needs a strong bean signal to
-    #    survive ("Colombia Milk Chocolate" via its origin; "Hot Chocolate" /
-    #    "Cold Brew Black" do not).
-    if _SOFT_RE.search(t):
-        return bool(has_strong)
-
-    # 4. A strong title signal (real origin / bean term) is trusted outright,
-    #    even over a noisy category tag ("Ethiopia Guji" tagged "grinder").
-    if has_strong:
+    strong = has_bean_title(title)
+    blend = bool(re.search(r"\bblend\b", title, re.I))
+    if _DRINK_RE.search(title) and not (blend or re.search(r"\bbeans?\b", title, re.I)
+                                       or title.lower() == "mocha java"):
+        return False
+    if _GEAR_BRAND_RE.search(title) and not (strong or kind in COFFEE_PRODUCT_TYPES):
+        return False
+    if _SOFT_RE.search(title):
+        return strong or blend or structured_coffee
+    if strong:
         return True
-
-    # 5. No strong signal: a non-coffee product_type or category tag rejects.
-    #    This catches resold gear, teas and food shelved under a non-coffee
-    #    category with no keyword in the title ("Ceado Hoop", "De'Longhi ...").
-    ptype = (product_type or "").lower().strip()
-    tag_text = tags.lower() if isinstance(tags, str) else " ".join(tags).lower()
-    if any(m in ptype for m in NON_COFFEE_MARKERS):
+    if any(marker in tag_text for marker in NON_COFFEE_MARKERS):
         return False
-    if tag_text and any(m in tag_text for m in NON_COFFEE_MARKERS):
-        return False
-
-    # 6. Positive product_type (e.g. Shopify "Coffee"), then a weak title keyword.
-    if ptype in COFFEE_PRODUCT_TYPES:
+    if kind in COFFEE_PRODUCT_TYPES or _WEAK_RE.search(title):
         return True
-    if has_weak:
-        return True
+    haystack = f"{context or ''} {tag_text}"
+    return bool(_STRONG_RE.search(haystack) or _WEAK_RE.search(haystack))
 
-    # 7. Nothing in the title — let the description/tags rescue it.
-    hay = f"{(context or '').lower()} {tag_text}"
-    return _has_kw(hay, STRONG_COFFEE_KEYWORDS + WEAK_COFFEE_KEYWORDS)
-
-
-def _has_kw(text: str, keywords) -> bool:
-    return any(kw in text for kw in keywords)
 
 
 def extract_shopify_coffees(products: list[dict], *, per_variant: bool = True,
-                            skip_unavailable: bool = False,
-                            strict_beans: bool = True) -> list[dict]:
-    """
-    Extract coffee records from raw Shopify /products.json product dicts.
-
-    per_variant=True emits one record per size variant (matching the LLM
-    extraction semantics); False mimics the legacy behavior of using only
-    variants[0]. Records carry exactly the 8 report-schema keys:
-    name, origin, process, tasting_notes, roast_level, price, weight,
-    price_per_100g.
-    """
+                            skip_unavailable: bool = False, strict_beans: bool = True,
+                            base: str = "", currency: str | None = None) -> list[dict]:
+    """Read Shopify's legacy products.json when the Storefront Catalog is unavailable."""
     coffees = []
-
-    for prod in products:
-        title = prod.get("title", "")
-        product_type = prod.get("product_type", "").lower()
-        tags = " ".join(prod.get("tags", [])).lower() if isinstance(prod.get("tags"), list) else str(prod.get("tags", "")).lower()
-        body = prod.get("body_html", "") or ""
-
-        # Single shared coffee gate (title-first; uses product_type + tags).
-        if not is_coffee_product(title, f"{tags} {body}",
-                                 product_type=product_type, tags=tags,
-                                 strict_beans=strict_beans):
-            continue
-
-        # Clean body HTML for text extraction
-        body_text = BeautifulSoup(body, "lxml").get_text(" ", strip=True) if body else ""
-        search_text = f"{title} {body_text} {tags}"
-
-        variants = prod.get("variants", []) or []
+    for product in products:
+        title = product.get("title", "")
+        body = product.get("body_html") or ""
+        description = BeautifulSoup(body, "lxml").get_text(" ", strip=True) if body else ""
+        variants = product.get("variants") or [{}]
         if not per_variant:
             variants = variants[:1]
-
-        seen = set()  # dedupe grind-type variants sharing price+weight
-        emitted = 0
-        for v in variants:
-            if skip_unavailable and v.get("available") is False:
-                continue
-            price = parse_price(str(v.get("price", ""))) or parse_price(title)
-            weight_grams = v.get("grams", 0)
-            if weight_grams and weight_grams > 0:
-                if weight_grams % 1000 == 0:
-                    weight = f"{weight_grams // 1000}kg"
-                else:
-                    weight = f"{weight_grams}g"
-            else:
-                weight = (parse_weight(v.get("title", "")) or parse_weight(title)
-                          or parse_weight(body))
-            key = (price, weight)
-            if key in seen:
-                continue
-            seen.add(key)
-            price, per100 = sanitize_price_fields(price, weight)
-            coffees.append({
-                "name": title.strip(),
-                "origin": guess_origin(search_text),
-                "process": guess_process(search_text),
-                "tasting_notes": extract_tasting_notes(search_text),
-                "roast_level": guess_roast_level(search_text),
-                "price": price,
-                "weight": weight,
-                "price_per_100g": per100,
-            })
-            emitted += 1
-
-        if not variants and not emitted:
-            # Product with no variants: still record it if a price is findable
-            price = parse_price(title)
-            coffees.append({
-                "name": title.strip(),
-                "origin": guess_origin(search_text),
-                "process": guess_process(search_text),
-                "tasting_notes": extract_tasting_notes(search_text),
-                "roast_level": guess_roast_level(search_text),
-                "price": price,
-                "weight": parse_weight(title) or parse_weight(body),
-                "price_per_100g": None,
-            })
-
+        link = product.get("url")
+        if not link and product.get("handle"):
+            link = f"/products/{product['handle']}"
+        coffees.extend(dedupe_variants(
+            make_record(
+                title, variant.get("price"), option_text([
+                    variant.get("options"), variant.get("option1"), variant.get("option2"),
+                    variant.get("option3"),
+                ]).strip(" /") or variant.get("title"), description,
+                product_type=product.get("product_type"), tags=product.get("tags") or "",
+                strict_beans=strict_beans, base=base, url=link,
+                available=variant.get("available"),
+                currency=variant.get("currency") or product.get("currency") or currency,
+                shipping_grams=variant.get("grams"),
+                option_names=option_text([o.get("name") for o in product.get("options") or []
+                                          if isinstance(o, dict)]),
+                variant_label=product_variant_label({
+                    o.get("name", ""): variant.get(f"option{index}")
+                    for index, o in enumerate(product.get("options") or [], 1) if isinstance(o, dict)
+                }),
+            )
+            for variant in variants if not (skip_unavailable and variant.get("available") is False)
+        ))
     return coffees
+

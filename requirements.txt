@@ -1,7 +1,3 @@
-httpx
 beautifulsoup4
 lxml
 requests
-anthropic
-google-genai
-python-dotenv

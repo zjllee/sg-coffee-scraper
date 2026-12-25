@@ -222,9 +222,9 @@ class TestBuildSummary(unittest.TestCase):
     def test_composed(self):
         coffees = [
             {"name": "A", "origin": "Ethiopia", "process": "Washed",
-             "roast_level": "Light", "price_per_100g": "$12.00"},
+             "roast_level": "Light", "price_per_100g": "$12.00", "currency": "SGD"},
             {"name": "B", "origin": "Ethiopia", "process": "Washed",
-             "roast_level": "Medium", "price_per_100g": "$8.50"},
+             "roast_level": "Medium", "price_per_100g": "$8.50", "currency": "SGD"},
         ]
         s = build_summary(coffees)
         self.assertIn("2 coffees", s)
