@@ -13,7 +13,7 @@
 | `tests/page_check.mjs` | Publish gate for page behaviour, in a real browser |
 | `update_site.ps1` | Refresh, check, preview and publish |
 | `discover.py` | Finds sellers that are not in `roasters.json` |
-| `roasters.json` | Sellers to read (`sg_roasters.md` is an older hand-kept list; no code reads it) |
+| `roasters.json` | Sellers to read |
 | `roaster_data.json` | The latest data |
 | `index.html`, `coffee_report.html` | The built page (identical) |
 | `archives/` | Earlier runs, listed in `archives/manifest.json` |
@@ -135,12 +135,13 @@ node tests/page_check.mjs
 Exit 1 blocks publishing. It reports:
 
 - **Data:** duplicate sellers; unknown status; rows without a checked time, product link or
-  required field; non-beans; non-SGD prices; a price per 100g that does not match the price
-  and weight; more than a quarter of sellers stale.
+  required field; non-beans; non-SGD, zero or negative prices; a price per 100g that is
+  missing despite a price and weight, does not match them, or is under S$1.00; more than a quarter of sellers stale.
 - **Coverage**, compared with `origin/main` (`--against REF`): under 90% of sellers with
   coffees, under 75% of rows, or a seller with five or more rows now having none.
   `--accept-drop` turns these into warnings once you have reviewed them.
-- **Files:** built pages that do not match `roaster_data.json`; missing archives; anything
+- **Files:** built pages that do not match `roaster_data.json`; missing archives, or archive
+  files not in the manifest; anything
   resembling an API key in a tracked file.
 
 Unusual prices, prices over 30 days old and halved sellers are warnings.
