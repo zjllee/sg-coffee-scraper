@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from coffee_parsing import confirmed_beans, dedupe_variants, make_record, parse_weight, product_variant_label, product_weight, tidy_size, weight_in_grams
+from coffee_parsing import add_gst, confirmed_beans, dedupe_variants, make_record, parse_weight, product_variant_label, product_weight, tidy_size, weight_in_grams
 from local_extractor import _PRICE_RE, _tier_css_platform, _tier_jsonld, _wix_options
 
 
@@ -13,6 +13,12 @@ def rec(name, price="20.00", option="250g", **kw):
     row = make_record(name, price, option, kw.pop("context", ""), currency="SGD",
                       base="https://shop.example", url="/p", **kw)
     return next(iter(confirmed_beans([row] if row else [], beans_only)), None)
+
+
+class TestGst(unittest.TestCase):
+    def test_added_to_price_and_per_100g(self):
+        row = add_gst(rec("Ethiopia Guji", "22.02", "200g"))
+        self.assertEqual((row["price"], row["price_per_100g"]), ("$24.00", "$12.00"))
 
 
 class TestWeights(unittest.TestCase):

@@ -5,7 +5,7 @@
   {"name": "Cata Coffee", "url": "https://catacoffee.com/collections/coffee-beans", "platform": "shopify"},
   {"name": "Compound Coffee Co.", "url": "https://www.compoundcoffee.com/shop-3?Category=ESPRESSO", "platform": "wix"},
   {"name": "Dutch Colony Coffee Co.", "url": "https://www.dutchcolony.sg/collections/coffee-2", "platform": "shopify"},
-  {"name": "Five Oars Coffee Roasters", "url": "https://www.focr.sg/shop/coffeebeans", "platform": "squarespace", "beans_only": true},
+  {"name": "Five Oars Coffee Roasters", "url": "https://www.focr.sg/shop/coffeebeans", "platform": "squarespace", "beans_only": true, "gst_added": true},
   {"name": "Flip Coffee Roasters", "url": "https://flipcoffeeroasters.com/collections/beans", "platform": "shopify"},
   {"name": "Fluid", "url": "https://fluidcollective.co/collections/all", "platform": "shopify"},
   {"name": "Generation Coffee", "url": "https://www.generationcoffee.sg/collections/coffee-beans", "platform": "shopify"},

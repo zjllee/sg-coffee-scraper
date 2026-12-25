@@ -53,6 +53,9 @@ Without a coffee category, a product needs a bean word, an origin or a bag size 
 Shops that sell nothing but beans can skip that rule with `"beans_only": true` in
 `roasters.json`; use it where coffees are listed by farm name alone.
 
+Shops marked `"gst_added": true` list prices without GST. The report adds 9% so they compare
+fairly with the rest, and says so in the shop's summary line.
+
 Shopify returns at most 10 variants a product. When a size or roast is missing because of
 that, `_with_missing_variants` asks for it by name.
 

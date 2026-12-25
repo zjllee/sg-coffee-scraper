@@ -10,7 +10,8 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from fetcher import Fetcher, clean_url
-from local_extractor import extract_roaster_local
+from coffee_parsing import GST_NOTE, add_gst
+from local_extractor import build_summary, extract_roaster_local
 
 
 BASE = Path(__file__).parent
@@ -72,6 +73,9 @@ def _refresh_one(bookmark, old, fetcher, now, strict_beans):
         name, url, fetcher, platform=bookmark.get("platform"), strict_beans=strict_beans,
         beans_only=bookmark.get("beans_only", False),
     )
+    if bookmark.get("gst_added") and coffees:
+        coffees = [add_gst(row) for row in coffees]
+        summary = f"{build_summary(coffees)} · {GST_NOTE}"
     if old and old["coffees"] and (error or not coffees):
         return {**old, "url": url, "status": "stale",
                 "error": error or "Shop returned zero coffees after previously listing coffees"}

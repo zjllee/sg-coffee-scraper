@@ -167,6 +167,19 @@ def sanitize_price_fields(price, weight, currency=None):
     return _price_label(amount, currency), per100
 
 
+GST = Decimal("0.09")
+GST_NOTE = "prices include 9% GST, which this shop adds at checkout"
+
+
+def add_gst(row):
+    """Return the row with GST added, for shops that list prices without it."""
+    amount = _amount(row["price"])
+    if amount is None or row.get("currency") not in (None, "SGD"):
+        return row
+    price, per100 = sanitize_price_fields(amount * (1 + GST), row["weight"], row.get("currency"))
+    return {**row, "price": price, "price_per_100g": per100}
+
+
 def product_url(base, link):
     if not isinstance(link, str) or not link.strip():
         return None
